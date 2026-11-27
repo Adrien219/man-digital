@@ -1,0 +1,41 @@
+{
+  "@@locale": "fr",
+  "appTitle": "MAN Digital",
+  "@appTitle": {
+    "description": "Nom de l'application"
+  },
+  "homeWelcome": "Bienvenue à la Maison d'Adoration pour les Nations",
+  "@homeWelcome": {
+    "description": "Message de bienvenue de l'écran d'accueil"
+  },
+  "homeMotto": "Ramener les nations à genoux",
+  "@homeMotto": {
+    "description": "Devise de l'église"
+  },
+  "authLoginTitle": "Connexion",
+  "authPhoneLabel": "Numéro de téléphone (+243)",
+  "authPhoneHint": "+243XXXXXXXXX",
+  "authPasswordLabel": "Mot de passe",
+  "authLoginButton": "Se connecter",
+  "authInvalidPhoneError": "Format attendu : +243 suivi de 9 chiffres",
+  "authLogoutButton": "Déconnexion",
+  "profileTitle": "Mon profil",
+  "directoryTitle": "Annuaire des membres",
+  "memberDetailTitle": "Fiche membre",
+  "memberEditTitle": "Modifier le membre",
+  "memberCreateTitle": "Nouveau membre",
+  "memberFirstNameLabel": "Prénom",
+  "memberLastNameLabel": "Nom",
+  "memberEmailLabel": "Adresse e-mail",
+  "memberStatusLabel": "Statut",
+  "memberStatusBaptise": "Membre baptisé",
+  "memberStatusConverti": "Converti",
+  "memberStatusVisiteur": "Visiteur",
+  "memberSaveButton": "Enregistrer",
+  "memberSearchHint": "Rechercher par nom ou téléphone",
+  "memberEmptyList": "Aucun membre trouvé",
+  "memberNotFound": "Membre introuvable",
+  "roleAccessDenied": "Accès réservé aux responsables autorisés",
+  "offlineQueuedNotice": "Enregistré hors ligne — synchronisation prévue au retour du réseau",
+  "pendingSyncBadge": "En attente de synchronisation"
+}
