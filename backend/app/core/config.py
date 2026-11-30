@@ -1,0 +1,43 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings
+from sqlalchemy.engine import URL
+
+
+class Settings(BaseSettings):
+    """Configuration de l'application, lue depuis les variables d'environnement."""
+
+    environment: Literal["local", "staging", "production"] = "local"
+
+    postgres_user: str
+    postgres_password: str
+    postgres_db: str
+    postgres_host: str
+    postgres_port: int = 5432
+
+    redis_url: str
+
+    cors_origins: str = "http://localhost"
+
+    @property
+    def database_url(self) -> URL:
+        """URL SQLAlchemy de la base PostgreSQL (le mot de passe n'est jamais mis en forme)."""
+        return URL.create(
+            drivername="postgresql+psycopg",
+            username=self.postgres_user,
+            password=self.postgres_password,
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
+        )
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        """Origines CORS autorisées (liste séparée par des virgules dans CORS_ORIGINS)."""
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
