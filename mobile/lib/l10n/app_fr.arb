@@ -37,5 +37,309 @@
   "memberNotFound": "Membre introuvable",
   "roleAccessDenied": "Accès réservé aux responsables autorisés",
   "offlineQueuedNotice": "Enregistré hors ligne — synchronisation prévue au retour du réseau",
-  "pendingSyncBadge": "En attente de synchronisation"
+  "pendingSyncBadge": "En attente de synchronisation",
+
+  "homeFinanceSection": "Finances",
+  "@homeFinanceSection": {
+    "description": "Titre de la section finance sur l'écran d'accueil"
+  },
+  "homeFinanceDonate": "Faire un don",
+  "@homeFinanceDonate": {
+    "description": "Bouton d'accès au formulaire de don"
+  },
+  "homeFinanceHistory": "Historique des dons",
+  "@homeFinanceHistory": {
+    "description": "Bouton d'accès à l'historique des dons"
+  },
+  "homeFinanceTreasury": "Trésorerie",
+  "@homeFinanceTreasury": {
+    "description": "Bouton d'accès au tableau de bord trésorier"
+  },
+  "offlineBadge": "Hors ligne",
+  "@offlineBadge": {
+    "description": "Badge indiquant qu'un enregistrement n'est pas encore synchronisé"
+  },
+
+  "donationFormTitle": "Nouveau don",
+  "@donationFormTitle": {
+    "description": "Titre de l'écran de saisie d'un don"
+  },
+  "donationHistoryTitle": "Historique des dons",
+  "@donationHistoryTitle": {
+    "description": "Titre de l'écran listant les dons"
+  },
+  "treasurerDashboardTitle": "Tableau de bord trésorier",
+  "@treasurerDashboardTitle": {
+    "description": "Titre du tableau de bord trésorier"
+  },
+  "financeAccessDeniedTitle": "Accès refusé",
+  "@financeAccessDeniedTitle": {
+    "description": "Titre de l'écran d'accès refusé"
+  },
+  "financeAccessDeniedMessage": "Le tableau de bord trésorier et les écritures comptables globales sont réservés aux trésoriers, aux pasteurs et aux super administrateurs.",
+  "@financeAccessDeniedMessage": {
+    "description": "Message expliquant le refus d'accès au module trésorerie"
+  },
+  "financeBackHome": "Retour à l'accueil",
+  "@financeBackHome": {
+    "description": "Bouton de retour à l'accueil depuis un écran protégé"
+  },
+  "financeCancelButton": "Annuler",
+  "@financeCancelButton": {
+    "description": "Bouton d'annulation générique du module finance"
+  },
+  "financeGenericError": "Une erreur est survenue. Veuillez réessayer.",
+  "@financeGenericError": {
+    "description": "Message d'erreur générique du module finance"
+  },
+
+  "donationAmountLabel": "Montant",
+  "@donationAmountLabel": {
+    "description": "Libellé du champ montant"
+  },
+  "donationAmountHint": "0,00",
+  "@donationAmountHint": {
+    "description": "Exemple de saisie du montant"
+  },
+  "donationAmountInvalid": "Saisissez un montant supérieur à 0",
+  "@donationAmountInvalid": {
+    "description": "Erreur de validation du montant"
+  },
+  "donationCurrencyLabel": "Devise",
+  "@donationCurrencyLabel": {
+    "description": "Libellé du sélecteur de devise"
+  },
+  "donationTypeLabel": "Type de don",
+  "@donationTypeLabel": {
+    "description": "Libellé du sélecteur de type de don"
+  },
+  "donationTypeDime": "Dîme",
+  "@donationTypeDime": {
+    "description": "Type de don : dîme"
+  },
+  "donationTypeOffrande": "Offrande",
+  "@donationTypeOffrande": {
+    "description": "Type de don : offrande"
+  },
+  "donationTypeProjet": "Don projet",
+  "@donationTypeProjet": {
+    "description": "Type de don : don affecté à un projet"
+  },
+  "donationAnonymousLabel": "Don anonyme",
+  "@donationAnonymousLabel": {
+    "description": "Interrupteur d'option don anonyme"
+  },
+  "donationAnonymousHelper": "Le don ne sera rattaché à aucun membre",
+  "@donationAnonymousHelper": {
+    "description": "Aide sous l'interrupteur don anonyme"
+  },
+  "donationNotesLabel": "Note (optionnel)",
+  "@donationNotesLabel": {
+    "description": "Libellé du champ note"
+  },
+  "donationNotesHint": "Ex. enveloppe n°12, culte du dimanche",
+  "@donationNotesHint": {
+    "description": "Exemple de note pour un don"
+  },
+  "donationSubmitButton": "Enregistrer le don",
+  "@donationSubmitButton": {
+    "description": "Bouton de soumission du formulaire de don"
+  },
+  "donationSavingLabel": "Enregistrement en cours…",
+  "@donationSavingLabel": {
+    "description": "Libellé pendant l'enregistrement d'un don"
+  },
+  "donationSavedOffline": "Don enregistré localement — il sera synchronisé au retour du réseau",
+  "@donationSavedOffline": {
+    "description": "Confirmation après enregistrement hors ligne d'un don"
+  },
+
+  "currencyUsd": "USD",
+  "@currencyUsd": {
+    "description": "Code de la devise dollar américain"
+  },
+  "currencyCdf": "CDF",
+  "@currencyCdf": {
+    "description": "Code de la devise franc congolais"
+  },
+
+  "donationStatusInitie": "Initié",
+  "@donationStatusInitie": {
+    "description": "Statut d'un don créé côté mobile"
+  },
+  "donationStatusEnAttenteSync": "En attente de sync",
+  "@donationStatusEnAttenteSync": {
+    "description": "Badge d'un don non encore synchronisé"
+  },
+  "donationStatusConfirme": "Confirmé",
+  "@donationStatusConfirme": {
+    "description": "Statut d'un don confirmé par le serveur"
+  },
+  "donationStatusEchoue": "Échoué",
+  "@donationStatusEchoue": {
+    "description": "Statut d'un don dont le paiement a échoué"
+  },
+  "donationStatusAnnule": "Annulé",
+  "@donationStatusAnnule": {
+    "description": "Statut d'un don annulé"
+  },
+
+  "donationFilterAll": "Toutes les devises",
+  "@donationFilterAll": {
+    "description": "Filtre d'historique sans restriction de devise"
+  },
+  "donationEmptyList": "Aucun don enregistré pour le moment",
+  "@donationEmptyList": {
+    "description": "État vide de l'historique des dons"
+  },
+  "donationListCount": "{count, plural, =0{Aucun don} =1{1 don} other{{count} dons}}",
+  "@donationListCount": {
+    "description": "Nombre de dons affichés dans l'historique",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "donationReceiptTitle": "Aperçu du reçu",
+  "@donationReceiptTitle": {
+    "description": "Titre de la feuille d'aperçu du reçu"
+  },
+  "donationReceiptNumberLabel": "N° de reçu",
+  "@donationReceiptNumberLabel": {
+    "description": "Libellé du numéro de reçu"
+  },
+  "donationReceiptDateLabel": "Date",
+  "@donationReceiptDateLabel": {
+    "description": "Libellé de la date du don"
+  },
+  "donationReceiptAmountLabel": "Montant",
+  "@donationReceiptAmountLabel": {
+    "description": "Libellé du montant sur le reçu"
+  },
+  "donationReceiptTypeLabel": "Type",
+  "@donationReceiptTypeLabel": {
+    "description": "Libellé du type de don sur le reçu"
+  },
+  "donationReceiptStatusLabel": "Statut",
+  "@donationReceiptStatusLabel": {
+    "description": "Libellé du statut sur le reçu"
+  },
+  "donationReceiptMissing": "Reçu non encore émis",
+  "@donationReceiptMissing": {
+    "description": "Indique qu'aucun numéro de reçu n'existe encore"
+  },
+  "donationReceiptPending": "Le reçu définitif est émis après confirmation par le serveur.",
+  "@donationReceiptPending": {
+    "description": "Note affichée tant que le don n'est pas synchronisé"
+  },
+  "donationDonorLabel": "Donateur",
+  "@donationDonorLabel": {
+    "description": "Libellé du donateur sur le reçu"
+  },
+  "donationDonorAnonymous": "Donateur anonyme",
+  "@donationDonorAnonymous": {
+    "description": "Valeur affichée pour un don anonyme"
+  },
+  "donationDeleteButton": "Supprimer",
+  "@donationDeleteButton": {
+    "description": "Bouton de suppression logique d'un don"
+  },
+  "donationDeleteConfirmTitle": "Supprimer ce don ?",
+  "@donationDeleteConfirmTitle": {
+    "description": "Titre de la confirmation de suppression"
+  },
+  "donationDeleteConfirmMessage": "Le don sera retiré des listes mais conservé pour l'audit (suppression logique, aucune suppression physique).",
+  "@donationDeleteConfirmMessage": {
+    "description": "Explication de la suppression logique"
+  },
+  "donationDetailClose": "Fermer",
+  "@donationDetailClose": {
+    "description": "Bouton de fermeture de la feuille de détail"
+  },
+
+  "treasurySummaryTitle": "Synthèse par devise",
+  "@treasurySummaryTitle": {
+    "description": "Titre des cartes de synthèse du tableau de bord"
+  },
+  "treasuryEntries": "Entrées",
+  "@treasuryEntries": {
+    "description": "Total des entrées de caisse ou de banque"
+  },
+  "treasuryExits": "Sorties",
+  "@treasuryExits": {
+    "description": "Total des sorties de caisse ou de banque"
+  },
+  "treasuryBalance": "Solde",
+  "@treasuryBalance": {
+    "description": "Solde net d'une devise"
+  },
+  "treasuryJournalTitle": "Journal des opérations",
+  "@treasuryJournalTitle": {
+    "description": "Titre du journal des opérations comptables"
+  },
+  "treasuryJournalEmpty": "Aucune opération enregistrée",
+  "@treasuryJournalEmpty": {
+    "description": "État vide du journal des opérations"
+  },
+  "treasuryAddOperation": "Ajouter une opération",
+  "@treasuryAddOperation": {
+    "description": "Bouton d'ajout d'une opération comptable"
+  },
+  "treasuryOperationFormTitle": "Nouvelle opération",
+  "@treasuryOperationFormTitle": {
+    "description": "Titre du formulaire d'opération comptable"
+  },
+  "treasuryDirectionLabel": "Sens de l'opération",
+  "@treasuryDirectionLabel": {
+    "description": "Libellé du sélecteur de sens comptable"
+  },
+  "treasuryDirectionEntree": "Entrée",
+  "@treasuryDirectionEntree": {
+    "description": "Sens comptable : entrée"
+  },
+  "treasuryDirectionSortie": "Sortie",
+  "@treasuryDirectionSortie": {
+    "description": "Sens comptable : sortie"
+  },
+  "treasuryCategoryLabel": "Catégorie",
+  "@treasuryCategoryLabel": {
+    "description": "Libellé du champ catégorie"
+  },
+  "treasuryCategoryHint": "Ex. salaire, loyer, offrande du culte",
+  "@treasuryCategoryHint": {
+    "description": "Exemple de catégorie comptable"
+  },
+  "treasuryDescriptionLabel": "Description",
+  "@treasuryDescriptionLabel": {
+    "description": "Libellé du champ description"
+  },
+  "treasuryDescriptionHint": "Ex. achat de chaises",
+  "@treasuryDescriptionHint": {
+    "description": "Exemple de description d'opération"
+  },
+  "treasuryReferenceLabel": "Référence (optionnel)",
+  "@treasuryReferenceLabel": {
+    "description": "Libellé du champ référence"
+  },
+  "treasuryReferenceHint": "Ex. pièce n°2026-014",
+  "@treasuryReferenceHint": {
+    "description": "Exemple de référence de pièce comptable"
+  },
+  "treasurySaveButton": "Enregistrer l'opération",
+  "@treasurySaveButton": {
+    "description": "Bouton de validation d'une opération"
+  },
+  "treasurySavingLabel": "Enregistrement en cours…",
+  "@treasurySavingLabel": {
+    "description": "Libellé pendant l'enregistrement d'une opération"
+  },
+  "treasurySavedOffline": "Opération enregistrée localement — synchronisation prévue",
+  "@treasurySavedOffline": {
+    "description": "Confirmation après enregistrement hors ligne d'une opération"
+  },
+  "treasuryFieldRequired": "Ce champ est obligatoire",
+  "@treasuryFieldRequired": {
+    "description": "Erreur générique de champ requis"
+  }
 }

@@ -267,6 +267,444 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'En attente de synchronisation'**
   String get pendingSyncBadge;
+
+  /// Titre de la section finance sur l'écran d'accueil
+  ///
+  /// In fr, this message translates to:
+  /// **'Finances'**
+  String get homeFinanceSection;
+
+  /// Bouton d'accès au formulaire de don
+  ///
+  /// In fr, this message translates to:
+  /// **'Faire un don'**
+  String get homeFinanceDonate;
+
+  /// Bouton d'accès à l'historique des dons
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des dons'**
+  String get homeFinanceHistory;
+
+  /// Bouton d'accès au tableau de bord trésorier
+  ///
+  /// In fr, this message translates to:
+  /// **'Trésorerie'**
+  String get homeFinanceTreasury;
+
+  /// Badge indiquant qu'un enregistrement n'est pas encore synchronisé
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne'**
+  String get offlineBadge;
+
+  /// Titre de l'écran de saisie d'un don
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau don'**
+  String get donationFormTitle;
+
+  /// Titre de l'écran listant les dons
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des dons'**
+  String get donationHistoryTitle;
+
+  /// Titre du tableau de bord trésorier
+  ///
+  /// In fr, this message translates to:
+  /// **'Tableau de bord trésorier'**
+  String get treasurerDashboardTitle;
+
+  /// Titre de l'écran d'accès refusé
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès refusé'**
+  String get financeAccessDeniedTitle;
+
+  /// Message expliquant le refus d'accès au module trésorerie
+  ///
+  /// In fr, this message translates to:
+  /// **'Le tableau de bord trésorier et les écritures comptables globales sont réservés aux trésoriers, aux pasteurs et aux super administrateurs.'**
+  String get financeAccessDeniedMessage;
+
+  /// Bouton de retour à l'accueil depuis un écran protégé
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à l\'accueil'**
+  String get financeBackHome;
+
+  /// Bouton d'annulation générique du module finance
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get financeCancelButton;
+
+  /// Message d'erreur générique du module finance
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue. Veuillez réessayer.'**
+  String get financeGenericError;
+
+  /// Libellé du champ montant
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get donationAmountLabel;
+
+  /// Exemple de saisie du montant
+  ///
+  /// In fr, this message translates to:
+  /// **'0,00'**
+  String get donationAmountHint;
+
+  /// Erreur de validation du montant
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez un montant supérieur à 0'**
+  String get donationAmountInvalid;
+
+  /// Libellé du sélecteur de devise
+  ///
+  /// In fr, this message translates to:
+  /// **'Devise'**
+  String get donationCurrencyLabel;
+
+  /// Libellé du sélecteur de type de don
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de don'**
+  String get donationTypeLabel;
+
+  /// Type de don : dîme
+  ///
+  /// In fr, this message translates to:
+  /// **'Dîme'**
+  String get donationTypeDime;
+
+  /// Type de don : offrande
+  ///
+  /// In fr, this message translates to:
+  /// **'Offrande'**
+  String get donationTypeOffrande;
+
+  /// Type de don : don affecté à un projet
+  ///
+  /// In fr, this message translates to:
+  /// **'Don projet'**
+  String get donationTypeProjet;
+
+  /// Interrupteur d'option don anonyme
+  ///
+  /// In fr, this message translates to:
+  /// **'Don anonyme'**
+  String get donationAnonymousLabel;
+
+  /// Aide sous l'interrupteur don anonyme
+  ///
+  /// In fr, this message translates to:
+  /// **'Le don ne sera rattaché à aucun membre'**
+  String get donationAnonymousHelper;
+
+  /// Libellé du champ note
+  ///
+  /// In fr, this message translates to:
+  /// **'Note (optionnel)'**
+  String get donationNotesLabel;
+
+  /// Exemple de note pour un don
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. enveloppe n°12, culte du dimanche'**
+  String get donationNotesHint;
+
+  /// Bouton de soumission du formulaire de don
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le don'**
+  String get donationSubmitButton;
+
+  /// Libellé pendant l'enregistrement d'un don
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement en cours…'**
+  String get donationSavingLabel;
+
+  /// Confirmation après enregistrement hors ligne d'un don
+  ///
+  /// In fr, this message translates to:
+  /// **'Don enregistré localement — il sera synchronisé au retour du réseau'**
+  String get donationSavedOffline;
+
+  /// Code de la devise dollar américain
+  ///
+  /// In fr, this message translates to:
+  /// **'USD'**
+  String get currencyUsd;
+
+  /// Code de la devise franc congolais
+  ///
+  /// In fr, this message translates to:
+  /// **'CDF'**
+  String get currencyCdf;
+
+  /// Statut d'un don créé côté mobile
+  ///
+  /// In fr, this message translates to:
+  /// **'Initié'**
+  String get donationStatusInitie;
+
+  /// Badge d'un don non encore synchronisé
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de sync'**
+  String get donationStatusEnAttenteSync;
+
+  /// Statut d'un don confirmé par le serveur
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmé'**
+  String get donationStatusConfirme;
+
+  /// Statut d'un don dont le paiement a échoué
+  ///
+  /// In fr, this message translates to:
+  /// **'Échoué'**
+  String get donationStatusEchoue;
+
+  /// Statut d'un don annulé
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get donationStatusAnnule;
+
+  /// Filtre d'historique sans restriction de devise
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les devises'**
+  String get donationFilterAll;
+
+  /// État vide de l'historique des dons
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun don enregistré pour le moment'**
+  String get donationEmptyList;
+
+  /// Nombre de dons affichés dans l'historique
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun don} =1{1 don} other{{count} dons}}'**
+  String donationListCount(int count);
+
+  /// Titre de la feuille d'aperçu du reçu
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu du reçu'**
+  String get donationReceiptTitle;
+
+  /// Libellé du numéro de reçu
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de reçu'**
+  String get donationReceiptNumberLabel;
+
+  /// Libellé de la date du don
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get donationReceiptDateLabel;
+
+  /// Libellé du montant sur le reçu
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get donationReceiptAmountLabel;
+
+  /// Libellé du type de don sur le reçu
+  ///
+  /// In fr, this message translates to:
+  /// **'Type'**
+  String get donationReceiptTypeLabel;
+
+  /// Libellé du statut sur le reçu
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get donationReceiptStatusLabel;
+
+  /// Indique qu'aucun numéro de reçu n'existe encore
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu non encore émis'**
+  String get donationReceiptMissing;
+
+  /// Note affichée tant que le don n'est pas synchronisé
+  ///
+  /// In fr, this message translates to:
+  /// **'Le reçu définitif est émis après confirmation par le serveur.'**
+  String get donationReceiptPending;
+
+  /// Libellé du donateur sur le reçu
+  ///
+  /// In fr, this message translates to:
+  /// **'Donateur'**
+  String get donationDonorLabel;
+
+  /// Valeur affichée pour un don anonyme
+  ///
+  /// In fr, this message translates to:
+  /// **'Donateur anonyme'**
+  String get donationDonorAnonymous;
+
+  /// Bouton de suppression logique d'un don
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get donationDeleteButton;
+
+  /// Titre de la confirmation de suppression
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer ce don ?'**
+  String get donationDeleteConfirmTitle;
+
+  /// Explication de la suppression logique
+  ///
+  /// In fr, this message translates to:
+  /// **'Le don sera retiré des listes mais conservé pour l\'audit (suppression logique, aucune suppression physique).'**
+  String get donationDeleteConfirmMessage;
+
+  /// Bouton de fermeture de la feuille de détail
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get donationDetailClose;
+
+  /// Titre des cartes de synthèse du tableau de bord
+  ///
+  /// In fr, this message translates to:
+  /// **'Synthèse par devise'**
+  String get treasurySummaryTitle;
+
+  /// Total des entrées de caisse ou de banque
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrées'**
+  String get treasuryEntries;
+
+  /// Total des sorties de caisse ou de banque
+  ///
+  /// In fr, this message translates to:
+  /// **'Sorties'**
+  String get treasuryExits;
+
+  /// Solde net d'une devise
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde'**
+  String get treasuryBalance;
+
+  /// Titre du journal des opérations comptables
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal des opérations'**
+  String get treasuryJournalTitle;
+
+  /// État vide du journal des opérations
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune opération enregistrée'**
+  String get treasuryJournalEmpty;
+
+  /// Bouton d'ajout d'une opération comptable
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une opération'**
+  String get treasuryAddOperation;
+
+  /// Titre du formulaire d'opération comptable
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle opération'**
+  String get treasuryOperationFormTitle;
+
+  /// Libellé du sélecteur de sens comptable
+  ///
+  /// In fr, this message translates to:
+  /// **'Sens de l\'opération'**
+  String get treasuryDirectionLabel;
+
+  /// Sens comptable : entrée
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrée'**
+  String get treasuryDirectionEntree;
+
+  /// Sens comptable : sortie
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortie'**
+  String get treasuryDirectionSortie;
+
+  /// Libellé du champ catégorie
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get treasuryCategoryLabel;
+
+  /// Exemple de catégorie comptable
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. salaire, loyer, offrande du culte'**
+  String get treasuryCategoryHint;
+
+  /// Libellé du champ description
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get treasuryDescriptionLabel;
+
+  /// Exemple de description d'opération
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. achat de chaises'**
+  String get treasuryDescriptionHint;
+
+  /// Libellé du champ référence
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence (optionnel)'**
+  String get treasuryReferenceLabel;
+
+  /// Exemple de référence de pièce comptable
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. pièce n°2026-014'**
+  String get treasuryReferenceHint;
+
+  /// Bouton de validation d'une opération
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer l\'opération'**
+  String get treasurySaveButton;
+
+  /// Libellé pendant l'enregistrement d'une opération
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement en cours…'**
+  String get treasurySavingLabel;
+
+  /// Confirmation après enregistrement hors ligne d'une opération
+  ///
+  /// In fr, this message translates to:
+  /// **'Opération enregistrée localement — synchronisation prévue'**
+  String get treasurySavedOffline;
+
+  /// Erreur générique de champ requis
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce champ est obligatoire'**
+  String get treasuryFieldRequired;
 }
 
 class _AppLocalizationsDelegate

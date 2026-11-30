@@ -1753,12 +1753,1407 @@ class SyncQueueTableCompanion extends UpdateCompanion<SyncQueueTableData> {
   }
 }
 
+class $DonationsTableTable extends DonationsTable
+    with TableInfo<$DonationsTableTable, DonationsTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DonationsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _donorIdMeta = const VerificationMeta(
+    'donorId',
+  );
+  @override
+  late final GeneratedColumn<String> donorId = GeneratedColumn<String>(
+    'donor_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _donorNameMeta = const VerificationMeta(
+    'donorName',
+  );
+  @override
+  late final GeneratedColumn<String> donorName = GeneratedColumn<String>(
+    'donor_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _receiptNumberMeta = const VerificationMeta(
+    'receiptNumber',
+  );
+  @override
+  late final GeneratedColumn<String> receiptNumber = GeneratedColumn<String>(
+    'receipt_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isSyncedMeta = const VerificationMeta(
+    'isSynced',
+  );
+  @override
+  late final GeneratedColumn<bool> isSynced = GeneratedColumn<bool>(
+    'is_synced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_synced" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    donorId,
+    donorName,
+    amount,
+    currency,
+    type,
+    status,
+    notes,
+    receiptNumber,
+    createdAt,
+    deletedAt,
+    isSynced,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'donations_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DonationsTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('donor_id')) {
+      context.handle(
+        _donorIdMeta,
+        donorId.isAcceptableOrUnknown(data['donor_id']!, _donorIdMeta),
+      );
+    }
+    if (data.containsKey('donor_name')) {
+      context.handle(
+        _donorNameMeta,
+        donorName.isAcceptableOrUnknown(data['donor_name']!, _donorNameMeta),
+      );
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('receipt_number')) {
+      context.handle(
+        _receiptNumberMeta,
+        receiptNumber.isAcceptableOrUnknown(
+          data['receipt_number']!,
+          _receiptNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('is_synced')) {
+      context.handle(
+        _isSyncedMeta,
+        isSynced.isAcceptableOrUnknown(data['is_synced']!, _isSyncedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DonationsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DonationsTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      donorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}donor_id'],
+      ),
+      donorName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}donor_name'],
+      ),
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      receiptNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}receipt_number'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      isSynced: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_synced'],
+      )!,
+    );
+  }
+
+  @override
+  $DonationsTableTable createAlias(String alias) {
+    return $DonationsTableTable(attachedDatabase, alias);
+  }
+}
+
+class DonationsTableData extends DataClass
+    implements Insertable<DonationsTableData> {
+  final String id;
+
+  /// `null` pour un don anonyme.
+  final String? donorId;
+  final String? donorName;
+  final double amount;
+  final String currency;
+  final String type;
+  final String status;
+  final String? notes;
+  final String? receiptNumber;
+  final DateTime createdAt;
+
+  /// Suppression logique — aucune suppression physique n'est autorisée.
+  final DateTime? deletedAt;
+  final bool isSynced;
+  const DonationsTableData({
+    required this.id,
+    this.donorId,
+    this.donorName,
+    required this.amount,
+    required this.currency,
+    required this.type,
+    required this.status,
+    this.notes,
+    this.receiptNumber,
+    required this.createdAt,
+    this.deletedAt,
+    required this.isSynced,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || donorId != null) {
+      map['donor_id'] = Variable<String>(donorId);
+    }
+    if (!nullToAbsent || donorName != null) {
+      map['donor_name'] = Variable<String>(donorName);
+    }
+    map['amount'] = Variable<double>(amount);
+    map['currency'] = Variable<String>(currency);
+    map['type'] = Variable<String>(type);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || receiptNumber != null) {
+      map['receipt_number'] = Variable<String>(receiptNumber);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['is_synced'] = Variable<bool>(isSynced);
+    return map;
+  }
+
+  DonationsTableCompanion toCompanion(bool nullToAbsent) {
+    return DonationsTableCompanion(
+      id: Value(id),
+      donorId: donorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(donorId),
+      donorName: donorName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(donorName),
+      amount: Value(amount),
+      currency: Value(currency),
+      type: Value(type),
+      status: Value(status),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      receiptNumber: receiptNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(receiptNumber),
+      createdAt: Value(createdAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      isSynced: Value(isSynced),
+    );
+  }
+
+  factory DonationsTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DonationsTableData(
+      id: serializer.fromJson<String>(json['id']),
+      donorId: serializer.fromJson<String?>(json['donorId']),
+      donorName: serializer.fromJson<String?>(json['donorName']),
+      amount: serializer.fromJson<double>(json['amount']),
+      currency: serializer.fromJson<String>(json['currency']),
+      type: serializer.fromJson<String>(json['type']),
+      status: serializer.fromJson<String>(json['status']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      receiptNumber: serializer.fromJson<String?>(json['receiptNumber']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      isSynced: serializer.fromJson<bool>(json['isSynced']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'donorId': serializer.toJson<String?>(donorId),
+      'donorName': serializer.toJson<String?>(donorName),
+      'amount': serializer.toJson<double>(amount),
+      'currency': serializer.toJson<String>(currency),
+      'type': serializer.toJson<String>(type),
+      'status': serializer.toJson<String>(status),
+      'notes': serializer.toJson<String?>(notes),
+      'receiptNumber': serializer.toJson<String?>(receiptNumber),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'isSynced': serializer.toJson<bool>(isSynced),
+    };
+  }
+
+  DonationsTableData copyWith({
+    String? id,
+    Value<String?> donorId = const Value.absent(),
+    Value<String?> donorName = const Value.absent(),
+    double? amount,
+    String? currency,
+    String? type,
+    String? status,
+    Value<String?> notes = const Value.absent(),
+    Value<String?> receiptNumber = const Value.absent(),
+    DateTime? createdAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? isSynced,
+  }) => DonationsTableData(
+    id: id ?? this.id,
+    donorId: donorId.present ? donorId.value : this.donorId,
+    donorName: donorName.present ? donorName.value : this.donorName,
+    amount: amount ?? this.amount,
+    currency: currency ?? this.currency,
+    type: type ?? this.type,
+    status: status ?? this.status,
+    notes: notes.present ? notes.value : this.notes,
+    receiptNumber: receiptNumber.present
+        ? receiptNumber.value
+        : this.receiptNumber,
+    createdAt: createdAt ?? this.createdAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    isSynced: isSynced ?? this.isSynced,
+  );
+  DonationsTableData copyWithCompanion(DonationsTableCompanion data) {
+    return DonationsTableData(
+      id: data.id.present ? data.id.value : this.id,
+      donorId: data.donorId.present ? data.donorId.value : this.donorId,
+      donorName: data.donorName.present ? data.donorName.value : this.donorName,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      type: data.type.present ? data.type.value : this.type,
+      status: data.status.present ? data.status.value : this.status,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      receiptNumber: data.receiptNumber.present
+          ? data.receiptNumber.value
+          : this.receiptNumber,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DonationsTableData(')
+          ..write('id: $id, ')
+          ..write('donorId: $donorId, ')
+          ..write('donorName: $donorName, ')
+          ..write('amount: $amount, ')
+          ..write('currency: $currency, ')
+          ..write('type: $type, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('receiptNumber: $receiptNumber, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('isSynced: $isSynced')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    donorId,
+    donorName,
+    amount,
+    currency,
+    type,
+    status,
+    notes,
+    receiptNumber,
+    createdAt,
+    deletedAt,
+    isSynced,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DonationsTableData &&
+          other.id == this.id &&
+          other.donorId == this.donorId &&
+          other.donorName == this.donorName &&
+          other.amount == this.amount &&
+          other.currency == this.currency &&
+          other.type == this.type &&
+          other.status == this.status &&
+          other.notes == this.notes &&
+          other.receiptNumber == this.receiptNumber &&
+          other.createdAt == this.createdAt &&
+          other.deletedAt == this.deletedAt &&
+          other.isSynced == this.isSynced);
+}
+
+class DonationsTableCompanion extends UpdateCompanion<DonationsTableData> {
+  final Value<String> id;
+  final Value<String?> donorId;
+  final Value<String?> donorName;
+  final Value<double> amount;
+  final Value<String> currency;
+  final Value<String> type;
+  final Value<String> status;
+  final Value<String?> notes;
+  final Value<String?> receiptNumber;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> deletedAt;
+  final Value<bool> isSynced;
+  final Value<int> rowid;
+  const DonationsTableCompanion({
+    this.id = const Value.absent(),
+    this.donorId = const Value.absent(),
+    this.donorName = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.type = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.receiptNumber = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DonationsTableCompanion.insert({
+    required String id,
+    this.donorId = const Value.absent(),
+    this.donorName = const Value.absent(),
+    required double amount,
+    required String currency,
+    required String type,
+    required String status,
+    this.notes = const Value.absent(),
+    this.receiptNumber = const Value.absent(),
+    required DateTime createdAt,
+    this.deletedAt = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       amount = Value(amount),
+       currency = Value(currency),
+       type = Value(type),
+       status = Value(status),
+       createdAt = Value(createdAt);
+  static Insertable<DonationsTableData> custom({
+    Expression<String>? id,
+    Expression<String>? donorId,
+    Expression<String>? donorName,
+    Expression<double>? amount,
+    Expression<String>? currency,
+    Expression<String>? type,
+    Expression<String>? status,
+    Expression<String>? notes,
+    Expression<String>? receiptNumber,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? deletedAt,
+    Expression<bool>? isSynced,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (donorId != null) 'donor_id': donorId,
+      if (donorName != null) 'donor_name': donorName,
+      if (amount != null) 'amount': amount,
+      if (currency != null) 'currency': currency,
+      if (type != null) 'type': type,
+      if (status != null) 'status': status,
+      if (notes != null) 'notes': notes,
+      if (receiptNumber != null) 'receipt_number': receiptNumber,
+      if (createdAt != null) 'created_at': createdAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (isSynced != null) 'is_synced': isSynced,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DonationsTableCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? donorId,
+    Value<String?>? donorName,
+    Value<double>? amount,
+    Value<String>? currency,
+    Value<String>? type,
+    Value<String>? status,
+    Value<String?>? notes,
+    Value<String?>? receiptNumber,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? isSynced,
+    Value<int>? rowid,
+  }) {
+    return DonationsTableCompanion(
+      id: id ?? this.id,
+      donorId: donorId ?? this.donorId,
+      donorName: donorName ?? this.donorName,
+      amount: amount ?? this.amount,
+      currency: currency ?? this.currency,
+      type: type ?? this.type,
+      status: status ?? this.status,
+      notes: notes ?? this.notes,
+      receiptNumber: receiptNumber ?? this.receiptNumber,
+      createdAt: createdAt ?? this.createdAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      isSynced: isSynced ?? this.isSynced,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (donorId.present) {
+      map['donor_id'] = Variable<String>(donorId.value);
+    }
+    if (donorName.present) {
+      map['donor_name'] = Variable<String>(donorName.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (receiptNumber.present) {
+      map['receipt_number'] = Variable<String>(receiptNumber.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (isSynced.present) {
+      map['is_synced'] = Variable<bool>(isSynced.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DonationsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('donorId: $donorId, ')
+          ..write('donorName: $donorName, ')
+          ..write('amount: $amount, ')
+          ..write('currency: $currency, ')
+          ..write('type: $type, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('receiptNumber: $receiptNumber, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FinancialTransactionsTableTable extends FinancialTransactionsTable
+    with
+        TableInfo<
+          $FinancialTransactionsTableTable,
+          FinancialTransactionsTableData
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FinancialTransactionsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _directionMeta = const VerificationMeta(
+    'direction',
+  );
+  @override
+  late final GeneratedColumn<String> direction = GeneratedColumn<String>(
+    'direction',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta(
+    'reference',
+  );
+  @override
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _recordedByUserIdMeta = const VerificationMeta(
+    'recordedByUserId',
+  );
+  @override
+  late final GeneratedColumn<String> recordedByUserId = GeneratedColumn<String>(
+    'recorded_by_user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isSyncedMeta = const VerificationMeta(
+    'isSynced',
+  );
+  @override
+  late final GeneratedColumn<bool> isSynced = GeneratedColumn<bool>(
+    'is_synced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_synced" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    direction,
+    category,
+    amount,
+    currency,
+    description,
+    reference,
+    recordedByUserId,
+    createdAt,
+    deletedAt,
+    isSynced,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'financial_transactions_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FinancialTransactionsTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('direction')) {
+      context.handle(
+        _directionMeta,
+        direction.isAcceptableOrUnknown(data['direction']!, _directionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_directionMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_descriptionMeta);
+    }
+    if (data.containsKey('reference')) {
+      context.handle(
+        _referenceMeta,
+        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
+      );
+    }
+    if (data.containsKey('recorded_by_user_id')) {
+      context.handle(
+        _recordedByUserIdMeta,
+        recordedByUserId.isAcceptableOrUnknown(
+          data['recorded_by_user_id']!,
+          _recordedByUserIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_recordedByUserIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('is_synced')) {
+      context.handle(
+        _isSyncedMeta,
+        isSynced.isAcceptableOrUnknown(data['is_synced']!, _isSyncedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FinancialTransactionsTableData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FinancialTransactionsTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      direction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direction'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      reference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference'],
+      ),
+      recordedByUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recorded_by_user_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      isSynced: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_synced'],
+      )!,
+    );
+  }
+
+  @override
+  $FinancialTransactionsTableTable createAlias(String alias) {
+    return $FinancialTransactionsTableTable(attachedDatabase, alias);
+  }
+}
+
+class FinancialTransactionsTableData extends DataClass
+    implements Insertable<FinancialTransactionsTableData> {
+  final String id;
+  final String direction;
+  final String category;
+  final double amount;
+  final String currency;
+  final String description;
+  final String? reference;
+  final String recordedByUserId;
+  final DateTime createdAt;
+  final DateTime? deletedAt;
+  final bool isSynced;
+  const FinancialTransactionsTableData({
+    required this.id,
+    required this.direction,
+    required this.category,
+    required this.amount,
+    required this.currency,
+    required this.description,
+    this.reference,
+    required this.recordedByUserId,
+    required this.createdAt,
+    this.deletedAt,
+    required this.isSynced,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['direction'] = Variable<String>(direction);
+    map['category'] = Variable<String>(category);
+    map['amount'] = Variable<double>(amount);
+    map['currency'] = Variable<String>(currency);
+    map['description'] = Variable<String>(description);
+    if (!nullToAbsent || reference != null) {
+      map['reference'] = Variable<String>(reference);
+    }
+    map['recorded_by_user_id'] = Variable<String>(recordedByUserId);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['is_synced'] = Variable<bool>(isSynced);
+    return map;
+  }
+
+  FinancialTransactionsTableCompanion toCompanion(bool nullToAbsent) {
+    return FinancialTransactionsTableCompanion(
+      id: Value(id),
+      direction: Value(direction),
+      category: Value(category),
+      amount: Value(amount),
+      currency: Value(currency),
+      description: Value(description),
+      reference: reference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reference),
+      recordedByUserId: Value(recordedByUserId),
+      createdAt: Value(createdAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      isSynced: Value(isSynced),
+    );
+  }
+
+  factory FinancialTransactionsTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FinancialTransactionsTableData(
+      id: serializer.fromJson<String>(json['id']),
+      direction: serializer.fromJson<String>(json['direction']),
+      category: serializer.fromJson<String>(json['category']),
+      amount: serializer.fromJson<double>(json['amount']),
+      currency: serializer.fromJson<String>(json['currency']),
+      description: serializer.fromJson<String>(json['description']),
+      reference: serializer.fromJson<String?>(json['reference']),
+      recordedByUserId: serializer.fromJson<String>(json['recordedByUserId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      isSynced: serializer.fromJson<bool>(json['isSynced']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'direction': serializer.toJson<String>(direction),
+      'category': serializer.toJson<String>(category),
+      'amount': serializer.toJson<double>(amount),
+      'currency': serializer.toJson<String>(currency),
+      'description': serializer.toJson<String>(description),
+      'reference': serializer.toJson<String?>(reference),
+      'recordedByUserId': serializer.toJson<String>(recordedByUserId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'isSynced': serializer.toJson<bool>(isSynced),
+    };
+  }
+
+  FinancialTransactionsTableData copyWith({
+    String? id,
+    String? direction,
+    String? category,
+    double? amount,
+    String? currency,
+    String? description,
+    Value<String?> reference = const Value.absent(),
+    String? recordedByUserId,
+    DateTime? createdAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    bool? isSynced,
+  }) => FinancialTransactionsTableData(
+    id: id ?? this.id,
+    direction: direction ?? this.direction,
+    category: category ?? this.category,
+    amount: amount ?? this.amount,
+    currency: currency ?? this.currency,
+    description: description ?? this.description,
+    reference: reference.present ? reference.value : this.reference,
+    recordedByUserId: recordedByUserId ?? this.recordedByUserId,
+    createdAt: createdAt ?? this.createdAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    isSynced: isSynced ?? this.isSynced,
+  );
+  FinancialTransactionsTableData copyWithCompanion(
+    FinancialTransactionsTableCompanion data,
+  ) {
+    return FinancialTransactionsTableData(
+      id: data.id.present ? data.id.value : this.id,
+      direction: data.direction.present ? data.direction.value : this.direction,
+      category: data.category.present ? data.category.value : this.category,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      recordedByUserId: data.recordedByUserId.present
+          ? data.recordedByUserId.value
+          : this.recordedByUserId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinancialTransactionsTableData(')
+          ..write('id: $id, ')
+          ..write('direction: $direction, ')
+          ..write('category: $category, ')
+          ..write('amount: $amount, ')
+          ..write('currency: $currency, ')
+          ..write('description: $description, ')
+          ..write('reference: $reference, ')
+          ..write('recordedByUserId: $recordedByUserId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('isSynced: $isSynced')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    direction,
+    category,
+    amount,
+    currency,
+    description,
+    reference,
+    recordedByUserId,
+    createdAt,
+    deletedAt,
+    isSynced,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FinancialTransactionsTableData &&
+          other.id == this.id &&
+          other.direction == this.direction &&
+          other.category == this.category &&
+          other.amount == this.amount &&
+          other.currency == this.currency &&
+          other.description == this.description &&
+          other.reference == this.reference &&
+          other.recordedByUserId == this.recordedByUserId &&
+          other.createdAt == this.createdAt &&
+          other.deletedAt == this.deletedAt &&
+          other.isSynced == this.isSynced);
+}
+
+class FinancialTransactionsTableCompanion
+    extends UpdateCompanion<FinancialTransactionsTableData> {
+  final Value<String> id;
+  final Value<String> direction;
+  final Value<String> category;
+  final Value<double> amount;
+  final Value<String> currency;
+  final Value<String> description;
+  final Value<String?> reference;
+  final Value<String> recordedByUserId;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> deletedAt;
+  final Value<bool> isSynced;
+  final Value<int> rowid;
+  const FinancialTransactionsTableCompanion({
+    this.id = const Value.absent(),
+    this.direction = const Value.absent(),
+    this.category = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.description = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.recordedByUserId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FinancialTransactionsTableCompanion.insert({
+    required String id,
+    required String direction,
+    required String category,
+    required double amount,
+    required String currency,
+    required String description,
+    this.reference = const Value.absent(),
+    required String recordedByUserId,
+    required DateTime createdAt,
+    this.deletedAt = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       direction = Value(direction),
+       category = Value(category),
+       amount = Value(amount),
+       currency = Value(currency),
+       description = Value(description),
+       recordedByUserId = Value(recordedByUserId),
+       createdAt = Value(createdAt);
+  static Insertable<FinancialTransactionsTableData> custom({
+    Expression<String>? id,
+    Expression<String>? direction,
+    Expression<String>? category,
+    Expression<double>? amount,
+    Expression<String>? currency,
+    Expression<String>? description,
+    Expression<String>? reference,
+    Expression<String>? recordedByUserId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? deletedAt,
+    Expression<bool>? isSynced,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (direction != null) 'direction': direction,
+      if (category != null) 'category': category,
+      if (amount != null) 'amount': amount,
+      if (currency != null) 'currency': currency,
+      if (description != null) 'description': description,
+      if (reference != null) 'reference': reference,
+      if (recordedByUserId != null) 'recorded_by_user_id': recordedByUserId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (isSynced != null) 'is_synced': isSynced,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FinancialTransactionsTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? direction,
+    Value<String>? category,
+    Value<double>? amount,
+    Value<String>? currency,
+    Value<String>? description,
+    Value<String?>? reference,
+    Value<String>? recordedByUserId,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? deletedAt,
+    Value<bool>? isSynced,
+    Value<int>? rowid,
+  }) {
+    return FinancialTransactionsTableCompanion(
+      id: id ?? this.id,
+      direction: direction ?? this.direction,
+      category: category ?? this.category,
+      amount: amount ?? this.amount,
+      currency: currency ?? this.currency,
+      description: description ?? this.description,
+      reference: reference ?? this.reference,
+      recordedByUserId: recordedByUserId ?? this.recordedByUserId,
+      createdAt: createdAt ?? this.createdAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      isSynced: isSynced ?? this.isSynced,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (direction.present) {
+      map['direction'] = Variable<String>(direction.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (recordedByUserId.present) {
+      map['recorded_by_user_id'] = Variable<String>(recordedByUserId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (isSynced.present) {
+      map['is_synced'] = Variable<bool>(isSynced.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinancialTransactionsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('direction: $direction, ')
+          ..write('category: $category, ')
+          ..write('amount: $amount, ')
+          ..write('currency: $currency, ')
+          ..write('description: $description, ')
+          ..write('reference: $reference, ')
+          ..write('recordedByUserId: $recordedByUserId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $MembersTableTable membersTable = $MembersTableTable(this);
   late final $FamiliesTableTable familiesTable = $FamiliesTableTable(this);
   late final $SyncQueueTableTable syncQueueTable = $SyncQueueTableTable(this);
+  late final $DonationsTableTable donationsTable = $DonationsTableTable(this);
+  late final $FinancialTransactionsTableTable financialTransactionsTable =
+      $FinancialTransactionsTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1767,6 +3162,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     membersTable,
     familiesTable,
     syncQueueTable,
+    donationsTable,
+    financialTransactionsTable,
   ];
 }
 
@@ -2660,6 +4057,705 @@ typedef $$SyncQueueTableTableProcessedTableManager =
       SyncQueueTableData,
       PrefetchHooks Function()
     >;
+typedef $$DonationsTableTableCreateCompanionBuilder =
+    DonationsTableCompanion Function({
+      required String id,
+      Value<String?> donorId,
+      Value<String?> donorName,
+      required double amount,
+      required String currency,
+      required String type,
+      required String status,
+      Value<String?> notes,
+      Value<String?> receiptNumber,
+      required DateTime createdAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> isSynced,
+      Value<int> rowid,
+    });
+typedef $$DonationsTableTableUpdateCompanionBuilder =
+    DonationsTableCompanion Function({
+      Value<String> id,
+      Value<String?> donorId,
+      Value<String?> donorName,
+      Value<double> amount,
+      Value<String> currency,
+      Value<String> type,
+      Value<String> status,
+      Value<String?> notes,
+      Value<String?> receiptNumber,
+      Value<DateTime> createdAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> isSynced,
+      Value<int> rowid,
+    });
+
+class $$DonationsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $DonationsTableTable> {
+  $$DonationsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get donorId => $composableBuilder(
+    column: $table.donorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get donorName => $composableBuilder(
+    column: $table.donorName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get receiptNumber => $composableBuilder(
+    column: $table.receiptNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DonationsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $DonationsTableTable> {
+  $$DonationsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get donorId => $composableBuilder(
+    column: $table.donorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get donorName => $composableBuilder(
+    column: $table.donorName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get receiptNumber => $composableBuilder(
+    column: $table.receiptNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DonationsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DonationsTableTable> {
+  $$DonationsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get donorId =>
+      $composableBuilder(column: $table.donorId, builder: (column) => column);
+
+  GeneratedColumn<String> get donorName =>
+      $composableBuilder(column: $table.donorName, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get receiptNumber => $composableBuilder(
+    column: $table.receiptNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSynced =>
+      $composableBuilder(column: $table.isSynced, builder: (column) => column);
+}
+
+class $$DonationsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DonationsTableTable,
+          DonationsTableData,
+          $$DonationsTableTableFilterComposer,
+          $$DonationsTableTableOrderingComposer,
+          $$DonationsTableTableAnnotationComposer,
+          $$DonationsTableTableCreateCompanionBuilder,
+          $$DonationsTableTableUpdateCompanionBuilder,
+          (
+            DonationsTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $DonationsTableTable,
+              DonationsTableData
+            >,
+          ),
+          DonationsTableData,
+          PrefetchHooks Function()
+        > {
+  $$DonationsTableTableTableManager(
+    _$AppDatabase db,
+    $DonationsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DonationsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DonationsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DonationsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> donorId = const Value.absent(),
+                Value<String?> donorName = const Value.absent(),
+                Value<double> amount = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> receiptNumber = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DonationsTableCompanion(
+                id: id,
+                donorId: donorId,
+                donorName: donorName,
+                amount: amount,
+                currency: currency,
+                type: type,
+                status: status,
+                notes: notes,
+                receiptNumber: receiptNumber,
+                createdAt: createdAt,
+                deletedAt: deletedAt,
+                isSynced: isSynced,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> donorId = const Value.absent(),
+                Value<String?> donorName = const Value.absent(),
+                required double amount,
+                required String currency,
+                required String type,
+                required String status,
+                Value<String?> notes = const Value.absent(),
+                Value<String?> receiptNumber = const Value.absent(),
+                required DateTime createdAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DonationsTableCompanion.insert(
+                id: id,
+                donorId: donorId,
+                donorName: donorName,
+                amount: amount,
+                currency: currency,
+                type: type,
+                status: status,
+                notes: notes,
+                receiptNumber: receiptNumber,
+                createdAt: createdAt,
+                deletedAt: deletedAt,
+                isSynced: isSynced,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DonationsTableTable, DonationsTableData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $DonationsTableTable,
+                    DonationsTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DonationsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DonationsTableTable,
+      DonationsTableData,
+      $$DonationsTableTableFilterComposer,
+      $$DonationsTableTableOrderingComposer,
+      $$DonationsTableTableAnnotationComposer,
+      $$DonationsTableTableCreateCompanionBuilder,
+      $$DonationsTableTableUpdateCompanionBuilder,
+      (
+        DonationsTableData,
+        BaseReferences<_$AppDatabase, $DonationsTableTable, DonationsTableData>,
+      ),
+      DonationsTableData,
+      PrefetchHooks Function()
+    >;
+typedef $$FinancialTransactionsTableTableCreateCompanionBuilder =
+    FinancialTransactionsTableCompanion Function({
+      required String id,
+      required String direction,
+      required String category,
+      required double amount,
+      required String currency,
+      required String description,
+      Value<String?> reference,
+      required String recordedByUserId,
+      required DateTime createdAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> isSynced,
+      Value<int> rowid,
+    });
+typedef $$FinancialTransactionsTableTableUpdateCompanionBuilder =
+    FinancialTransactionsTableCompanion Function({
+      Value<String> id,
+      Value<String> direction,
+      Value<String> category,
+      Value<double> amount,
+      Value<String> currency,
+      Value<String> description,
+      Value<String?> reference,
+      Value<String> recordedByUserId,
+      Value<DateTime> createdAt,
+      Value<DateTime?> deletedAt,
+      Value<bool> isSynced,
+      Value<int> rowid,
+    });
+
+class $$FinancialTransactionsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $FinancialTransactionsTableTable> {
+  $$FinancialTransactionsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recordedByUserId => $composableBuilder(
+    column: $table.recordedByUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FinancialTransactionsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $FinancialTransactionsTableTable> {
+  $$FinancialTransactionsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recordedByUserId => $composableBuilder(
+    column: $table.recordedByUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FinancialTransactionsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FinancialTransactionsTableTable> {
+  $$FinancialTransactionsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get direction =>
+      $composableBuilder(column: $table.direction, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<String> get recordedByUserId => $composableBuilder(
+    column: $table.recordedByUserId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSynced =>
+      $composableBuilder(column: $table.isSynced, builder: (column) => column);
+}
+
+class $$FinancialTransactionsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FinancialTransactionsTableTable,
+          FinancialTransactionsTableData,
+          $$FinancialTransactionsTableTableFilterComposer,
+          $$FinancialTransactionsTableTableOrderingComposer,
+          $$FinancialTransactionsTableTableAnnotationComposer,
+          $$FinancialTransactionsTableTableCreateCompanionBuilder,
+          $$FinancialTransactionsTableTableUpdateCompanionBuilder,
+          (
+            FinancialTransactionsTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $FinancialTransactionsTableTable,
+              FinancialTransactionsTableData
+            >,
+          ),
+          FinancialTransactionsTableData,
+          PrefetchHooks Function()
+        > {
+  $$FinancialTransactionsTableTableTableManager(
+    _$AppDatabase db,
+    $FinancialTransactionsTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FinancialTransactionsTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$FinancialTransactionsTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$FinancialTransactionsTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> direction = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<double> amount = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<String> recordedByUserId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinancialTransactionsTableCompanion(
+                id: id,
+                direction: direction,
+                category: category,
+                amount: amount,
+                currency: currency,
+                description: description,
+                reference: reference,
+                recordedByUserId: recordedByUserId,
+                createdAt: createdAt,
+                deletedAt: deletedAt,
+                isSynced: isSynced,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String direction,
+                required String category,
+                required double amount,
+                required String currency,
+                required String description,
+                Value<String?> reference = const Value.absent(),
+                required String recordedByUserId,
+                required DateTime createdAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinancialTransactionsTableCompanion.insert(
+                id: id,
+                direction: direction,
+                category: category,
+                amount: amount,
+                currency: currency,
+                description: description,
+                reference: reference,
+                recordedByUserId: recordedByUserId,
+                createdAt: createdAt,
+                deletedAt: deletedAt,
+                isSynced: isSynced,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $FinancialTransactionsTableTable,
+                    FinancialTransactionsTableData
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FinancialTransactionsTableTable,
+                    FinancialTransactionsTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FinancialTransactionsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FinancialTransactionsTableTable,
+      FinancialTransactionsTableData,
+      $$FinancialTransactionsTableTableFilterComposer,
+      $$FinancialTransactionsTableTableOrderingComposer,
+      $$FinancialTransactionsTableTableAnnotationComposer,
+      $$FinancialTransactionsTableTableCreateCompanionBuilder,
+      $$FinancialTransactionsTableTableUpdateCompanionBuilder,
+      (
+        FinancialTransactionsTableData,
+        BaseReferences<
+          _$AppDatabase,
+          $FinancialTransactionsTableTable,
+          FinancialTransactionsTableData
+        >,
+      ),
+      FinancialTransactionsTableData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2670,4 +4766,12 @@ class $AppDatabaseManager {
       $$FamiliesTableTableTableManager(_db, _db.familiesTable);
   $$SyncQueueTableTableTableManager get syncQueueTable =>
       $$SyncQueueTableTableTableManager(_db, _db.syncQueueTable);
+  $$DonationsTableTableTableManager get donationsTable =>
+      $$DonationsTableTableTableManager(_db, _db.donationsTable);
+  $$FinancialTransactionsTableTableTableManager
+  get financialTransactionsTable =>
+      $$FinancialTransactionsTableTableTableManager(
+        _db,
+        _db.financialTransactionsTable,
+      );
 }
