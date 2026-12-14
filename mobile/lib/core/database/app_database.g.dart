@@ -2077,7 +2077,7 @@ class DonationsTableData extends DataClass
   final String? receiptNumber;
   final DateTime createdAt;
 
-  /// Suppression logique — aucune suppression physique n'est autorisée.
+  /// Suppression logique - aucune suppression physique n'est autorisee.
   final DateTime? deletedAt;
   final bool isSynced;
   const DonationsTableData({

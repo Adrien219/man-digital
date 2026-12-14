@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -51,7 +51,7 @@ class SyncQueueTable extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-/// Dons (dîmes, offrandes, dons projet).
+/// Dons (dimes, offrandes, dons projet).
 class DonationsTable extends Table {
   TextColumn get id => text()();
 
@@ -68,7 +68,7 @@ class DonationsTable extends Table {
 
   DateTimeColumn get createdAt => dateTime()();
 
-  /// Suppression logique — aucune suppression physique n'est autorisée.
+  /// Suppression logique - aucune suppression physique n'est autorisee.
   DateTimeColumn get deletedAt => dateTime().nullable()();
 
   BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
@@ -77,7 +77,7 @@ class DonationsTable extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-/// Opérations de trésorerie (entrées / sorties de caisse ou de banque).
+/// Operations de tresorerie (entrees / sorties de caisse ou de banque).
 class FinancialTransactionsTable extends Table {
   TextColumn get id => text()();
   TextColumn get direction => text()();
@@ -95,6 +95,16 @@ class FinancialTransactionsTable extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+QueryExecutor _openConnection() {
+  return driftDatabase(
+    name: 'man_digital_local',
+    web: DriftWebOptions(
+      sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+      driftWorker: Uri.parse('drift_worker.js'),
+    ),
+  );
+}
+
 @DriftDatabase(
   tables: <Type>[
     MembersTable,
@@ -105,8 +115,7 @@ class FinancialTransactionsTable extends Table {
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor])
-      : super(executor ?? driftDatabase(name: 'man_digital_local'));
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
   int get schemaVersion => 2;
@@ -162,7 +171,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   // ---------------------------------------------------------------------------
-  // Dons — lecture des enregistrements actifs (deletedAt == null)
+  // Dons - lecture des enregistrements actifs (deletedAt == null)
   // ---------------------------------------------------------------------------
 
   Future<List<DonationModel>> getActiveDonations({String? donorId}) async {
@@ -183,9 +192,9 @@ class AppDatabase extends _$AppDatabase {
     return row == null ? null : _toDonationModel(row);
   }
 
-  /// Enregistre un don hors ligne puis l'ajoute à la file de synchronisation.
+  /// Enregistre un don hors ligne puis l'ajoute a la file de synchronisation.
   ///
-  /// Le statut est **toujours** forcé à `initie` : `confirme` est réservé aux
+  /// Le statut est **toujours** force a `initie` : `confirme` est reserve aux
   /// webhooks serveur, aucune soumission client ne peut l'obtenir.
   Future<DonationModel> saveDonationOffline(DonationModel donation) {
     final DonationModel queued = donation.copyWith(
@@ -205,8 +214,8 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
-  /// Marque un don comme accepté par le serveur (numéro de reçu éventuel)
-  /// et purge l'entrée correspondante de la file de synchronisation.
+  /// Marque un don comme accepte par le serveur (numero de recu eventuel)
+  /// et purge l'entree correspondante de la file de synchronisation.
   Future<void> markDonationSynced({
     required String donationId,
     String? receiptNumber,
@@ -228,8 +237,8 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
-  /// ⚠️ Pipeline serveur uniquement (webhook de confirmation de paiement).
-  /// C'est le seul point d'entrée autorisé vers le statut `confirme`.
+  /// Pipeline serveur uniquement (webhook de confirmation de paiement).
+  /// C'est le seul point d'entree autorise vers le statut `confirme`.
   Future<void> applyServerConfirmation({
     required String donationId,
     String? receiptNumber,
@@ -280,7 +289,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   // ---------------------------------------------------------------------------
-  // Opérations de trésorerie
+  // Operations de tresorerie
   // ---------------------------------------------------------------------------
 
   Future<List<FinancialTransactionModel>> getActiveTransactions() async {
@@ -324,7 +333,7 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
-  /// Suppression **logique** d'une opération comptable.
+  /// Suppression **logique** d'une operation comptable.
   Future<int> softDeleteTransaction(
     String transactionId, {
     DateTime? at,
@@ -375,7 +384,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   /// Purge d'un message de la file de synchronisation (transport uniquement :
-  /// aucune donnée financière n'est supprimée ici).
+  /// aucune donnee financiere n'est supprimee ici).
   Future<void> _dequeue({
     required String entityType,
     required String entityId,

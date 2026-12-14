@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/finance/providers/finance_provider.dart';
+import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -13,8 +14,9 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final UserModel? user = ref.watch(authProvider);
+    final UserModel? user = ref.watch(authProvider).user;
     final bool showTreasury = canViewTreasurerDashboard(user?.role);
+    final bool showAdmin = canViewDirectory(user?.role);
 
     return Scaffold(
       appBar: AppBar(
@@ -45,6 +47,13 @@ class HomeScreen extends ConsumerWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 32),
+              if (showAdmin)
+                FilledButton.icon(
+                  onPressed: () => context.push('/admin'),
+                  icon: const Icon(Icons.admin_panel_settings_outlined),
+                  label: const Text('Espace administration'),
+                ),
+              if (showAdmin) const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: () => context.push('/members'),
                 icon: const Icon(Icons.people_outline),
@@ -85,3 +94,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 }
+
+
+
+

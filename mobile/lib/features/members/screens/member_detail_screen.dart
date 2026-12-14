@@ -14,7 +14,7 @@ final String memberId;
 Widget build(BuildContext context, WidgetRef ref) {
 final l10n = AppLocalizations.of(context)!;
 final membersAsync = ref.watch(membersListProvider);
-final currentUser = ref.watch(authProvider);
+final currentUser = ref.watch(authProvider).user;
 
 return Scaffold(
   appBar: AppBar(

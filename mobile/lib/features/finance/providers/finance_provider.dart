@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+﻿import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/database/app_database.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
@@ -7,31 +7,31 @@ import 'package:man_digital/features/finance/models/donation_model.dart';
 import 'package:man_digital/features/finance/models/financial_transaction_model.dart';
 
 // -----------------------------------------------------------------------------
-// 1. Contrôle d'accès (RBAC strict)
+// 1. ContrÃ´le d'accÃ¨s (RBAC strict)
 // -----------------------------------------------------------------------------
 
-/// Rôles autorisés sur le tableau de bord trésorier et les écritures globales.
+/// RÃ´les autorisÃ©s sur le tableau de bord trÃ©sorier et les Ã©critures globales.
 const Set<UserRole> treasurerRoles = <UserRole>{
   UserRole.treasurer,
   UserRole.pastor,
   UserRole.superAdmin,
 };
 
-/// Un `member` ou un `visitor` n'a jamais accès au tableau de bord trésorier.
+/// Un `member` ou un `visitor` n'a jamais accÃ¨s au tableau de bord trÃ©sorier.
 bool canViewTreasurerDashboard(UserRole? role) =>
     role != null && treasurerRoles.contains(role);
 
-/// Enregistrement / modification d'une écriture comptable globale.
+/// Enregistrement / modification d'une Ã©criture comptable globale.
 bool canRecordAccountingEntry(UserRole? role) =>
     canViewTreasurerDashboard(role);
 
 // -----------------------------------------------------------------------------
-// 2. Agrégats trésorerie
+// 2. AgrÃ©gats trÃ©sorerie
 // -----------------------------------------------------------------------------
 
 double _round2(double value) => (value * 100).roundToDouble() / 100;
 
-/// Synthèse d'une devise : entrées, sorties et solde net.
+/// SynthÃ¨se d'une devise : entrÃ©es, sorties et solde net.
 class CurrencySummary {
   const CurrencySummary({
     required this.currency,
@@ -42,19 +42,19 @@ class CurrencySummary {
 
   final CurrencyCode currency;
 
-  /// Dons confirmés par le serveur (statut `confirme` uniquement).
+  /// Dons confirmÃ©s par le serveur (statut `confirme` uniquement).
   final double confirmedDonations;
 
-  /// Entrées saisies manuellement dans le journal de trésorerie.
+  /// EntrÃ©es saisies manuellement dans le journal de trÃ©sorerie.
   final double manualEntries;
 
   /// Sorties de caisse / banque.
   final double exits;
 
-  /// Total des entrées = dons confirmés + entrées manuelles.
+  /// Total des entrÃ©es = dons confirmÃ©s + entrÃ©es manuelles.
   double get entries => _round2(confirmedDonations + manualEntries);
 
-  /// Solde net = entrées - sorties.
+  /// Solde net = entrÃ©es - sorties.
   double get balance => _round2(entries - exits);
 }
 
@@ -82,7 +82,7 @@ class FinanceRepository {
 
   final AppDatabase _database;
 
-  /// `null` tant que l'intégration backend n'est pas branchée : le repository
+  /// `null` tant que l'intÃ©gration backend n'est pas branchÃ©e : le repository
   /// enregistre alors tout localement et alimente la file de synchronisation.
   final Dio? _dio;
 
@@ -90,7 +90,7 @@ class FinanceRepository {
   static const String transactionsEndpoint = '/api/v1/finance/transactions';
 
   /// Dons visibles par l'utilisateur courant.
-  /// Trésorier / pasteur / superAdmin : tous les dons.
+  /// TrÃ©sorier / pasteur / superAdmin : tous les dons.
   /// Membre : uniquement ses propres dons.
   Future<List<DonationModel>> visibleDonations(UserModel? user) async {
     if (canViewTreasurerDashboard(user?.role)) {
@@ -103,7 +103,7 @@ class FinanceRepository {
     return _database.getActiveDonations(donorId: memberId);
   }
 
-  /// Écritures comptables globales : réservées aux rôles de trésorerie.
+  /// Ã‰critures comptables globales : rÃ©servÃ©es aux rÃ´les de trÃ©sorerie.
   Future<List<FinancialTransactionModel>> visibleTransactions(
     UserModel? user,
   ) async {
@@ -113,8 +113,8 @@ class FinanceRepository {
     return _database.getActiveTransactions();
   }
 
-  /// Synthèse calculée séparément pour `USD` et `CDF`, hors enregistrements
-  /// supprimés logiquement.
+  /// SynthÃ¨se calculÃ©e sÃ©parÃ©ment pour `USD` et `CDF`, hors enregistrements
+  /// supprimÃ©s logiquement.
   Future<TreasurySummary> computeTreasurySummary() async {
     final List<DonationModel> donations = await _database.getActiveDonations();
     final List<FinancialTransactionModel> transactions =
@@ -197,8 +197,8 @@ class FinanceRepository {
         return donation;
       }
       final DonationModel remote = DonationModel.fromJson(payload);
-      // Le statut renvoyé par le serveur n'écrase pas la règle métier :
-      // `confirme` reste l'exclusivité du webhook serveur.
+      // Le statut renvoyÃ© par le serveur n'Ã©crase pas la rÃ¨gle mÃ©tier :
+      // `confirme` reste l'exclusivitÃ© du webhook serveur.
       final DonationModel merged = donation.copyWith(
         receiptNumber: remote.receiptNumber,
         donorName: remote.donorName,
@@ -217,7 +217,7 @@ class FinanceRepository {
     }
   }
 
-  /// Enregistre une opération comptable hors ligne, puis tente
+  /// Enregistre une opÃ©ration comptable hors ligne, puis tente
   /// `POST /api/v1/finance/transactions` avec repli silencieux.
   Future<FinancialTransactionModel> recordTransaction(
     FinancialTransactionModel draft,
@@ -251,12 +251,12 @@ class FinanceRepository {
     await _database.softDeleteDonation(donationId);
   }
 
-  /// Suppression logique d'une opération comptable.
+  /// Suppression logique d'une opÃ©ration comptable.
   Future<void> softDeleteTransaction(String transactionId) async {
     await _database.softDeleteTransaction(transactionId);
   }
 
-  /// ⚠️ Pipeline serveur uniquement (webhook de confirmation).
+  /// âš ï¸ Pipeline serveur uniquement (webhook de confirmation).
   Future<void> applyServerConfirmation({
     required String donationId,
     String? receiptNumber,
@@ -281,11 +281,11 @@ final financeRepositoryProvider = Provider<FinanceRepository>((ref) {
   );
 });
 
-/// Dons filtrés selon le rôle de l'utilisateur courant.
+/// Dons filtrÃ©s selon le rÃ´le de l'utilisateur courant.
 class DonationsNotifier extends AsyncNotifier<List<DonationModel>> {
   @override
   Future<List<DonationModel>> build() async {
-    final UserModel? user = ref.watch(authProvider);
+    final UserModel? user = ref.watch(authProvider).user;
     final FinanceRepository repository = ref.watch(financeRepositoryProvider);
     return repository.visibleDonations(user);
   }
@@ -297,7 +297,7 @@ class DonationsNotifier extends AsyncNotifier<List<DonationModel>> {
     String? notes,
     bool isAnonymous = false,
   }) async {
-    final UserModel? user = ref.read(authProvider);
+    final UserModel? user = ref.read(authProvider).user;
     final FinanceRepository repository = ref.read(financeRepositoryProvider);
     final String? trimmedNotes = notes?.trim();
 
@@ -348,12 +348,12 @@ final donationsProvider =
   DonationsNotifier.new,
 );
 
-/// Journal des opérations comptables (accès trésorerie uniquement).
+/// Journal des opÃ©rations comptables (accÃ¨s trÃ©sorerie uniquement).
 class FinancialTransactionsNotifier
     extends AsyncNotifier<List<FinancialTransactionModel>> {
   @override
   Future<List<FinancialTransactionModel>> build() async {
-    final UserModel? user = ref.watch(authProvider);
+    final UserModel? user = ref.watch(authProvider).user;
     final FinanceRepository repository = ref.watch(financeRepositoryProvider);
     return repository.visibleTransactions(user);
   }
@@ -415,8 +415,10 @@ final transactionsProvider =
   FinancialTransactionsNotifier.new,
 );
 
-/// Synthèse trésorerie par devise, recalculée après chaque écriture.
+/// SynthÃ¨se trÃ©sorerie par devise, recalculÃ©e aprÃ¨s chaque Ã©criture.
 final treasurySummaryProvider = FutureProvider<TreasurySummary>((ref) async {
   final FinanceRepository repository = ref.watch(financeRepositoryProvider);
   return repository.computeTreasurySummary();
 });
+
+

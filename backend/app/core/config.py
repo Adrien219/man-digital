@@ -1,4 +1,4 @@
-from functools import lru_cache
+﻿from functools import lru_cache
 from typing import Literal
 
 from pydantic_settings import BaseSettings
@@ -19,6 +19,12 @@ class Settings(BaseSettings):
     redis_url: str
 
     cors_origins: str = "http://localhost"
+
+    jwt_secret: str = "change-me-in-env"
+    access_token_expire_minutes: int = 15
+    refresh_token_expire_days: int = 30
+    login_rate_limit_window_seconds: int = 60
+    login_rate_limit_max_attempts: int = 5
 
     @property
     def database_url(self) -> URL:

@@ -1,36 +1,128 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:man_digital/core/network/api_client.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 
 final _phoneRegex = RegExp(r'^\+243[0-9]{9}$');
 
-class AuthNotifier extends Notifier<UserModel?> {
-@override
-UserModel? build() => null;
+class AuthState {
+  const AuthState({
+    this.user,
+    this.accessToken,
+    this.refreshToken,
+    this.isLoading = false,
+    this.errorMessage,
+  });
 
-bool isValidPhone(String phone) => _phoneRegex.hasMatch(phone.trim());
+  final UserModel? user;
+  final String? accessToken;
+  final String? refreshToken;
+  final bool isLoading;
+  final String? errorMessage;
 
-bool loginOffline({
-required String phoneNumber,
-required String password,
-UserRole role = UserRole.secretary,
-String? memberId,
-}) {
-final normalized = phoneNumber.trim();
-if (!isValidPhone(normalized) || password.isEmpty) {
-  return false;
+  bool get isAuthenticated => user != null && accessToken != null;
+
+  AuthState copyWith({
+    UserModel? user,
+    String? accessToken,
+    String? refreshToken,
+    bool? isLoading,
+    String? errorMessage,
+    bool clearError = false,
+    bool clearSession = false,
+  }) {
+    return AuthState(
+      user: clearSession ? null : (user ?? this.user),
+      accessToken: clearSession ? null : (accessToken ?? this.accessToken),
+      refreshToken: clearSession ? null : (refreshToken ?? this.refreshToken),
+      isLoading: isLoading ?? this.isLoading,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    );
+  }
 }
-state = UserModel(
-  id: 'local-${normalized.substring(4)}',
-  phoneNumber: normalized,
-  role: role,
-  memberId: memberId,
-  isActive: true,
-  createdAt: DateTime.now(),
-);
-return true;
+
+class AuthNotifier extends Notifier<AuthState> {
+  @override
+  AuthState build() => const AuthState();
+
+  bool isValidPhone(String phone) => _phoneRegex.hasMatch(phone.trim());
+
+  /// Connexion via API backend (/auth/login puis /admin/me).
+  Future<bool> login({
+    required String phoneNumber,
+    required String password,
+  }) async {
+    final normalized = phoneNumber.trim();
+    if (!isValidPhone(normalized) || password.isEmpty) {
+      state = state.copyWith(errorMessage: 'Numéro de téléphone ou mot de passe invalide.');
+      return false;
+    }
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      final dio = ref.read(dioProvider);
+      final loginResp = await dio.post<Map<String, dynamic>>(
+        '/auth/login',
+        data: <String, dynamic>{'phone_number': normalized, 'password': password},
+      );
+      final tokens = loginResp.data ?? <String, dynamic>{};
+      final accessToken = tokens['access_token'] as String?;
+      final refreshToken = tokens['refresh_token'] as String?;
+      if (accessToken == null) {
+        throw Exception('Réponse de connexion invalide.');
+      }
+
+      final meResp = await dio.get<Map<String, dynamic>>(
+        '/admin/me',
+        options: Options(headers: <String, String>{'Authorization': 'Bearer $accessToken'}),
+      );
+      final me = meResp.data ?? <String, dynamic>{};
+      final user = UserModel.fromJson(me);
+      state = AuthState(user: user, accessToken: accessToken, refreshToken: refreshToken);
+      return true;
+    } on DioException catch (e) {
+      final detail = e.response?.data is Map
+          ? (e.response?.data['detail']?.toString())
+          : null;
+      state = state.copyWith(isLoading: false, errorMessage: detail ?? 'Connexion impossible.');
+      return false;
+    } catch (_) {
+      state = state.copyWith(isLoading: false, errorMessage: 'Connexion impossible.');
+      return false;
+    }
+  }
+
+  /// Connexion locale / hors ligne (fallback démo).
+  bool loginOffline({
+    required String phoneNumber,
+    required String password,
+    UserRole role = UserRole.secretary,
+    String? memberId,
+  }) {
+    final normalized = phoneNumber.trim();
+    if (!isValidPhone(normalized) || password.isEmpty) {
+      return false;
+    }
+    state = AuthState(
+      user: UserModel(
+        id: 'local-${normalized.substring(4)}',
+        phoneNumber: normalized,
+        role: role,
+        memberId: memberId,
+        isActive: true,
+        createdAt: DateTime.now(),
+      ),
+      accessToken: 'offline-token',
+      refreshToken: null,
+    );
+    return true;
+  }
+
+  void logout() {
+    state = const AuthState();
+  }
 }
 
-void logout() => state = null;
-}
+final authProvider = NotifierProvider<AuthNotifier, AuthState>(AuthNotifier.new);
 
-final authProvider = NotifierProvider<AuthNotifier, UserModel?>(AuthNotifier.new);
+/// Compatibilité: utilisateur courant (nullable).
+final currentUserProvider = Provider<UserModel?>((ref) => ref.watch(authProvider).user);

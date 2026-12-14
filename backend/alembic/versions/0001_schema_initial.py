@@ -1,4 +1,4 @@
-"""Schéma initial : users, members, families, audit_log (T1.1)
+﻿"""Schéma initial : users, members, families, audit_log (T1.1)
 
 Revision ID: 0001
 Revises:
@@ -93,17 +93,14 @@ def upgrade() -> None:
         sa.Column("is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False),
         *_timestamp_columns(),
         sa.CheckConstraint(
-            "role IN ('super_admin', 'pastor', 'treasurer', 'secretary', "
-            "'department_leader', 'member', 'visitor')",
+            "role IN ('super_admin', 'pastor', 'treasurer', 'secretary', 'department_leader', 'member', 'visitor')",
             name=op.f("ck_users_role_valid"),
         ),
         sa.CheckConstraint(r"phone_number ~ '^\+243[0-9]{9}$'", name=op.f("ck_users_phone_format")),
-        sa.ForeignKeyConstraint(
-            ["member_id"], ["members.id"], name=op.f("fk_users_member_id_members")
-        ),
+        sa.ForeignKeyConstraint(["member_id"], ["members.id"], name=op.f("fk_users_member_id_members")),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_users")),
-        sa.UniqueConstraint("phone_number", name=op.f("uq_users_phone_number")),
         sa.UniqueConstraint("member_id", name=op.f("uq_users_member_id")),
+        sa.UniqueConstraint("phone_number", name=op.f("uq_users_phone_number")),
     )
 
     op.create_table(
@@ -119,13 +116,17 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], name=op.f("fk_audit_log_user_id_users")),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_audit_log")),
     )
-    op.create_index("ix_audit_log_table_name_entity_id", "audit_log", ["table_name", "entity_id"])
     op.create_index("ix_audit_log_created_at", "audit_log", ["created_at"])
+    op.create_index("ix_audit_log_table_name_entity_id", "audit_log", ["table_name", "entity_id"])
 
 
 def downgrade() -> None:
+    op.drop_index("ix_audit_log_table_name_entity_id", table_name="audit_log")
+    op.drop_index("ix_audit_log_created_at", table_name="audit_log")
     op.drop_table("audit_log")
     op.drop_table("users")
     op.drop_constraint("fk_families_head_member_id_members", "families", type_="foreignkey")
+    op.drop_index("uq_members_phone_active", table_name="members")
+    op.drop_index("ix_members_family_id", table_name="members")
     op.drop_table("members")
     op.drop_table("families")

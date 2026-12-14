@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -18,7 +18,7 @@ String _currencyLabel(AppLocalizations l10n, CurrencyCode currency) =>
 String _money(double value, CurrencyCode currency) =>
     '${value.toStringAsFixed(2)} ${currency.code}';
 
-/// Tableau de bord trésorier — protégé par [canViewTreasurerDashboard].
+/// Tableau de bord trÃ©sorier â€” protÃ©gÃ© par [canViewTreasurerDashboard].
 class TreasurerDashboardScreen extends ConsumerWidget {
   const TreasurerDashboardScreen({super.key});
 
@@ -33,7 +33,7 @@ class TreasurerDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final UserModel? user = ref.watch(authProvider);
+    final UserModel? user = ref.watch(authProvider).user;
     if (!canViewTreasurerDashboard(user?.role)) {
       return const _AccessDeniedView();
     }
@@ -237,8 +237,8 @@ class _OperationTile extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         subtitle: Text(
-          '${entry.category} • ${_formatDate(entry.createdAt)}'
-          '${reference == null ? '' : ' • $reference'}',
+          '${entry.category} â€¢ ${_formatDate(entry.createdAt)}'
+          '${reference == null ? '' : ' â€¢ $reference'}',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -304,7 +304,7 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
             currency: _currency,
             description: _descriptionController.text.trim(),
             reference: _referenceController.text,
-            recordedByUserId: ref.read(authProvider)?.id ?? 'local-user',
+            recordedByUserId: ref.read(authProvider).user?.id ?? 'local-user',
           );
       if (!mounted) {
         return;
@@ -511,3 +511,4 @@ class _AccessDeniedView extends StatelessWidget {
     );
   }
 }
+

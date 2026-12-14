@@ -1,4 +1,4 @@
-import 'package:drift/native.dart';
+﻿import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:man_digital/core/database/app_database.dart';
@@ -63,11 +63,11 @@ void main() {
   }
 
   test(
-    'Enregistrement hors ligne d\'un don : statut initie et entrée dans la file de sync',
+    'Enregistrement hors ligne d\'un don : statut initie et entrÃ©e dans la file de sync',
     () async {
       final FinanceRepository repo = container.read(financeRepositoryProvider);
 
-      // Le client tente explicitement `confirme` : la règle métier l'écrase.
+      // Le client tente explicitement `confirme` : la rÃ¨gle mÃ©tier l'Ã©crase.
       final DonationModel saved = await repo.createDonation(
         buildDonation(
           id: 'don-1',
@@ -100,7 +100,7 @@ void main() {
   );
 
   test(
-    'Suppression logique : le don disparaît des listes actives mais la ligne est conservée',
+    'Suppression logique : le don disparaÃ®t des listes actives mais la ligne est conservÃ©e',
     () async {
       final FinanceRepository repo = container.read(financeRepositoryProvider);
 
@@ -128,7 +128,7 @@ void main() {
   );
 
   test(
-    'Suppression logique d\'une opération comptable : masquée des listes actives',
+    'Suppression logique d\'une opÃ©ration comptable : masquÃ©e des listes actives',
     () async {
       final FinanceRepository repo = container.read(financeRepositoryProvider);
 
@@ -169,11 +169,11 @@ void main() {
   );
 
   test(
-    'Résumé trésorerie : Entrées, Sorties et Solde calculés séparément en USD et CDF',
+    'RÃ©sumÃ© trÃ©sorerie : EntrÃ©es, Sorties et Solde calculÃ©s sÃ©parÃ©ment en USD et CDF',
     () async {
       final FinanceRepository repo = container.read(financeRepositoryProvider);
 
-      // Dons créés hors ligne puis confirmés par le webhook serveur.
+      // Dons crÃ©Ã©s hors ligne puis confirmÃ©s par le webhook serveur.
       await repo.createDonation(
         buildDonation(id: 'don-usd', donorId: 'member-1', amount: 100),
       );
@@ -186,7 +186,7 @@ void main() {
           type: DonationType.offrande,
         ),
       );
-      // Don resté `initie` : ne doit jamais entrer dans les entrées.
+      // Don restÃ© `initie` : ne doit jamais entrer dans les entrÃ©es.
       await repo.createDonation(
         buildDonation(id: 'don-pending', donorId: 'member-1', amount: 999),
       );
@@ -244,7 +244,7 @@ void main() {
   );
 
   test(
-    'RBAC : tableau de bord trésorier refusé aux membres, autorisé aux trésoriers',
+    'RBAC : tableau de bord trÃ©sorier refusÃ© aux membres, autorisÃ© aux trÃ©soriers',
     () {
       expect(canViewTreasurerDashboard(UserRole.member), isFalse);
       expect(canViewTreasurerDashboard(UserRole.visitor), isFalse);
@@ -263,7 +263,7 @@ void main() {
   );
 
   test(
-    'Un membre ne voit que ses propres dons et aucune écriture comptable globale',
+    'Un membre ne voit que ses propres dons et aucune Ã©criture comptable globale',
     () async {
       final FinanceRepository repo = container.read(financeRepositoryProvider);
 
@@ -287,7 +287,7 @@ void main() {
       );
       expect(logged, isTrue);
 
-      final UserModel? member = container.read(authProvider);
+      final UserModel? member = container.read(authProvider).user;
 
       final List<DonationModel> donations = await repo.visibleDonations(member);
       expect(donations.length, 1);
@@ -299,3 +299,4 @@ void main() {
     },
   );
 }
+
