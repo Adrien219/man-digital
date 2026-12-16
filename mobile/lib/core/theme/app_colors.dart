@@ -13,12 +13,12 @@ class AppColors {
   static const Color surfaceHigh = Color(0xFF22222A);
   static const Color surfaceHighest = Color(0xFF2A2A33);
 
-  // Ors.
-  static const Color gold = Color(0xFFD4AF37);
-  static const Color goldLight = Color(0xFFF1D57F);
-  static const Color goldDeep = Color(0xFFA8862A);
-  static const Color goldContainer = Color(0xFF3A2F10);
-  static const Color onGold = Color(0xFF1A1405);
+  // Ors mats et chauds (référence : logo de l'église, doré peu saturé).
+  static const Color gold = Color(0xFFBFA05A);
+  static const Color goldLight = Color(0xFFD9C28A);
+  static const Color goldDeep = Color(0xFF8F7638);
+  static const Color goldContainer = Color(0xFF2E2614);
+  static const Color onGold = Color(0xFF17130A);
 
   // Textes.
   static const Color ivory = Color(0xFFF5F0E6);
@@ -45,7 +45,7 @@ class AppColors {
   static const LinearGradient glassGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[Color(0xFF26231B), Color(0xFF15151A)],
+    colors: <Color>[Color(0xFF221F18), Color(0xFF15151A)],
   );
 }
 

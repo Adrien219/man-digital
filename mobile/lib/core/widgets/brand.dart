@@ -156,7 +156,7 @@ class GoldGradientButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(40),
           boxShadow: <BoxShadow>[
             BoxShadow(
-              color: AppColors.gold.withValues(alpha: 0.3),
+              color: AppColors.gold.withValues(alpha: 0.18),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -198,7 +198,7 @@ class GoldHaloBackground extends StatelessWidget {
             center: const Alignment(0.9, -1.1),
             radius: 1.3,
             colors: <Color>[
-              AppColors.gold.withValues(alpha: 0.16),
+              AppColors.gold.withValues(alpha: 0.10),
               AppColors.gold.withValues(alpha: 0),
             ],
           ),
