@@ -98,7 +98,7 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: Text(l10n.appTitle),
+        title: Text(l10n.appShortName),
         actions: <Widget>[
           IconButton(
             tooltip: l10n.profileTitle,

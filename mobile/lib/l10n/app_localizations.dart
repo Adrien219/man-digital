@@ -94,16 +94,22 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('fr')];
 
-  /// Nom de l'application
+  /// Nom complet de l'église et de l'application
   ///
   /// In fr, this message translates to:
-  /// **'MAN Digital'**
+  /// **'Centre d\'Évangélisation et de Discipolat Le Chandelier'**
   String get appTitle;
+
+  /// Nom court pour l'en-tête
+  ///
+  /// In fr, this message translates to:
+  /// **'CEDC Le Chandelier'**
+  String get appShortName;
 
   /// Message de bienvenue de l'écran d'accueil
   ///
   /// In fr, this message translates to:
-  /// **'Bienvenue à la Maison d\'Adoration pour les Nations'**
+  /// **'Bienvenue au Centre d\'Évangélisation et de Discipolat Le Chandelier'**
   String get homeWelcome;
 
   /// Titre de la section des raccourcis sur l'écran d'accueil
@@ -1831,7 +1837,7 @@ abstract class AppLocalizations {
   /// No description provided for @churchName.
   ///
   /// In fr, this message translates to:
-  /// **'Maison d\'Adoration pour les Nations'**
+  /// **'Centre d\'Évangélisation et de Discipolat Le Chandelier'**
   String get churchName;
 
   /// No description provided for @reportGeneratedAt.

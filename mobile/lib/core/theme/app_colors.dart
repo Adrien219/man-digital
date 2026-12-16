@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Charte graphique de MAN Digital : noir profond et or, avec quatre teintes
+/// Charte graphique du CEDC Le Chandelier : noir profond et or, avec quatre teintes
 /// complémentaires réservées aux états (succès, information, alerte, erreur).
 class AppColors {
   AppColors._();

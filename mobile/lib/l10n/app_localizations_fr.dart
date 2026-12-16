@@ -9,11 +9,15 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'MAN Digital';
+  String get appTitle =>
+      'Centre d\'Évangélisation et de Discipolat Le Chandelier';
+
+  @override
+  String get appShortName => 'CEDC Le Chandelier';
 
   @override
   String get homeWelcome =>
-      'Bienvenue à la Maison d\'Adoration pour les Nations';
+      'Bienvenue au Centre d\'Évangélisation et de Discipolat Le Chandelier';
 
   @override
   String get homeQuickAccessSection => 'Accès rapide';
@@ -983,7 +987,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Serveur injoignable. Réessayez lorsque la connexion est rétablie.';
 
   @override
-  String get churchName => 'Maison d\'Adoration pour les Nations';
+  String get churchName =>
+      'Centre d\'Évangélisation et de Discipolat Le Chandelier';
 
   @override
   String reportGeneratedAt(String date) {

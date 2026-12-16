@@ -1,10 +1,14 @@
 {
   "@@locale": "fr",
-  "appTitle": "MAN Digital",
+  "appTitle": "Centre d'Évangélisation et de Discipolat Le Chandelier",
   "@appTitle": {
-    "description": "Nom de l'application"
+    "description": "Nom complet de l'église et de l'application"
   },
-  "homeWelcome": "Bienvenue à la Maison d'Adoration pour les Nations",
+  "appShortName": "CEDC Le Chandelier",
+  "@appShortName": {
+    "description": "Nom court pour l'en-tête"
+  },
+  "homeWelcome": "Bienvenue au Centre d'Évangélisation et de Discipolat Le Chandelier",
   "@homeWelcome": {
     "description": "Message de bienvenue de l'écran d'accueil"
   },
@@ -1044,7 +1048,7 @@
   "createdAtLabel": "Créé le",
   "recordNotFound": "Élément introuvable.",
   "serverUnavailable": "Serveur injoignable. Réessayez lorsque la connexion est rétablie.",
-  "churchName": "Maison d'Adoration pour les Nations",
+  "churchName": "Centre d'Évangélisation et de Discipolat Le Chandelier",
   "reportGeneratedAt": "Généré le {date}",
   "@reportGeneratedAt": {
     "placeholders": {
