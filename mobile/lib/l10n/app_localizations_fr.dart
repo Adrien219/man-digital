@@ -863,4 +863,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String treasuryLinkedDonationInfo(String donationId) {
     return 'Rattachement : $donationId';
   }
+
+  @override
+  String get syncNowButton => 'Synchroniser';
+
+  @override
+  String get syncUpToDate => 'Données synchronisées';
+
+  @override
+  String get syncInProgress => 'Synchronisation en cours…';
+
+  @override
+  String get syncServerUnreachable =>
+      'Serveur injoignable. Vos données restent enregistrées sur l\'appareil.';
+
+  @override
+  String syncRejectedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enregistrements refusés par le serveur',
+      one: '1 enregistrement refusé par le serveur',
+    );
+    return '$_temp0';
+  }
 }

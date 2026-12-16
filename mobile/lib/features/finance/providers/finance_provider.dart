@@ -1,7 +1,7 @@
-﻿import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/core/database/app_database.dart';
+import 'package:man_digital/core/utils/uuid.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/finance/models/donation_model.dart';
@@ -71,17 +71,16 @@ class TreasurySummary {
 }
 
 class FinanceRepository {
-  FinanceRepository({required this.db, required this.dio, this.onPendingSyncChanged});
+  FinanceRepository({required this.db, this.onPendingSyncChanged});
 
   final AppDatabase db;
-  final Dio? dio;
   final void Function()? onPendingSyncChanged;
 
   void _notifyPendingChanged() => onPendingSyncChanged?.call();
 
   /// Drift est la source de vérité : la liste affichée et les totaux lisent
-  /// exactement les mêmes lignes actives. Le réseau reste best-effort en
-  /// écriture uniquement, il ne remplace jamais le cache local.
+  /// exactement les mêmes lignes actives. Les échanges avec le serveur passent
+  /// uniquement par la synchronisation.
   Future<List<DonationModel>> fetchDonations({String? donorId}) async {
     return db.getActiveDonations(donorId: donorId);
   }
@@ -139,25 +138,6 @@ class FinanceRepository {
   Future<DonationModel> createDonation(DonationModel donation, {String? actorUserId, String? actorRole}) async {
     final DonationModel local = await db.saveDonationOffline(donation, actorUserId: actorUserId, actorRole: actorRole);
     _notifyPendingChanged();
-    final Dio? client = dio;
-    if (client != null) {
-      try {
-        final Response<dynamic> response =
-            await client.post<dynamic>('/api/v1/finance/donations', data: local.toJson());
-        final Map<String, dynamic> body = response.data as Map<String, dynamic>;
-        final DonationModel remote = DonationModel.fromJson(body);
-        final DonationModel safe = remote.copyWith(
-          status: DonationStatus.initie,
-          isSynced: true,
-          clearDeletedAt: true,
-        );
-        await db.markDonationSynced(donationId: safe.id, receiptNumber: safe.receiptNumber);
-        _notifyPendingChanged();
-        return safe;
-      } catch (_) {
-        // Reste en file de synchronisation.
-      }
-    }
     return local;
   }
 
@@ -166,20 +146,6 @@ class FinanceRepository {
   ) async {
     final FinancialTransactionModel local = await db.saveTransactionOffline(entry, actorUserId: actorUserId, actorRole: actorRole);
     _notifyPendingChanged();
-    final Dio? client = dio;
-    if (client != null) {
-      try {
-        final Response<dynamic> response =
-            await client.post<dynamic>('/api/v1/finance/transactions', data: local.toJson());
-        final Map<String, dynamic> body = response.data as Map<String, dynamic>;
-        final FinancialTransactionModel remote = FinancialTransactionModel.fromJson(body);
-        await db.markTransactionSynced(remote.id);
-        _notifyPendingChanged();
-        return remote.copyWith(isSynced: true, clearDeletedAt: true);
-      } catch (_) {
-        // Reste en file de synchronisation.
-      }
-    }
     return local;
   }
 
@@ -233,12 +199,9 @@ class FinanceRepository {
   }
 }
 
-final financeDioProvider = Provider<Dio?>((ref) => null);
-
 final Provider<FinanceRepository> financeRepositoryProvider = Provider<FinanceRepository>((ref) {
   return FinanceRepository(
     db: ref.watch(appDatabaseProvider),
-    dio: ref.watch(financeDioProvider),
     onPendingSyncChanged: () => ref.invalidate(treasurySummaryProvider),
   );
 });
@@ -282,9 +245,8 @@ class DonationsNotifier extends AsyncNotifier<List<DonationModel>> {
       throw StateError('access_denied');
     }
     final DateTime now = (createdAt ?? DateTime.now()).toUtc();
-    final String generatedId = 'don_${now.microsecondsSinceEpoch}';
     final DonationModel donation = DonationModel(
-      id: generatedId,
+      id: newUuid(),
       donorId: isAnonymous ? null : user?.memberId,
       donorName: null,
       amount: amount,
@@ -351,7 +313,7 @@ class FinancialTransactionsNotifier
     }
     final DateTime now = (createdAt ?? DateTime.now()).toUtc();
     final FinancialTransactionModel entry = FinancialTransactionModel(
-      id: 'tx_${now.microsecondsSinceEpoch}',
+      id: newUuid(),
       direction: direction,
       category: category.trim(),
       amount: amount,

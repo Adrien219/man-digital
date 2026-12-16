@@ -1,21 +1,18 @@
-﻿import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/core/database/app_database.dart';
+import 'package:man_digital/core/utils/uuid.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/departments/models/department_model.dart';
 
-final departmentsDioProvider = Provider<Dio?>((ref) => null);
-
 class DepartmentsRepository {
-  DepartmentsRepository({required this.db, required this.dio, this.onPendingSyncChanged});
+  DepartmentsRepository({required this.db, this.onPendingSyncChanged});
   final AppDatabase db;
-  final Dio? dio;
   final void Function()? onPendingSyncChanged;
 
   /// Drift est la source de vérité : la liste, les compteurs et la file de
-  /// synchronisation lisent les mêmes lignes. Le réseau reste best-effort en
-  /// écriture et ne remplace jamais le cache local.
+  /// synchronisation lisent les mêmes lignes. Les échanges avec le serveur
+  /// passent uniquement par la synchronisation.
   Future<List<DepartmentModel>> fetchDepartments() async {
     return db.getActiveDepartments();
   }
@@ -29,28 +26,12 @@ class DepartmentsRepository {
     final saved = await db.upsertDepartmentOffline(department,
         operation: operation, actorUserId: actorUserId, actorRole: actorRole);
     onPendingSyncChanged?.call();
-    final client = dio;
-    if (client != null) {
-      try {
-        if (operation == 'create') {
-          await client.post<dynamic>('/api/v1/departments', data: saved.toJson());
-        } else {
-          await client.put<dynamic>('/api/v1/departments/${saved.id}', data: saved.toJson());
-        }
-      } catch (_) {}
-    }
     return saved;
   }
 
   Future<void> archive(String id, {String? actorUserId, String? actorRole}) async {
     await db.softDeleteDepartment(id, actorUserId: actorUserId, actorRole: actorRole);
     onPendingSyncChanged?.call();
-    final client = dio;
-    if (client != null) {
-      try {
-        await client.delete<dynamic>('/api/v1/departments/$id');
-      } catch (_) {}
-    }
   }
 }
 
@@ -65,7 +46,6 @@ final archivedDepartmentsProvider =
 final departmentRepositoryProvider = Provider<DepartmentsRepository>((ref) {
   return DepartmentsRepository(
     db: ref.watch(appDatabaseProvider),
-    dio: ref.watch(departmentsDioProvider),
     onPendingSyncChanged: () {},
   );
 });
@@ -99,7 +79,7 @@ class DepartmentsNotifier extends AsyncNotifier<List<DepartmentModel>> {
     final bool mayAssignLeader = canAssignDepartmentLeader(user?.role);
     final String? requestedLeaderId = (leaderMemberId ?? '').trim().isEmpty ? null : leaderMemberId!.trim();
     final model = DepartmentModel(
-      id: id ?? 'dep_${now.microsecondsSinceEpoch}',
+      id: id ?? newUuid(),
       name: trimmed,
       description: (description ?? '').trim().isEmpty ? null : description!.trim(),
       leaderMemberId: mayAssignLeader ? requestedLeaderId : existing?.leaderMemberId,

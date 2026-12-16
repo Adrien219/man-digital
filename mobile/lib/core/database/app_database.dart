@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:man_digital/core/utils/uuid.dart';
 import 'package:man_digital/features/departments/models/department_model.dart';
 import 'package:man_digital/features/finance/models/donation_model.dart';
 import 'package:man_digital/features/finance/models/financial_transaction_model.dart';
@@ -51,6 +52,20 @@ class SyncQueueTable extends Table {
   TextColumn get operation => text()();
   TextColumn get payloadJson => text()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  /// Motif du dernier refus par le serveur, `null` si jamais refusé.
+  TextColumn get lastError => text().nullable()();
+}
+
+/// Date serveur de la dernière synchronisation, par utilisateur et rôle.
+class SyncStateTable extends Table {
+  TextColumn get userKey => text()();
+
+  /// Texte ISO 8601 : une colonne date perdrait les fractions de seconde.
+  TextColumn get lastSyncAt => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {userKey};
 }
 
 /// Dons (dimes, offrandes, dons projet).
@@ -146,6 +161,7 @@ QueryExecutor _openConnection() {
     MembersTable,
     FamiliesTable,
     SyncQueueTable,
+    SyncStateTable,
     DonationsTable,
     FinancialTransactionsTable,
     DepartmentsTable,
@@ -156,7 +172,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -190,8 +206,55 @@ class AppDatabase extends _$AppDatabase {
               );
             }
           }
+          if (from < 4) {
+            await migrator.createTable(syncStateTable);
+            await migrator.addColumn(syncQueueTable, syncQueueTable.lastError);
+            await _replaceLocalIds();
+          }
         },
       );
+
+  /// Les anciens identifiants locaux (`dep_…`, `don_…`) ne sont pas des UUID et
+  /// seraient refusés par le serveur : ils sont remplacés partout, liens compris.
+  Future<void> _replaceLocalIds() async {
+    const Map<String, List<(String, String)>> references =
+        <String, List<(String, String)>>{
+      'members_table': <(String, String)>[
+        ('families_table', 'head_member_id'),
+        ('departments_table', 'leader_member_id'),
+        ('donations_table', 'donor_id'),
+      ],
+      'families_table': <(String, String)>[('members_table', 'family_id')],
+      'departments_table': <(String, String)>[
+        ('members_table', 'department_id'),
+        ('financial_transactions_table', 'department_id'),
+      ],
+      'donations_table': <(String, String)>[
+        ('financial_transactions_table', 'source_donation_id'),
+      ],
+      'financial_transactions_table': <(String, String)>[],
+    };
+    for (final MapEntry<String, List<(String, String)>> entry
+        in references.entries) {
+      final rows = await customSelect('SELECT id FROM ${entry.key}').get();
+      for (final row in rows) {
+        final String oldId = row.read<String>('id');
+        if (isUuid(oldId)) continue;
+        final String id = newUuid();
+        for (final (String table, String column) in <(String, String)>[
+          (entry.key, 'id'),
+          ...entry.value,
+          ('sync_queue_table', 'entity_id'),
+          ('audit_logs_table', 'entity_id'),
+        ]) {
+          await customStatement(
+            'UPDATE $table SET $column = ? WHERE $column = ?',
+            <Object?>[id, oldId],
+          );
+        }
+      }
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // Audit (append-only)

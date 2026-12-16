@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:man_digital/core/utils/uuid.dart';
 import 'package:man_digital/features/members/models/member_model.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
@@ -21,6 +22,7 @@ final _phoneController = TextEditingController();
 final _emailController = TextEditingController();
 MemberStatus _status = MemberStatus.visiteur;
 bool _initialized = false;
+MemberModel? _existing;
 
 @override
 void dispose() {
@@ -33,7 +35,7 @@ super.dispose();
 
 Future<void> _save(AppLocalizations l10n) async {
 final isNew = widget.memberId == null;
-final id = widget.memberId ?? 'local-${DateTime.now().millisecondsSinceEpoch}';
+final id = widget.memberId ?? newUuid();
 final member = MemberModel(
   id: id,
   firstName: _firstNameController.text.trim(),
@@ -41,6 +43,14 @@ final member = MemberModel(
   phoneNumber: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
   email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
   status: _status,
+  // Champs absents du formulaire : conservés tels quels.
+  familyId: _existing?.familyId,
+  dateOfBirth: _existing?.dateOfBirth,
+  marriageDate: _existing?.marriageDate,
+  photoUrl: _existing?.photoUrl,
+  campusId: _existing?.campusId,
+  departmentId: _existing?.departmentId,
+  createdAt: _existing?.createdAt,
 );
 
 await ref.read(memberRepositoryProvider).saveMemberOffline(member, isNew: isNew);
@@ -63,6 +73,7 @@ if (!isNew && !_initialized) {
   final members = ref.watch(membersListProvider).asData?.value ?? [];
   final existing = members.where((m) => m.id == widget.memberId).firstOrNull;
   if (existing != null) {
+    _existing = existing;
     _firstNameController.text = existing.firstName;
     _lastNameController.text = existing.lastName;
     _phoneController.text = existing.phoneNumber ?? '';

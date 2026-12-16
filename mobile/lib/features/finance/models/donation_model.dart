@@ -11,6 +11,8 @@ enum DonationType {
 
   static DonationType fromCode(String? raw) {
     final String normalized = (raw ?? '').trim().toLowerCase();
+    // Valeur utilisée par le serveur.
+    if (normalized == 'projet') return DonationType.donProjet;
     for (final DonationType type in DonationType.values) {
       if (type.code == normalized) {
         return type;

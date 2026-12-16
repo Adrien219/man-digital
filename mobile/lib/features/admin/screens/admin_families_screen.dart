@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/database/app_database.dart';
-import 'package:man_digital/core/network/authed_dio_provider.dart';
+import 'package:man_digital/core/sync/sync_controller.dart';
+import 'package:man_digital/core/utils/uuid.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
@@ -18,51 +19,9 @@ class FamiliesNotifier extends AsyncNotifier<List<FamilyItem>> {
   Future<List<FamilyItem>> build() async {
     final db = ref.watch(appDatabaseProvider);
     final rows = await db.getActiveFamilies();
-    final local = rows
+    return rows
         .map((r) => FamilyItem(id: r.id, name: r.name, address: r.address))
         .toList();
-
-    // Best-effort sync from API; local stays source of truth for offline use.
-    final auth = ref.watch(authProvider);
-    if (auth.accessToken != null && auth.accessToken != 'offline-token') {
-      try {
-        final dio = ref.read(authedDioProvider);
-        final resp = await dio.get<Map<String, dynamic>>(
-          '/families',
-          queryParameters: const <String, dynamic>{'page': 1, 'size': 100},
-        );
-        final data = resp.data ?? <String, dynamic>{};
-        final items = (data['items'] as List<dynamic>? ?? <dynamic>[])
-            .whereType<Map>()
-            .map((e) => Map<String, dynamic>.from(e))
-            .toList();
-        for (final f in items) {
-          final id = (f['id'] ?? '').toString();
-          final name = (f['name'] ?? '').toString().trim();
-          if (id.isEmpty || name.isEmpty) continue;
-          final exists = local.any((x) => x.id == id);
-          if (!exists) {
-            await db.upsertFamilyOffline(
-              id: id,
-              name: name,
-              address: (f['address'] as String?)?.trim(),
-              headMemberId: f['head_member_id']?.toString(),
-              campusId: f['campus_id']?.toString(),
-              operation: 'create',
-              actorUserId: auth.user?.id,
-              actorRole: auth.user?.role.value,
-            );
-          }
-        }
-        final refreshed = await db.getActiveFamilies();
-        return refreshed
-            .map((r) => FamilyItem(id: r.id, name: r.name, address: r.address))
-            .toList();
-      } catch (_) {
-        // Offline / CORS / API down: keep local data.
-      }
-    }
-    return local;
   }
 
   Future<void> refresh() async {
@@ -75,9 +34,8 @@ class FamiliesNotifier extends AsyncNotifier<List<FamilyItem>> {
     if (trimmed.isEmpty) return;
     final db = ref.read(appDatabaseProvider);
     final user = ref.read(authProvider).user;
-    final id = 'fam_${DateTime.now().microsecondsSinceEpoch}';
     await db.upsertFamilyOffline(
-      id: id,
+      id: newUuid(),
       name: trimmed,
       address: address,
       operation: 'create',
@@ -85,18 +43,6 @@ class FamiliesNotifier extends AsyncNotifier<List<FamilyItem>> {
       actorRole: user?.role.value,
     );
 
-    final auth = ref.read(authProvider);
-    if (auth.accessToken != null && auth.accessToken != 'offline-token') {
-      try {
-        final dio = ref.read(authedDioProvider);
-        await dio.post<dynamic>('/families', data: <String, dynamic>{
-          'name': trimmed,
-          'address': (address ?? '').trim().isEmpty ? null : address?.trim(),
-        });
-      } catch (_) {
-        // Reste en file de synchronisation locale.
-      }
-    }
     await refresh();
   }
 }
@@ -123,7 +69,7 @@ class AdminFamiliesScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: l10n.adminFamiliesRefresh,
-            onPressed: () => ref.invalidate(familiesProvider),
+            onPressed: () => ref.read(syncControllerProvider.notifier).sync(),
             icon: const Icon(Icons.refresh),
           ),
         ],

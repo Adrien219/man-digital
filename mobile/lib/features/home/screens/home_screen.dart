@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:man_digital/core/access/access_control.dart';
+import 'package:man_digital/core/widgets/sync_status_card.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/finance/providers/finance_provider.dart';
@@ -103,6 +104,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              const SyncStatusCard(),
               const SizedBox(height: 24),
               Text(
                 l10n.homeWelcome,

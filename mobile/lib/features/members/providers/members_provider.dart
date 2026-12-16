@@ -1,7 +1,8 @@
-﻿import 'package:drift/drift.dart';
+﻿import 'dart:convert';
+
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/database/app_database.dart';
-import 'package:man_digital/core/network/authed_dio_provider.dart';
 import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
@@ -27,24 +28,6 @@ final memberSearchQueryProvider =
 final membersListProvider = FutureProvider<List<MemberModel>>((ref) async {
   final db = ref.watch(appDatabaseProvider);
   final search = ref.watch(memberSearchQueryProvider).trim().toLowerCase();
-  final auth = ref.watch(authProvider);
-
-  if (auth.accessToken != null) {
-    try {
-      final dio = ref.read(authedDioProvider);
-      final response = await dio.get<dynamic>('/api/v1/members/');
-      final data = (response.data as List<dynamic>)
-          .whereType<Map<String, dynamic>>()
-          .map(MemberModel.fromJson)
-          .toList();
-      for (final m in data) {
-        await db.into(db.membersTable).insertOnConflictUpdate(_toCompanion(m));
-      }
-    } catch (_) {
-      // Offline fallback: keep local cache.
-    }
-  }
-
   final rows = await db.getActiveMembers();
   final members = rows.map(_fromRow).toList();
   if (search.isEmpty) return members;
@@ -86,24 +69,11 @@ class MemberRepository {
     await db.upsertMemberWithQueue(
       member: _toCompanion(toSave),
       operation: isCreate ? 'create' : 'update',
-      payloadJson: _toJsonString(toSave.toJson()),
+      payloadJson: jsonEncode(toSave.toJson()),
       actorUserId: user?.id,
       actorRole: user?.role.value,
     );
 
-    final auth = ref.read(authProvider);
-    if (auth.accessToken != null) {
-      try {
-        final dio = ref.read(authedDioProvider);
-        if (isCreate) {
-          await dio.post<dynamic>('/api/v1/members/', data: toSave.toJson());
-        } else {
-          await dio.put<dynamic>('/api/v1/members/${toSave.id}', data: toSave.toJson());
-        }
-      } catch (_) {
-        // Keep queued for sync.
-      }
-    }
   }
 }
 
@@ -154,10 +124,6 @@ MembersTableCompanion _toCompanion(MemberModel member) {
     updatedAt: Value<DateTime?>(member.updatedAt),
     deletedAt: Value<DateTime?>(member.deletedAt),
   );
-}
-
-String _toJsonString(Map<String, dynamic> json) {
-  return json.toString();
 }
 
 final canCurrentUserViewDirectoryProvider = Provider<bool>((ref) {

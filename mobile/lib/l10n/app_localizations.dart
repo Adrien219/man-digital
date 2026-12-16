@@ -1611,6 +1611,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Rattachement : {donationId}'**
   String treasuryLinkedDonationInfo(String donationId);
+
+  /// Lance la synchronisation avec le serveur
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchroniser'**
+  String get syncNowButton;
+
+  /// Aucune écriture en attente
+  ///
+  /// In fr, this message translates to:
+  /// **'Données synchronisées'**
+  String get syncUpToDate;
+
+  /// Envoi ou réception en cours
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchronisation en cours…'**
+  String get syncInProgress;
+
+  /// Dernière synchronisation échouée
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur injoignable. Vos données restent enregistrées sur l\'appareil.'**
+  String get syncServerUnreachable;
+
+  /// Écritures refusées à corriger
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 enregistrement refusé par le serveur} other{{count} enregistrements refusés par le serveur}}'**
+  String syncRejectedTitle(int count);
 }
 
 class _AppLocalizationsDelegate

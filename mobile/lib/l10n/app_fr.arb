@@ -645,5 +645,15 @@
   "treasuryNoConfirmedDonations": "Aucun don confirmé disponible",
   "@treasuryNoConfirmedDonations": {"description": "Aucun don à rattacher"},
   "treasuryLinkedDonationInfo": "Rattachement : {donationId}",
-  "@treasuryLinkedDonationInfo": {"description": "Don lié à l'opération", "placeholders": {"donationId": {"type": "String"}}}
+  "@treasuryLinkedDonationInfo": {"description": "Don lié à l'opération", "placeholders": {"donationId": {"type": "String"}}},
+  "syncNowButton": "Synchroniser",
+  "@syncNowButton": {"description": "Lance la synchronisation avec le serveur"},
+  "syncUpToDate": "Données synchronisées",
+  "@syncUpToDate": {"description": "Aucune écriture en attente"},
+  "syncInProgress": "Synchronisation en cours…",
+  "@syncInProgress": {"description": "Envoi ou réception en cours"},
+  "syncServerUnreachable": "Serveur injoignable. Vos données restent enregistrées sur l'appareil.",
+  "@syncServerUnreachable": {"description": "Dernière synchronisation échouée"},
+  "syncRejectedTitle": "{count, plural, =1{1 enregistrement refusé par le serveur} other{{count} enregistrements refusés par le serveur}}",
+  "@syncRejectedTitle": {"description": "Écritures refusées à corriger", "placeholders": {"count": {"type": "int"}}}
 }
