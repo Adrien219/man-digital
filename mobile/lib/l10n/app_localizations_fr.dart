@@ -16,6 +16,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Bienvenue à la Maison d\'Adoration pour les Nations';
 
   @override
+  String get homeQuickAccessSection => 'Accès rapide';
+
+  @override
+  String get authLoginSubtitle => 'Connectez-vous pour continuer';
+
+  @override
   String get homeMotto => 'Ramener les nations à genoux';
 
   @override

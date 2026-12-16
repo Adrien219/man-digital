@@ -1,7 +1,9 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:man_digital/core/access/access_control.dart';
+import 'package:man_digital/core/theme/app_colors.dart';
+import 'package:man_digital/core/widgets/brand.dart';
 import 'package:man_digital/core/widgets/sync_status_card.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
@@ -40,11 +42,62 @@ class HomeScreen extends ConsumerWidget {
     final bool showAdmin = canViewDirectory(user?.role);
     final bool showSupervision = canViewSupervision(user?.role);
     final bool showDepartments = canConsultDepartments(user?.role);
-    final bool showAudit =
-        canViewAuditLog(user?.role) || canViewFinancialAuditOnly(user?.role);
+    final bool showAudit = canViewAuditLog(user?.role) || canViewFinancialAuditOnly(user?.role);
+
+    final AppPalette palette = AppPalette.of(context);
+    final List<Widget> shortcuts = <Widget>[
+      if (showAdmin)
+        ActionTile(
+          icon: Icons.admin_panel_settings_outlined,
+          label: l10n.adminDashboardTitle,
+          onTap: () => context.push('/admin'),
+        ),
+      ActionTile(
+        icon: Icons.people_outline,
+        label: l10n.directoryTitle,
+        onTap: () => context.push('/members'),
+      ),
+      if (showDepartments)
+        ActionTile(
+          icon: Icons.apartment_outlined,
+          label: l10n.departmentsTitle,
+          color: palette.info,
+          onTap: () => context.push('/departments'),
+        ),
+      if (showSupervision)
+        ActionTile(
+          icon: Icons.insights_outlined,
+          label: l10n.supervisionTitle,
+          color: palette.success,
+          onTap: () => context.push('/supervision'),
+        ),
+      if (showAudit)
+        ActionTile(
+          icon: Icons.history,
+          label: l10n.auditTitle,
+          color: palette.warning,
+          onTap: () => context.push('/audit'),
+        ),
+    ];
+    final List<Widget> financeTiles = <Widget>[
+      ActionTile(
+        icon: Icons.receipt_long_outlined,
+        label: l10n.homeFinanceHistory,
+        color: palette.info,
+        onTap: () => context.push('/finance/history'),
+      ),
+      if (showTreasury)
+        ActionTile(
+          icon: Icons.account_balance_outlined,
+          label: l10n.homeFinanceTreasury,
+          color: palette.success,
+          onTap: () => context.push('/finance/treasury'),
+        ),
+    ];
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
         title: Text(l10n.appTitle),
         actions: <Widget>[
           IconButton(
@@ -54,131 +107,102 @@ class HomeScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              if (user == null)
-                Card(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          l10n.homeNotConnected,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.onPrimaryContainer,
-                          ),
+      extendBodyBehindAppBar: true,
+      body: GoldHaloBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                GlassCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const IconBadge(icon: Icons.local_fire_department_outlined, size: 48),
+                      const SizedBox(height: 16),
+                      Text(l10n.homeWelcome, style: textTheme.headlineSmall),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.homeMotto,
+                        style: textTheme.titleMedium?.copyWith(
+                          color: AppColors.goldLight,
+                          fontStyle: FontStyle.italic,
                         ),
-                        const SizedBox(height: 12),
+                      ),
+                      const SizedBox(height: 18),
+                      const Divider(height: 1),
+                      const SizedBox(height: 12),
+                      if (user == null) ...<Widget>[
+                        Text(l10n.homeNotConnected, style: textTheme.bodyMedium),
+                        const SizedBox(height: 14),
                         FilledButton.icon(
                           onPressed: () => context.push('/login'),
                           icon: const Icon(Icons.login),
                           label: Text(l10n.authLoginTitle),
                         ),
-                      ],
-                    ),
-                  ),
-                )
-              else
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            l10n.homeConnectedAs(_roleLabel(l10n, user.role)),
-                            style: textTheme.bodyMedium,
-                          ),
+                      ] else
+                        Row(
+                          children: <Widget>[
+                            const Icon(
+                              Icons.verified_user_outlined,
+                              size: 18,
+                              color: AppColors.gold,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                l10n.homeConnectedAs(_roleLabel(l10n, user.role)),
+                                style: textTheme.bodyMedium,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => ref.read(authProvider.notifier).logout(),
+                              child: Text(l10n.homeLogoutButton),
+                            ),
+                          ],
                         ),
-                        TextButton(
-                          onPressed: () => ref.read(authProvider.notifier).logout(),
-                          child: Text(l10n.homeLogoutButton),
-                        ),
-                      ],
-                    ),
+                    ],
                   ),
                 ),
-              const SyncStatusCard(),
-              const SizedBox(height: 24),
-              Text(
-                l10n.homeWelcome,
-                style: textTheme.headlineSmall,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.homeMotto,
-                style: textTheme.titleMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-              if (showAdmin)
-                FilledButton.icon(
-                  onPressed: () => context.push('/admin'),
-                  icon: const Icon(Icons.admin_panel_settings_outlined),
-                  label: Text(l10n.adminDashboardTitle),
+                const SyncStatusCard(),
+                const SizedBox(height: 28),
+                SectionTitle(l10n.homeQuickAccessSection),
+                _TileGrid(children: shortcuts),
+                const SizedBox(height: 28),
+                SectionTitle(l10n.homeFinanceSection),
+                GoldGradientButton(
+                  label: l10n.homeFinanceDonate,
+                  icon: Icons.volunteer_activism_outlined,
+                  onPressed: () => context.push('/finance/donate'),
                 ),
-              if (showAdmin) const SizedBox(height: 12),
-              if (showDepartments)
-                OutlinedButton.icon(
-                  onPressed: () => context.push('/departments'),
-                  icon: const Icon(Icons.apartment_outlined),
-                  label: Text(l10n.departmentsTitle),
-                ),
-              if (showDepartments) const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: () => context.push('/members'),
-                icon: const Icon(Icons.people_outline),
-                label: Text(l10n.directoryTitle),
-              ),
-              if (showSupervision) ...<Widget>[
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () => context.push('/supervision'),
-                  icon: const Icon(Icons.insights_outlined),
-                  label: Text(l10n.supervisionTitle),
-                ),
+                const SizedBox(height: 14),
+                _TileGrid(children: financeTiles),
               ],
-              if (showAudit) ...<Widget>[
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () => context.push('/audit'),
-                  icon: const Icon(Icons.history),
-                  label: Text(l10n.auditTitle),
-                ),
-              ],
-              const SizedBox(height: 28),
-              Text(l10n.homeFinanceSection, style: textTheme.titleMedium),
-              const SizedBox(height: 12),
-              FilledButton.tonalIcon(
-                onPressed: () => context.push('/finance/donate'),
-                icon: const Icon(Icons.volunteer_activism_outlined),
-                label: Text(l10n.homeFinanceDonate),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () => context.push('/finance/history'),
-                icon: const Icon(Icons.receipt_long_outlined),
-                label: Text(l10n.homeFinanceHistory),
-              ),
-              if (showTreasury) ...<Widget>[
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: () => context.push('/finance/treasury'),
-                  icon: const Icon(Icons.account_balance_outlined),
-                  label: Text(l10n.homeFinanceTreasury),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Grille à deux colonnes de tuiles d'accès rapide.
+class _TileGrid extends StatelessWidget {
+  const _TileGrid({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.12,
+      children: children,
     );
   }
 }
