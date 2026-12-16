@@ -8,6 +8,14 @@
   "@homeWelcome": {
     "description": "Message de bienvenue de l'écran d'accueil"
   },
+  "homeQuickAccessSection": "Accès rapide",
+  "@homeQuickAccessSection": {
+    "description": "Titre de la section des raccourcis sur l'écran d'accueil"
+  },
+  "authLoginSubtitle": "Connectez-vous pour continuer",
+  "@authLoginSubtitle": {
+    "description": "Sous-titre de l'écran de connexion"
+  },
   "homeMotto": "Ramener les nations à genoux",
   "@homeMotto": {
     "description": "Devise de l'église"

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:man_digital/core/widgets/brand.dart';
 import 'package:man_digital/features/supervision/models/global_overview.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
@@ -26,15 +27,18 @@ class AggregateCard extends StatelessWidget {
         : (isMoney ? (value.value ?? 0).toStringAsFixed(2) : (value.value ?? 0).round().toString());
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (icon != null) Icon(icon, color: theme.colorScheme.primary),
+            if (icon != null) IconBadge(icon: icon!, size: 36),
             const SizedBox(height: 8),
             Text(label, style: theme.textTheme.bodySmall),
             const SizedBox(height: 4),
-            Text(display, style: theme.textTheme.titleMedium),
+            Text(
+              display,
+              style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.primary),
+            ),
           ],
         ),
       ),

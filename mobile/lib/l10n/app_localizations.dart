@@ -106,6 +106,18 @@ abstract class AppLocalizations {
   /// **'Bienvenue à la Maison d\'Adoration pour les Nations'**
   String get homeWelcome;
 
+  /// Titre de la section des raccourcis sur l'écran d'accueil
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès rapide'**
+  String get homeQuickAccessSection;
+
+  /// Sous-titre de l'écran de connexion
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour continuer'**
+  String get authLoginSubtitle;
+
   /// Devise de l'église
   ///
   /// In fr, this message translates to:

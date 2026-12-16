@@ -18,7 +18,8 @@ class ManDigitalApp extends ConsumerWidget {
     ref.listen(syncControllerProvider, (_, _) {});
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-      theme: AppTheme.light(),
+      theme: AppTheme.dark(),
+      themeMode: ThemeMode.dark,
       routerConfig: ref.watch(appRouterProvider),
       locale: const Locale('fr'),
       supportedLocales: AppLocalizations.supportedLocales,
