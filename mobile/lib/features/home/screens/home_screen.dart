@@ -195,13 +195,14 @@ class _TileGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
+    // Tuiles de largeur fixe : une seule tuile ne doit pas occuper tout l'écran.
+    return GridView.extent(
+      maxCrossAxisExtent: 240,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 12,
       crossAxisSpacing: 12,
-      childAspectRatio: 1.12,
+      childAspectRatio: 1.3,
       children: children,
     );
   }

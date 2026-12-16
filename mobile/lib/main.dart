@@ -24,6 +24,14 @@ class ManDigitalApp extends ConsumerWidget {
       locale: const Locale('fr'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Sur grand écran (PC), le contenu reste dans une colonne lisible au centre.
+      builder: (context, child) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1100),
+          child: child,
+        ),
+      ),
     );
   }
 }

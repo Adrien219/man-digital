@@ -37,7 +37,9 @@ class AggregateCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               display,
-              style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.primary),
+              style: value.isSuppressed
+                  ? theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic)
+                  : theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.primary),
             ),
           ],
         ),
