@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/features/finance/models/donation_model.dart';
 import 'package:man_digital/features/finance/providers/finance_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
-/// Formulaire de saisie d'un don — enregistrement offline-first.
+/// Formulaire de saisie d'un don â€” enregistrement offline-first.
 class DonationFormScreen extends ConsumerStatefulWidget {
   const DonationFormScreen({super.key});
 
@@ -59,7 +59,7 @@ class _DonationFormScreenState extends ConsumerState<DonationFormScreen> {
     );
     setState(() => _isSaving = true);
     try {
-      await ref.read(donationsProvider.notifier).recordDonation(
+      await ref.read(donationsProvider.notifier).createDonation(
             amount: amount,
             currency: _currency,
             type: _type,

@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _phoneController = TextEditingController(text: '+243');
   final _passwordController = TextEditingController();
+  UserRole _offlineRole = UserRole.secretary;
   String? _errorText;
 
   @override
@@ -22,6 +24,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  String _roleLabel(AppLocalizations l10n, UserRole role) {
+    switch (role) {
+      case UserRole.superAdmin:
+        return l10n.offlineLoginRoleSuperAdmin;
+      case UserRole.pastor:
+        return l10n.offlineLoginRolePastor;
+      case UserRole.treasurer:
+        return l10n.offlineLoginRoleTreasurer;
+      case UserRole.secretary:
+        return l10n.offlineLoginRoleSecretary;
+      case UserRole.departmentLeader:
+        return l10n.offlineLoginRoleDepartmentLeader;
+      case UserRole.member:
+        return l10n.offlineLoginRoleMember;
+      case UserRole.visitor:
+        return l10n.offlineLoginRoleVisitor;
+    }
   }
 
   Future<void> _submit(AppLocalizations l10n) async {
@@ -48,6 +69,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final ok = ref.read(authProvider.notifier).loginOffline(
           phoneNumber: _phoneController.text,
           password: _passwordController.text,
+          role: _offlineRole,
         );
     if (!ok) {
       setState(() => _errorText = l10n.authInvalidPhoneError);
@@ -87,6 +109,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               obscureText: true,
               decoration: InputDecoration(labelText: l10n.authPasswordLabel),
             ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<UserRole>(
+              initialValue: _offlineRole,
+              decoration: InputDecoration(
+                labelText: l10n.offlineLoginRoleLabel,
+                border: const OutlineInputBorder(),
+              ),
+              items: UserRole.values
+                  .map(
+                    (UserRole role) => DropdownMenuItem<UserRole>(
+                      value: role,
+                      child: Text(_roleLabel(l10n, role)),
+                    ),
+                  )
+                  .toList(growable: false),
+              onChanged: (UserRole? value) {
+                if (value != null) setState(() => _offlineRole = value);
+              },
+            ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: isLoading ? null : () => _submit(l10n),
@@ -97,7 +138,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: isLoading ? null : () => _submitOffline(l10n),
-              child: const Text('Connexion hors ligne (démo)'),
+              child: Text(l10n.offlineLoginDemoButton),
             ),
           ],
         ),
@@ -105,6 +146,3 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 }
-
-
-

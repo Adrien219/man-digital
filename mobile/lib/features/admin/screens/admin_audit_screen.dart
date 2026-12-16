@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/network/authed_dio_provider.dart';
@@ -23,6 +23,7 @@ class AdminAuditScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authProvider).user;
     final logsAsync = ref.watch(auditLogsProvider);
+    final isOfflineToken = ref.watch(authProvider).accessToken == 'offline-token' || ref.watch(authProvider).accessToken == null;
     if (user == null || !canViewDirectory(user.role)) {
       return Scaffold(appBar: AppBar(title: const Text('Journal d\'audit')), body: Center(child: Text(l10n.roleAccessDenied)));
     }
@@ -33,7 +34,17 @@ class AdminAuditScreen extends ConsumerWidget {
       body: logsAsync.when(
         data: (items) {
           if (items.isEmpty) {
-            return const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Aucune entrée d\'audit chargée.\nConnectez-vous à l\'API (admin) pour consulter le journal.')));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  isOfflineToken
+                      ? "Aucune connexion API active. Le journal d'audit serveur n'est pas disponible hors ligne.\nUtilisez le Journal d'audit local (accueil) pour les actions enregistrées sur cet appareil."
+                      : "Aucune entrée d'audit chargée depuis l'API.",
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
           }
           return ListView.separated(
             padding: const EdgeInsets.all(16),
@@ -44,7 +55,7 @@ class AdminAuditScreen extends ConsumerWidget {
               return Card(
                 child: ListTile(
                   leading: const Icon(Icons.history),
-                  title: Text('${a['action']} • ${a['table_name']}'),
+                  title: Text('${a['action']} · ${a['table_name']}'),
                   subtitle: Text('Entité: ${a['entity_id'] ?? '-'}\n${a['created_at'] ?? ''}'),
                   isThreeLine: true,
                 ),
@@ -53,7 +64,15 @@ class AdminAuditScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('Erreur chargement audit:\n${e is DioException ? (e.response?.data ?? e.message) : e}'))),
+        error: (e, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              "Journal d'audit serveur indisponible (hors ligne ou API inaccessible).\nUtilisez le Journal d'audit local depuis l'accueil.\n\nDétail: ${e is DioException ? (e.message ?? e.type.name) : e}",
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
       ),
     );
   }

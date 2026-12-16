@@ -108,7 +108,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeFinanceHistory => 'Historique des dons';
 
   @override
-  String get homeFinanceTreasury => 'Trésorerie';
+  String get homeFinanceTreasury => 'Comptabilité / trésorerie';
 
   @override
   String get offlineBadge => 'Hors ligne';
@@ -288,7 +288,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get treasuryJournalEmpty => 'Aucune opération enregistrée';
 
   @override
-  String get treasuryAddOperation => 'Ajouter une opération';
+  String get treasuryAddOperation => 'Nouvelle opération';
 
   @override
   String get treasuryOperationFormTitle => 'Nouvelle opération';
@@ -309,7 +309,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get treasuryCategoryHint => 'Ex. salaire, loyer, offrande du culte';
 
   @override
-  String get treasuryDescriptionLabel => 'Description';
+  String get treasuryDescriptionLabel => 'Description / motif';
 
   @override
   String get treasuryDescriptionHint => 'Ex. achat de chaises';
@@ -328,8 +328,281 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get treasurySavedOffline =>
-      'Opération enregistrée localement — synchronisation prévue';
+      'Opération enregistrée localement (hors ligne)';
 
   @override
   String get treasuryFieldRequired => 'Ce champ est obligatoire';
+
+  @override
+  String get departmentsTitle => 'Départements';
+
+  @override
+  String get departmentCreateTitle => 'Nouveau département';
+
+  @override
+  String get departmentEditTitle => 'Modifier le département';
+
+  @override
+  String get departmentNameLabel => 'Nom du département';
+
+  @override
+  String get departmentDescriptionLabel => 'Description';
+
+  @override
+  String get departmentLeaderLabel => 'Responsable (fonction)';
+
+  @override
+  String get departmentActiveLabel => 'Département actif';
+
+  @override
+  String get departmentSaveButton => 'Enregistrer';
+
+  @override
+  String get departmentArchiveButton => 'Archiver';
+
+  @override
+  String get departmentArchivedLabel => 'Département archivé';
+
+  @override
+  String get departmentEmpty => 'Aucun département';
+
+  @override
+  String get departmentNameRequired => 'Nom obligatoire';
+
+  @override
+  String get departmentNameDuplicate => 'Ce département existe déjà';
+
+  @override
+  String get departmentSaved => 'Département enregistré';
+
+  @override
+  String get departmentArchived => 'Département archivé';
+
+  @override
+  String get supervisionTitle => 'Supervision';
+
+  @override
+  String get supervisionKpiMembers => 'Effectifs';
+
+  @override
+  String get supervisionKpiDepartments => 'Départements actifs';
+
+  @override
+  String get supervisionKpiDepartmentsArchived => 'Départements archivés';
+
+  @override
+  String get supervisionKpiDepartmentsNoLeader => 'Sans responsable';
+
+  @override
+  String get supervisionKpiPendingSync => 'En attente de synchronisation';
+
+  @override
+  String get supervisionFinancialTitle => 'Indicateurs financiers (agrégés)';
+
+  @override
+  String get supervisionEntries => 'Entrées';
+
+  @override
+  String get supervisionExits => 'Sorties';
+
+  @override
+  String get supervisionBalance => 'Solde';
+
+  @override
+  String get supervisionConfirmedNotCashed => 'Dons confirmés non encaissés';
+
+  @override
+  String get supervisionDonationsCount => 'Nombre de dons';
+
+  @override
+  String get supervisionTransactionsCount => 'Nombre de transactions';
+
+  @override
+  String get supervisionByDepartment => 'Activité des départements';
+
+  @override
+  String get supervisionByStatus => 'Répartition des effectifs';
+
+  @override
+  String get supervisionInsufficientData =>
+      'Données insuffisantes pour préserver l\'anonymat';
+
+  @override
+  String get supervisionNoAccess =>
+      'Accès réservé au pasteur et à l\'administrateur';
+
+  @override
+  String get auditTitle => 'Journal d\'audit';
+
+  @override
+  String get auditEmpty => 'Aucune opération';
+
+  @override
+  String get auditFilterAll => 'Tous';
+
+  @override
+  String get auditFilterEntity => 'Type d\'entité';
+
+  @override
+  String get auditFilterAction => 'Action';
+
+  @override
+  String get auditActionCreate => 'Créé';
+
+  @override
+  String get auditActionUpdate => 'Modifié';
+
+  @override
+  String get auditActionSoftDelete => 'Archivé';
+
+  @override
+  String get auditEntityMember => 'Membre';
+
+  @override
+  String get auditEntityDonation => 'Don';
+
+  @override
+  String get auditEntityTransaction => 'Transaction';
+
+  @override
+  String get auditEntityDepartment => 'Département';
+
+  @override
+  String get auditEntityFamily => 'Famille';
+
+  @override
+  String get auditActorRole => 'Rôle';
+
+  @override
+  String get accessDeniedTitle => 'Accès refusé';
+
+  @override
+  String get accessDeniedBody =>
+      'Vous n\'avez pas les droits nécessaires pour accéder à cette section.';
+
+  @override
+  String get treasuryConfirmedNotCashed => 'Dons confirmés non encaissés';
+
+  @override
+  String get treasuryManualEntries => 'Encaissements / entrées manuelles';
+
+  @override
+  String get treasuryLinkDonationLabel =>
+      'Rattacher à un don confirmé (optionnel)';
+
+  @override
+  String get treasurySourceDonationInvalid =>
+      'Seul un don confirmé peut être encaissé';
+
+  @override
+  String get departmentLeaderRoleLabel => 'Responsable de département';
+
+  @override
+  String supervisionMembersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count membres',
+      one: '1 membre',
+      zero: 'Aucun membre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String supervisionDepartmentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count départements',
+      one: '1 département',
+      zero: 'Aucun département',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get treasuryTitle => 'Tableau de bord trésorier';
+
+  @override
+  String get treasurySubtitle =>
+      'Suivi des entrées, sorties et soldes par devise.';
+
+  @override
+  String treasuryPendingSync(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opérations en attente de synchronisation',
+      one: '1 opération en attente de synchronisation',
+      zero: 'Aucune opération en attente de synchronisation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get treasuryTransactionsTitle => 'Opérations récentes';
+
+  @override
+  String get treasuryNoTransactions => 'Aucune opération enregistrée.';
+
+  @override
+  String get treasuryFormTitle => 'Enregistrer une opération';
+
+  @override
+  String get treasuryDirectionIn => 'Entrée';
+
+  @override
+  String get treasuryDirectionOut => 'Sortie';
+
+  @override
+  String get treasuryCategoryRequired => 'Catégorie obligatoire';
+
+  @override
+  String get treasuryDescriptionRequired => 'Description obligatoire';
+
+  @override
+  String get syncPendingLabel => 'En attente de synchronisation';
+
+  @override
+  String get adminDashboardTitle => 'Espace administration';
+
+  @override
+  String get offlineLoginRoleLabel => 'Rôle (démo hors ligne)';
+
+  @override
+  String get offlineLoginRoleSuperAdmin => 'Super administrateur';
+
+  @override
+  String get offlineLoginRolePastor => 'Pasteur';
+
+  @override
+  String get offlineLoginRoleTreasurer => 'Trésorier';
+
+  @override
+  String get offlineLoginRoleSecretary => 'Secrétaire';
+
+  @override
+  String get offlineLoginRoleDepartmentLeader => 'Responsable de département';
+
+  @override
+  String get offlineLoginRoleMember => 'Membre';
+
+  @override
+  String get offlineLoginRoleVisitor => 'Visiteur';
+
+  @override
+  String get offlineLoginDemoButton => 'Connexion hors ligne (démo)';
+
+  @override
+  String get homeNotConnected =>
+      'Vous n\'êtes pas connecté. Connectez-vous pour voir les modules autorisés.';
+
+  @override
+  String homeConnectedAs(String role) {
+    return 'Connecté en tant que : $role';
+  }
+
+  @override
+  String get homeLogoutButton => 'Déconnexion';
 }

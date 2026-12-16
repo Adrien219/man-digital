@@ -1,6 +1,6 @@
-import 'package:man_digital/features/finance/models/donation_model.dart';
+﻿import 'package:man_digital/features/finance/models/donation_model.dart';
 
-/// Sens comptable d'une opération de trésorerie.
+/// Sens comptable d'une op��ration de tr��sorerie.
 enum TransactionDirection {
   entree('entree'),
   sortie('sortie');
@@ -20,8 +20,7 @@ enum TransactionDirection {
   }
 }
 
-/// Opération de caisse ou de banque (entrée / sortie) — modèle partagé entre
-/// Drift, Riverpod et l'API `/api/v1/finance/transactions`.
+/// Op��ration de caisse ou de banque (entr��e / sortie).
 class FinancialTransactionModel {
   const FinancialTransactionModel({
     required this.id,
@@ -33,6 +32,9 @@ class FinancialTransactionModel {
     required this.recordedByUserId,
     required this.createdAt,
     this.reference,
+    this.sourceDonationId,
+    this.departmentId,
+    this.projectLabel,
     this.deletedAt,
     this.isSynced = false,
   });
@@ -44,10 +46,15 @@ class FinancialTransactionModel {
   final CurrencyCode currency;
   final String description;
 
-  /// Référence de pièce comptable (bordereau, reçu, facture).
+  /// R��f��rence de pi��ce comptable (bordereau, re��u, facture).
   final String? reference;
 
-  /// Utilisateur ayant saisi l'opération.
+  /// Rattachement optionnel a un don confirme (anti double comptage).
+  final String? sourceDonationId;
+  final String? departmentId;
+  final String? projectLabel;
+
+  /// Utilisateur ayant saisi l'op��ration.
   final String recordedByUserId;
 
   final DateTime createdAt;
@@ -58,6 +65,7 @@ class FinancialTransactionModel {
   final bool isSynced;
 
   bool get isDeleted => deletedAt != null;
+  bool get isPendingSync => !isSynced;
 
   bool get isEntry => direction == TransactionDirection.entree;
 
@@ -73,11 +81,17 @@ class FinancialTransactionModel {
     CurrencyCode? currency,
     String? description,
     String? reference,
+    String? sourceDonationId,
+    String? departmentId,
+    String? projectLabel,
     String? recordedByUserId,
     DateTime? createdAt,
     DateTime? deletedAt,
     bool? isSynced,
     bool clearReference = false,
+    bool clearSourceDonationId = false,
+    bool clearDepartmentId = false,
+    bool clearProjectLabel = false,
     bool clearDeletedAt = false,
   }) {
     return FinancialTransactionModel(
@@ -88,6 +102,11 @@ class FinancialTransactionModel {
       currency: currency ?? this.currency,
       description: description ?? this.description,
       reference: clearReference ? null : (reference ?? this.reference),
+      sourceDonationId: clearSourceDonationId
+          ? null
+          : (sourceDonationId ?? this.sourceDonationId),
+      departmentId: clearDepartmentId ? null : (departmentId ?? this.departmentId),
+      projectLabel: clearProjectLabel ? null : (projectLabel ?? this.projectLabel),
       recordedByUserId: recordedByUserId ?? this.recordedByUserId,
       createdAt: createdAt ?? this.createdAt,
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
@@ -95,50 +114,43 @@ class FinancialTransactionModel {
     );
   }
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'direction': direction.code,
-        'category': category,
-        'amount': amount,
-        'currency': currency.code,
-        'description': description,
-        'reference': reference,
-        'recorded_by_user_id': recordedByUserId,
-        'created_at': createdAt.toUtc().toIso8601String(),
-        'deleted_at': deletedAt?.toUtc().toIso8601String(),
-        'is_synced': isSynced,
-      };
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id': id,
+      'direction': direction.code,
+      'category': category,
+      'amount': amount,
+      'currency': currency.code,
+      'description': description,
+      'reference': reference,
+      'source_donation_id': sourceDonationId,
+      'department_id': departmentId,
+      'project_label': projectLabel,
+      'recorded_by_user_id': recordedByUserId,
+      'created_at': createdAt.toUtc().toIso8601String(),
+      'deleted_at': deletedAt?.toUtc().toIso8601String(),
+      'is_synced': isSynced,
+    };
+  }
 
   factory FinancialTransactionModel.fromJson(Map<String, dynamic> json) {
     return FinancialTransactionModel(
-      id: (json['id'] ?? '').toString(),
-      direction: TransactionDirection.fromCode(json['direction']?.toString()),
-      category: (json['category'] ?? '').toString(),
-      amount: _readAmount(json['amount']),
-      currency: CurrencyCode.fromCode(json['currency']?.toString()),
-      description: (json['description'] ?? '').toString(),
-      reference: json['reference']?.toString(),
-      recordedByUserId: (json['recorded_by_user_id'] ?? '').toString(),
-      createdAt: _readDate(json['created_at']) ?? DateTime.now(),
-      deletedAt: _readDate(json['deleted_at']),
+      id: json['id'] as String,
+      direction: TransactionDirection.fromCode(json['direction'] as String?),
+      category: (json['category'] as String?)?.trim() ?? '',
+      amount: (json['amount'] as num).toDouble(),
+      currency: CurrencyCode.fromCode(json['currency'] as String?),
+      description: (json['description'] as String?)?.trim() ?? '',
+      reference: json['reference'] as String?,
+      sourceDonationId: json['source_donation_id'] as String?,
+      departmentId: json['department_id'] as String?,
+      projectLabel: json['project_label'] as String?,
+      recordedByUserId: (json['recorded_by_user_id'] as String?) ?? '',
+      createdAt: DateTime.parse(json['created_at'] as String).toUtc(),
+      deletedAt: json['deleted_at'] == null
+          ? null
+          : DateTime.parse(json['deleted_at'] as String).toUtc(),
       isSynced: json['is_synced'] as bool? ?? false,
     );
   }
-}
-
-double _readAmount(Object? raw) {
-  if (raw is num) {
-    return raw.toDouble();
-  }
-  if (raw is String) {
-    return double.tryParse(raw.replaceAll(',', '.').trim()) ?? 0;
-  }
-  return 0;
-}
-
-DateTime? _readDate(Object? raw) {
-  if (raw == null) {
-    return null;
-  }
-  return DateTime.tryParse(raw.toString());
 }

@@ -1,8 +1,9 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:man_digital/features/departments/models/department_model.dart';
 import 'package:man_digital/features/finance/models/donation_model.dart';
 import 'package:man_digital/features/finance/models/financial_transaction_model.dart';
 
@@ -20,6 +21,7 @@ class MembersTable extends Table {
   TextColumn get status => text()();
   TextColumn get photoUrl => text().nullable()();
   TextColumn get campusId => text().nullable()();
+  TextColumn get departmentId => text().nullable()();
   DateTimeColumn get createdAt => dateTime().nullable()();
   DateTimeColumn get updatedAt => dateTime().nullable()();
   DateTimeColumn get deletedAt => dateTime().nullable()();
@@ -87,9 +89,43 @@ class FinancialTransactionsTable extends Table {
   TextColumn get description => text()();
   TextColumn get reference => text().nullable()();
   TextColumn get recordedByUserId => text()();
+  TextColumn get sourceDonationId => text().nullable()();
+  TextColumn get departmentId => text().nullable()();
+  TextColumn get projectLabel => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get deletedAt => dateTime().nullable()();
   BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class DepartmentsTable extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get description => text().nullable()();
+  TextColumn get leaderMemberId => text().nullable()();
+  TextColumn get leaderUserId => text().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+  BoolColumn get isSynced => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// APPEND-ONLY: aucune mise a jour/suppression exposee.
+class AuditLogsTable extends Table {
+  TextColumn get id => text()();
+  TextColumn get entityType => text()();
+  TextColumn get entityId => text()();
+  TextColumn get action => text()(); // create|update|soft_delete
+  TextColumn get actorUserId => text().nullable()();
+  TextColumn get actorRole => text().nullable()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get payloadSummaryJson => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -112,13 +148,15 @@ QueryExecutor _openConnection() {
     SyncQueueTable,
     DonationsTable,
     FinancialTransactionsTable,
+    DepartmentsTable,
+    AuditLogsTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -130,8 +168,73 @@ class AppDatabase extends _$AppDatabase {
             await migrator.createTable(donationsTable);
             await migrator.createTable(financialTransactionsTable);
           }
+          if (from < 3) {
+            await migrator.createTable(departmentsTable);
+            await migrator.createTable(auditLogsTable);
+            // members existed since v1.
+            await migrator.addColumn(membersTable, membersTable.departmentId);
+            // financial_transactions existed since v2; when upgrading from <2 it was
+            // just created with the current schema, so skip column adds in that case.
+            if (from >= 2) {
+              await migrator.addColumn(
+                financialTransactionsTable,
+                financialTransactionsTable.sourceDonationId,
+              );
+              await migrator.addColumn(
+                financialTransactionsTable,
+                financialTransactionsTable.departmentId,
+              );
+              await migrator.addColumn(
+                financialTransactionsTable,
+                financialTransactionsTable.projectLabel,
+              );
+            }
+          }
         },
       );
+
+  // ---------------------------------------------------------------------------
+  // Audit (append-only)
+  // ---------------------------------------------------------------------------
+
+  Future<void> _recordAudit({
+    required String entityType,
+    required String entityId,
+    required String action,
+    String? actorUserId,
+    String? actorRole,
+    Map<String, dynamic>? summary,
+    DateTime? occurredAt,
+  }) async {
+    final now = (occurredAt ?? DateTime.now()).toUtc();
+    final id = 'audit_${now.microsecondsSinceEpoch}_${entityType}_$entityId';
+    await into(auditLogsTable).insert(
+      AuditLogsTableCompanion.insert(
+        id: id,
+        entityType: entityType,
+        entityId: entityId,
+        action: action,
+        actorUserId: Value<String?>(actorUserId),
+        actorRole: Value<String?>(actorRole),
+        occurredAt: now,
+        payloadSummaryJson:
+            Value<String?>(summary == null ? null : jsonEncode(summary)),
+      ),
+    );
+  }
+
+  Future<List<AuditLogsTableData>> getAuditLogs({
+    int limit = 200,
+    String? entityType,
+  }) {
+    final q = select(auditLogsTable)
+      ..orderBy([(t) => OrderingTerm.desc(t.occurredAt)])
+      ..limit(limit);
+    if (entityType != null && entityType.isNotEmpty) {
+      q.where((t) => t.entityType.equals(entityType));
+    }
+    return q.get();
+  }
 
   // ---------------------------------------------------------------------------
   // Membres (existant)
@@ -153,6 +256,8 @@ class AppDatabase extends _$AppDatabase {
     required MembersTableCompanion member,
     required String operation,
     required String payloadJson,
+    String? actorUserId,
+    String? actorRole,
   }) async {
     await transaction(() async {
       await into(membersTable).insertOnConflictUpdate(member);
@@ -161,6 +266,14 @@ class AppDatabase extends _$AppDatabase {
         entityId: member.id.value,
         operation: operation,
         payloadJson: payloadJson,
+      );
+      await _recordAudit(
+        entityType: 'member',
+        entityId: member.id.value,
+        action: operation == 'create' ? 'create' : 'update',
+        actorUserId: actorUserId,
+        actorRole: actorRole,
+        summary: <String, dynamic>{'operation': operation},
       );
     });
   }
@@ -171,12 +284,247 @@ class AppDatabase extends _$AppDatabase {
   }
 
   // ---------------------------------------------------------------------------
+  // Familles (offline-first)
+  // ---------------------------------------------------------------------------
+
+  Future<List<FamiliesTableData>> getActiveFamilies() {
+    return (select(familiesTable)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .get();
+  }
+
+  Future<void> upsertFamilyOffline({
+    required String id,
+    required String name,
+    String? address,
+    String? headMemberId,
+    String? campusId,
+    required String operation, // create|update
+    String? actorUserId,
+    String? actorRole,
+  }) async {
+    final now = DateTime.now().toUtc();
+    await transaction(() async {
+      final existing = await (select(familiesTable)
+            ..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      await into(familiesTable).insertOnConflictUpdate(
+        FamiliesTableCompanion(
+          id: Value<String>(id),
+          name: Value<String>(name.trim()),
+          address: Value<String?>(address?.trim().isEmpty == true ? null : address?.trim()),
+          headMemberId: Value<String?>(headMemberId),
+          campusId: Value<String?>(campusId),
+          createdAt: Value<DateTime?>(existing?.createdAt ?? now),
+          updatedAt: Value<DateTime?>(now),
+          deletedAt: const Value<DateTime?>(null),
+        ),
+      );
+      final payload = <String, dynamic>{
+        'id': id,
+        'name': name.trim(),
+        'address': (address ?? '').trim().isEmpty ? null : address?.trim(),
+        'head_member_id': headMemberId,
+        'campus_id': campusId,
+        'updated_at': now.toIso8601String(),
+      };
+      await _enqueue(
+        entityType: 'family',
+        entityId: id,
+        operation: operation,
+        payloadJson: jsonEncode(payload),
+      );
+      await _recordAudit(
+        entityType: 'family',
+        entityId: id,
+        action: operation == 'create' ? 'create' : 'update',
+        actorUserId: actorUserId,
+        actorRole: actorRole,
+        summary: <String, dynamic>{'name': name.trim()},
+      );
+    });
+  }
+
+  Future<int> softDeleteFamily(
+    String familyId, {
+    DateTime? at,
+    String? actorUserId,
+    String? actorRole,
+  }) async {
+    final deletedAt = at ?? DateTime.now().toUtc();
+    return transaction(() async {
+      final affected = await (update(familiesTable)
+            ..where((t) => t.id.equals(familyId) & t.deletedAt.isNull()))
+          .write(FamiliesTableCompanion(
+        deletedAt: Value<DateTime>(deletedAt),
+        updatedAt: Value<DateTime>(deletedAt),
+      ));
+      if (affected > 0) {
+        await _enqueue(
+          entityType: 'family',
+          entityId: familyId,
+          operation: 'soft_delete',
+          payloadJson: jsonEncode(<String, dynamic>{
+            'id': familyId,
+            'deleted_at': deletedAt.toIso8601String(),
+          }),
+        );
+        await _recordAudit(
+          entityType: 'family',
+          entityId: familyId,
+          action: 'soft_delete',
+          actorUserId: actorUserId,
+          actorRole: actorRole,
+          summary: const <String, dynamic>{'soft_deleted': true},
+        );
+      }
+      return affected;
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Departements
+  // ---------------------------------------------------------------------------
+
+  Future<List<DepartmentModel>> getActiveDepartments() async {
+    final rows = await (select(departmentsTable)
+          ..where((t) => t.deletedAt.isNull())
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .get();
+    return rows.map(_toDepartmentModel).toList(growable: false);
+  }
+
+  Future<DepartmentModel?> getDepartmentById(String id) async {
+    final row = await (select(departmentsTable)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    return row == null ? null : _toDepartmentModel(row);
+  }
+
+  Future<DepartmentModel> upsertDepartmentOffline(
+    DepartmentModel department, {
+    required String operation, // create|update
+    String? actorUserId,
+    String? actorRole,
+  }) {
+    return transaction(() async {
+      // unicite nom (insensible a la casse) parmi actifs
+      final existing = await (select(departmentsTable)
+            ..where((t) => t.deletedAt.isNull()))
+          .get();
+      final dup = existing.any((d) =>
+          d.id != department.id &&
+          d.name.toLowerCase().trim() == department.name.toLowerCase().trim());
+      if (dup) {
+        throw StateError('department_name_duplicate');
+      }
+      await into(departmentsTable)
+          .insertOnConflictUpdate(_departmentCompanion(department, isSynced: false));
+      await _enqueue(
+        entityType: 'department',
+        entityId: department.id,
+        operation: operation,
+        payloadJson: jsonEncode(department.toJson()),
+      );
+      await _recordAudit(
+        entityType: 'department',
+        entityId: department.id,
+        action: operation == 'create' ? 'create' : 'update',
+        actorUserId: actorUserId,
+        actorRole: actorRole,
+        summary: <String, dynamic>{
+          'name': department.name,
+          'is_active': department.isActive,
+          'has_leader': department.leaderUserId != null || department.leaderMemberId != null,
+        },
+      );
+      return department.copyWith(isSynced: false);
+    });
+  }
+
+  Future<int> softDeleteDepartment(
+    String departmentId, {
+    DateTime? at,
+    String? actorUserId,
+    String? actorRole,
+  }) {
+    final deletedAt = at ?? DateTime.now();
+    return transaction(() async {
+      final affected = await (update(departmentsTable)
+            ..where((t) => t.id.equals(departmentId) & t.deletedAt.isNull()))
+          .write(DepartmentsTableCompanion(
+        deletedAt: Value<DateTime>(deletedAt),
+        isActive: const Value<bool>(false),
+        isSynced: const Value<bool>(false),
+      ));
+      if (affected > 0) {
+        await _enqueue(
+          entityType: 'department',
+          entityId: departmentId,
+          operation: 'soft_delete',
+          payloadJson: jsonEncode(<String, dynamic>{
+            'id': departmentId,
+            'deleted_at': deletedAt.toUtc().toIso8601String(),
+          }),
+        );
+        await _recordAudit(
+          entityType: 'department',
+          entityId: departmentId,
+          action: 'soft_delete',
+          actorUserId: actorUserId,
+          actorRole: actorRole,
+          summary: const <String, dynamic>{'archived': true},
+        );
+      }
+      return affected;
+    });
+  }
+
+  Future<void> setDepartmentLeader({
+    required String departmentId,
+    String? leaderMemberId,
+    String? leaderUserId,
+    String? actorUserId,
+    String? actorRole,
+  }) async {
+    await transaction(() async {
+      final row = await getDepartmentById(departmentId);
+      if (row == null || row.isDeleted) throw StateError('department_not_found');
+      final updated = row.copyWith(
+        leaderMemberId: leaderMemberId,
+        leaderUserId: leaderUserId,
+        updatedAt: DateTime.now().toUtc(),
+        isSynced: false,
+        clearLeaderMemberId: leaderMemberId == null,
+        clearLeaderUserId: leaderUserId == null,
+      );
+      await into(departmentsTable)
+          .insertOnConflictUpdate(_departmentCompanion(updated, isSynced: false));
+      await _enqueue(
+        entityType: 'department',
+        entityId: departmentId,
+        operation: 'update',
+        payloadJson: jsonEncode(updated.toJson()),
+      );
+      await _recordAudit(
+        entityType: 'department',
+        entityId: departmentId,
+        action: 'update',
+        actorUserId: actorUserId,
+        actorRole: actorRole,
+        summary: <String, dynamic>{
+          'leader_assigned': leaderMemberId != null || leaderUserId != null,
+        },
+      );
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // Dons - lecture des enregistrements actifs (deletedAt == null)
   // ---------------------------------------------------------------------------
 
   Future<List<DonationModel>> getActiveDonations({String? donorId}) async {
-    final query = select(donationsTable)
-      ..where((t) => t.deletedAt.isNull());
+    final query = select(donationsTable)..where((t) => t.deletedAt.isNull());
     if (donorId != null) {
       query.where((t) => t.donorId.equals(donorId));
     }
@@ -196,7 +544,11 @@ class AppDatabase extends _$AppDatabase {
   ///
   /// Le statut est **toujours** force a `initie` : `confirme` est reserve aux
   /// webhooks serveur, aucune soumission client ne peut l'obtenir.
-  Future<DonationModel> saveDonationOffline(DonationModel donation) {
+  Future<DonationModel> saveDonationOffline(
+    DonationModel donation, {
+    String? actorUserId,
+    String? actorRole,
+  }) {
     final DonationModel queued = donation.copyWith(
       status: DonationStatus.initie,
       isSynced: false,
@@ -209,6 +561,20 @@ class AppDatabase extends _$AppDatabase {
         entityId: queued.id,
         operation: 'create',
         payloadJson: jsonEncode(queued.toJson()),
+      );
+      await _recordAudit(
+        entityType: 'donation',
+        entityId: queued.id,
+        action: 'create',
+        actorUserId: actorUserId,
+        actorRole: actorRole,
+        summary: <String, dynamic>{
+          'type': queued.type.code,
+          'currency': queued.currency.code,
+          'amount': queued.amount,
+          'status': queued.status.code,
+          'anonymous': queued.donorId == null,
+        },
       );
       return queued;
     });
@@ -258,11 +624,26 @@ class AppDatabase extends _$AppDatabase {
         entityId: donationId,
         operation: 'create',
       );
+      await _recordAudit(
+        entityType: 'donation',
+        entityId: donationId,
+        action: 'update',
+        actorRole: 'server',
+        summary: <String, dynamic>{
+          'status': DonationStatus.confirme.code,
+          'has_receipt': receiptNumber != null && receiptNumber.isNotEmpty,
+        },
+      );
     });
   }
 
   /// Suppression **logique** d'un don : `UPDATE deleted_at`, jamais de `DELETE`.
-  Future<int> softDeleteDonation(String donationId, {DateTime? at}) {
+  Future<int> softDeleteDonation(
+    String donationId, {
+    DateTime? at,
+    String? actorUserId,
+    String? actorRole,
+  }) {
     final DateTime deletedAt = at ?? DateTime.now();
     return transaction(() async {
       final int affected = await (update(donationsTable)
@@ -283,6 +664,14 @@ class AppDatabase extends _$AppDatabase {
             'deleted_at': deletedAt.toUtc().toIso8601String(),
           }),
         );
+        await _recordAudit(
+          entityType: 'donation',
+          entityId: donationId,
+          action: 'soft_delete',
+          actorUserId: actorUserId,
+          actorRole: actorRole,
+          summary: const <String, dynamic>{'soft_deleted': true},
+        );
       }
       return affected;
     });
@@ -301,9 +690,33 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<FinancialTransactionModel> saveTransactionOffline(
-    FinancialTransactionModel entry,
-  ) {
+    FinancialTransactionModel entry, {
+    String? actorUserId,
+    String? actorRole,
+  }) {
     return transaction(() async {
+      // Garde-fous regle monetaire: lien entree -> don confirme, unique.
+      if (entry.sourceDonationId != null && entry.sourceDonationId!.isNotEmpty) {
+        if (entry.direction != TransactionDirection.entree) {
+          throw StateError('only_entry_can_be_linked');
+        }
+        final don = await (select(donationsTable)
+              ..where((t) => t.id.equals(entry.sourceDonationId!)))
+            .getSingleOrNull();
+        if (don == null || don.deletedAt != null || don.status != 'confirme') {
+          throw StateError('donation_must_be_confirmed');
+        }
+        final existing = await (select(financialTransactionsTable)
+              ..where((t) =>
+                  t.sourceDonationId.equals(entry.sourceDonationId!) &
+                  t.deletedAt.isNull()))
+            .get();
+        final conflict = existing.any((e) => e.id != entry.id);
+        if (conflict) {
+          throw StateError('donation_already_linked');
+        }
+      }
+
       await into(financialTransactionsTable)
           .insertOnConflictUpdate(_transactionCompanion(entry));
       await _enqueue(
@@ -311,6 +724,20 @@ class AppDatabase extends _$AppDatabase {
         entityId: entry.id,
         operation: 'create',
         payloadJson: jsonEncode(entry.toJson()),
+      );
+      await _recordAudit(
+        entityType: 'transaction',
+        entityId: entry.id,
+        action: 'create',
+        actorUserId: actorUserId ?? entry.recordedByUserId,
+        actorRole: actorRole,
+        summary: <String, dynamic>{
+          'direction': entry.direction.code,
+          'category': entry.category,
+          'currency': entry.currency.code,
+          'amount': entry.amount,
+          'linked_to_donation': entry.sourceDonationId != null,
+        },
       );
       return entry;
     });
@@ -321,8 +748,8 @@ class AppDatabase extends _$AppDatabase {
       await (update(financialTransactionsTable)
             ..where((t) => t.id.equals(transactionId)))
           .write(
-        FinancialTransactionsTableCompanion(
-          isSynced: const Value<bool>(true),
+        const FinancialTransactionsTableCompanion(
+          isSynced: Value<bool>(true),
         ),
       );
       await _dequeue(
@@ -333,10 +760,62 @@ class AppDatabase extends _$AppDatabase {
     });
   }
 
+  Future<void> linkDonationToTransaction({
+    required String transactionId,
+    required String donationId,
+    String? actorUserId,
+    String? actorRole,
+  }) async {
+    await transaction(() async {
+      final tx = await (select(financialTransactionsTable)
+            ..where((t) => t.id.equals(transactionId)))
+          .getSingleOrNull();
+      if (tx == null || tx.deletedAt != null) throw StateError('transaction_not_found');
+      if (tx.direction != 'entree') throw StateError('only_entry_can_be_linked');
+      if (tx.sourceDonationId != null && tx.sourceDonationId!.isNotEmpty) {
+        throw StateError('source_donation_immutable');
+      }
+      final don = await (select(donationsTable)..where((t) => t.id.equals(donationId)))
+          .getSingleOrNull();
+      if (don == null || don.deletedAt != null || don.status != 'confirme') {
+        throw StateError('donation_must_be_confirmed');
+      }
+      final existing = await (select(financialTransactionsTable)
+            ..where((t) => t.sourceDonationId.equals(donationId) & t.deletedAt.isNull()))
+          .get();
+      if (existing.isNotEmpty) throw StateError('donation_already_linked');
+      await (update(financialTransactionsTable)
+            ..where((t) => t.id.equals(transactionId)))
+          .write(FinancialTransactionsTableCompanion(
+        sourceDonationId: Value<String?>(donationId),
+        isSynced: const Value<bool>(false),
+      ));
+      await _enqueue(
+        entityType: 'transaction',
+        entityId: transactionId,
+        operation: 'update',
+        payloadJson: jsonEncode(<String, dynamic>{
+          'id': transactionId,
+          'source_donation_id': donationId,
+        }),
+      );
+      await _recordAudit(
+        entityType: 'transaction',
+        entityId: transactionId,
+        action: 'update',
+        actorUserId: actorUserId,
+        actorRole: actorRole,
+        summary: const <String, dynamic>{'linked_donation': true},
+      );
+    });
+  }
+
   /// Suppression **logique** d'une operation comptable.
   Future<int> softDeleteTransaction(
     String transactionId, {
     DateTime? at,
+    String? actorUserId,
+    String? actorRole,
   }) {
     final DateTime deletedAt = at ?? DateTime.now();
     return transaction(() async {
@@ -357,6 +836,14 @@ class AppDatabase extends _$AppDatabase {
             'id': transactionId,
             'deleted_at': deletedAt.toUtc().toIso8601String(),
           }),
+        );
+        await _recordAudit(
+          entityType: 'transaction',
+          entityId: transactionId,
+          action: 'soft_delete',
+          actorUserId: actorUserId,
+          actorRole: actorRole,
+          summary: const <String, dynamic>{'soft_deleted': true},
         );
       }
       return affected;
@@ -444,6 +931,9 @@ FinancialTransactionModel _toTransactionModel(
     currency: CurrencyCode.fromCode(row.currency),
     description: row.description,
     reference: row.reference,
+    sourceDonationId: row.sourceDonationId,
+    departmentId: row.departmentId,
+    projectLabel: row.projectLabel,
     recordedByUserId: row.recordedByUserId,
     createdAt: row.createdAt,
     deletedAt: row.deletedAt,
@@ -462,10 +952,46 @@ FinancialTransactionsTableCompanion _transactionCompanion(
     currency: Value<String>(entry.currency.code),
     description: Value<String>(entry.description),
     reference: Value<String?>(entry.reference),
+    sourceDonationId: Value<String?>(entry.sourceDonationId),
+    departmentId: Value<String?>(entry.departmentId),
+    projectLabel: Value<String?>(entry.projectLabel),
     recordedByUserId: Value<String>(entry.recordedByUserId),
     createdAt: Value<DateTime>(entry.createdAt),
     deletedAt: Value<DateTime?>(entry.deletedAt),
     isSynced: Value<bool>(entry.isSynced),
+  );
+}
+
+DepartmentModel _toDepartmentModel(DepartmentsTableData row) {
+  return DepartmentModel(
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    leaderMemberId: row.leaderMemberId,
+    leaderUserId: row.leaderUserId,
+    isActive: row.isActive,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    deletedAt: row.deletedAt,
+    isSynced: row.isSynced,
+  );
+}
+
+DepartmentsTableCompanion _departmentCompanion(
+  DepartmentModel d, {
+  required bool isSynced,
+}) {
+  return DepartmentsTableCompanion(
+    id: Value<String>(d.id),
+    name: Value<String>(d.name),
+    description: Value<String?>(d.description),
+    leaderMemberId: Value<String?>(d.leaderMemberId),
+    leaderUserId: Value<String?>(d.leaderUserId),
+    isActive: Value<bool>(d.isActive),
+    createdAt: Value<DateTime>(d.createdAt),
+    updatedAt: Value<DateTime?>(d.updatedAt),
+    deletedAt: Value<DateTime?>(d.deletedAt),
+    isSynced: Value<bool>(isSynced),
   );
 }
 

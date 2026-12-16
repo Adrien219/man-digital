@@ -1,0 +1,34 @@
+import 'package:flutter/material.dart';
+import 'package:man_digital/features/supervision/models/global_overview.dart';
+import 'package:man_digital/l10n/app_localizations.dart';
+
+class AggregateCard extends StatelessWidget {
+  const AggregateCard({super.key, required this.label, required this.value, this.icon});
+  final String label;
+  final AggregatedValue value;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final display = value.isSuppressed
+        ? l10n.supervisionInsufficientData
+        : (value.value is double ? (value.value as double).toStringAsFixed(2) : value.value.toString());
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (icon != null) Icon(icon, color: theme.colorScheme.primary),
+            const SizedBox(height: 8),
+            Text(label, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 4),
+            Text(display, style: theme.textTheme.titleMedium),
+          ],
+        ),
+      ),
+    );
+  }
+}

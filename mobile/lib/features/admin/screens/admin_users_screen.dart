@@ -1,4 +1,4 @@
-﻿import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/network/authed_dio_provider.dart';
@@ -23,6 +23,7 @@ class AdminUsersScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authProvider).user;
     final usersAsync = ref.watch(adminUsersProvider);
+    final isOfflineToken = ref.watch(authProvider).accessToken == 'offline-token' || ref.watch(authProvider).accessToken == null;
     if (user == null || !canViewDirectory(user.role)) {
       return Scaffold(appBar: AppBar(title: const Text('Utilisateurs')), body: Center(child: Text(l10n.roleAccessDenied)));
     }
@@ -30,11 +31,26 @@ class AdminUsersScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Utilisateurs & rôles'), actions: [
         IconButton(onPressed: () => ref.invalidate(adminUsersProvider), icon: const Icon(Icons.refresh)),
       ]),
-      floatingActionButton: FloatingActionButton(onPressed: () => _create(context, ref), child: const Icon(Icons.person_add_alt_1)),
+      floatingActionButton: FloatingActionButton(
+        onPressed: isOfflineToken
+            ? null
+            : () => _create(context, ref),
+        child: const Icon(Icons.person_add_alt_1),
+      ),
       body: usersAsync.when(
         data: (items) {
           if (items.isEmpty) {
-            return const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Aucun utilisateur chargé.\nConnectez-vous à l\'API (compte admin) pour gérer les utilisateurs.')));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  isOfflineToken
+                      ? "Gestion des utilisateurs/rôles indisponible hors ligne.\nConnectez-vous au backend (bouton « Se connecter ») pour gérer les comptes."
+                      : "Aucun utilisateur chargé depuis l'API.",
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
           }
           return ListView.separated(
             padding: const EdgeInsets.all(16),
@@ -47,7 +63,7 @@ class AdminUsersScreen extends ConsumerWidget {
                 child: ListTile(
                   leading: Icon(active ? Icons.verified_user_outlined : Icons.person_off_outlined, color: active ? Colors.teal : Colors.grey),
                   title: Text((u['phone_number'] ?? '').toString()),
-                  subtitle: Text('Rôle: ${(u['role'] ?? '').toString()} • ${active ? 'Actif' : 'Inactif'}'),
+                  subtitle: Text('Rôle: ${(u['role'] ?? '').toString()} · ${active ? 'Actif' : 'Inactif'}'),
                   trailing: IconButton(
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: () => _edit(context, ref, u),
@@ -58,7 +74,15 @@ class AdminUsersScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('Erreur chargement utilisateurs:\n${e is DioException ? (e.response?.data ?? e.message) : e}'))),
+        error: (e, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              "Utilisateurs/rôles indisponibles (hors ligne ou API inaccessible).\nCette gestion nécessite le backend.\n\nDétail: ${e is DioException ? (e.message ?? e.type.name) : e}",
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
       ),
     );
   }

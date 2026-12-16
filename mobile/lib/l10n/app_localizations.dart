@@ -289,7 +289,7 @@ abstract class AppLocalizations {
   /// Bouton d'accès au tableau de bord trésorier
   ///
   /// In fr, this message translates to:
-  /// **'Trésorerie'**
+  /// **'Comptabilité / trésorerie'**
   String get homeFinanceTreasury;
 
   /// Badge indiquant qu'un enregistrement n'est pas encore synchronisé
@@ -619,7 +619,7 @@ abstract class AppLocalizations {
   /// Bouton d'ajout d'une opération comptable
   ///
   /// In fr, this message translates to:
-  /// **'Ajouter une opération'**
+  /// **'Nouvelle opération'**
   String get treasuryAddOperation;
 
   /// Titre du formulaire d'opération comptable
@@ -661,7 +661,7 @@ abstract class AppLocalizations {
   /// Libellé du champ description
   ///
   /// In fr, this message translates to:
-  /// **'Description'**
+  /// **'Description / motif'**
   String get treasuryDescriptionLabel;
 
   /// Exemple de description d'opération
@@ -697,7 +697,7 @@ abstract class AppLocalizations {
   /// Confirmation après enregistrement hors ligne d'une opération
   ///
   /// In fr, this message translates to:
-  /// **'Opération enregistrée localement — synchronisation prévue'**
+  /// **'Opération enregistrée localement (hors ligne)'**
   String get treasurySavedOffline;
 
   /// Erreur générique de champ requis
@@ -705,6 +705,480 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ce champ est obligatoire'**
   String get treasuryFieldRequired;
+
+  /// Titre ecran departements
+  ///
+  /// In fr, this message translates to:
+  /// **'Départements'**
+  String get departmentsTitle;
+
+  /// Titre creation departement
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau département'**
+  String get departmentCreateTitle;
+
+  /// Titre edition departement
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le département'**
+  String get departmentEditTitle;
+
+  /// Libelle nom departement
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du département'**
+  String get departmentNameLabel;
+
+  /// Libelle description departement
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get departmentDescriptionLabel;
+
+  /// Libelle responsable departement
+  ///
+  /// In fr, this message translates to:
+  /// **'Responsable (fonction)'**
+  String get departmentLeaderLabel;
+
+  /// Libelle statut actif
+  ///
+  /// In fr, this message translates to:
+  /// **'Département actif'**
+  String get departmentActiveLabel;
+
+  /// Bouton enregistrer departement
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get departmentSaveButton;
+
+  /// Bouton archiver departement
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver'**
+  String get departmentArchiveButton;
+
+  /// Badge archive
+  ///
+  /// In fr, this message translates to:
+  /// **'Département archivé'**
+  String get departmentArchivedLabel;
+
+  /// Etat vide departements
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun département'**
+  String get departmentEmpty;
+
+  /// Erreur nom vide
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom obligatoire'**
+  String get departmentNameRequired;
+
+  /// Erreur doublon nom
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce département existe déjà'**
+  String get departmentNameDuplicate;
+
+  /// Confirmation sauvegarde
+  ///
+  /// In fr, this message translates to:
+  /// **'Département enregistré'**
+  String get departmentSaved;
+
+  /// Confirmation archivage
+  ///
+  /// In fr, this message translates to:
+  /// **'Département archivé'**
+  String get departmentArchived;
+
+  /// Titre vue globale
+  ///
+  /// In fr, this message translates to:
+  /// **'Supervision'**
+  String get supervisionTitle;
+
+  /// KPI effectifs
+  ///
+  /// In fr, this message translates to:
+  /// **'Effectifs'**
+  String get supervisionKpiMembers;
+
+  /// KPI departements actifs
+  ///
+  /// In fr, this message translates to:
+  /// **'Départements actifs'**
+  String get supervisionKpiDepartments;
+
+  /// KPI departements archives
+  ///
+  /// In fr, this message translates to:
+  /// **'Départements archivés'**
+  String get supervisionKpiDepartmentsArchived;
+
+  /// KPI departements sans responsable
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans responsable'**
+  String get supervisionKpiDepartmentsNoLeader;
+
+  /// KPI sync
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de synchronisation'**
+  String get supervisionKpiPendingSync;
+
+  /// Section finance supervision
+  ///
+  /// In fr, this message translates to:
+  /// **'Indicateurs financiers (agrégés)'**
+  String get supervisionFinancialTitle;
+
+  /// Libelle entrees
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrées'**
+  String get supervisionEntries;
+
+  /// Libelle sorties
+  ///
+  /// In fr, this message translates to:
+  /// **'Sorties'**
+  String get supervisionExits;
+
+  /// Libelle solde
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde'**
+  String get supervisionBalance;
+
+  /// Libelle dons confirmes non encaisses
+  ///
+  /// In fr, this message translates to:
+  /// **'Dons confirmés non encaissés'**
+  String get supervisionConfirmedNotCashed;
+
+  /// Nombre dons
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de dons'**
+  String get supervisionDonationsCount;
+
+  /// Nombre transactions
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de transactions'**
+  String get supervisionTransactionsCount;
+
+  /// Section departements
+  ///
+  /// In fr, this message translates to:
+  /// **'Activité des départements'**
+  String get supervisionByDepartment;
+
+  /// Section statuts
+  ///
+  /// In fr, this message translates to:
+  /// **'Répartition des effectifs'**
+  String get supervisionByStatus;
+
+  /// Seuil anonymat
+  ///
+  /// In fr, this message translates to:
+  /// **'Données insuffisantes pour préserver l\'anonymat'**
+  String get supervisionInsufficientData;
+
+  /// Refus acces supervision
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès réservé au pasteur et à l\'administrateur'**
+  String get supervisionNoAccess;
+
+  /// Titre audit
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal d\'audit'**
+  String get auditTitle;
+
+  /// Etat vide audit
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune opération'**
+  String get auditEmpty;
+
+  /// Filtre tous
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get auditFilterAll;
+
+  /// Filtre entite
+  ///
+  /// In fr, this message translates to:
+  /// **'Type d\'entité'**
+  String get auditFilterEntity;
+
+  /// Filtre action
+  ///
+  /// In fr, this message translates to:
+  /// **'Action'**
+  String get auditFilterAction;
+
+  /// Action creation
+  ///
+  /// In fr, this message translates to:
+  /// **'Créé'**
+  String get auditActionCreate;
+
+  /// Action modification
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifié'**
+  String get auditActionUpdate;
+
+  /// Action suppression logique
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivé'**
+  String get auditActionSoftDelete;
+
+  /// Entite membre
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre'**
+  String get auditEntityMember;
+
+  /// Entite don
+  ///
+  /// In fr, this message translates to:
+  /// **'Don'**
+  String get auditEntityDonation;
+
+  /// Entite transaction
+  ///
+  /// In fr, this message translates to:
+  /// **'Transaction'**
+  String get auditEntityTransaction;
+
+  /// Entite departement
+  ///
+  /// In fr, this message translates to:
+  /// **'Département'**
+  String get auditEntityDepartment;
+
+  /// Entite famille
+  ///
+  /// In fr, this message translates to:
+  /// **'Famille'**
+  String get auditEntityFamily;
+
+  /// Libelle role acteur
+  ///
+  /// In fr, this message translates to:
+  /// **'Rôle'**
+  String get auditActorRole;
+
+  /// Titre acces refuse
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès refusé'**
+  String get accessDeniedTitle;
+
+  /// Message acces refuse
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez pas les droits nécessaires pour accéder à cette section.'**
+  String get accessDeniedBody;
+
+  /// Part dons confirmes non encaisses
+  ///
+  /// In fr, this message translates to:
+  /// **'Dons confirmés non encaissés'**
+  String get treasuryConfirmedNotCashed;
+
+  /// Part entrees manuelles
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissements / entrées manuelles'**
+  String get treasuryManualEntries;
+
+  /// Champ rattachement don
+  ///
+  /// In fr, this message translates to:
+  /// **'Rattacher à un don confirmé (optionnel)'**
+  String get treasuryLinkDonationLabel;
+
+  /// Erreur rattachement don
+  ///
+  /// In fr, this message translates to:
+  /// **'Seul un don confirmé peut être encaissé'**
+  String get treasurySourceDonationInvalid;
+
+  /// Libelle role responsable
+  ///
+  /// In fr, this message translates to:
+  /// **'Responsable de département'**
+  String get departmentLeaderRoleLabel;
+
+  /// Compteur membres
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun membre} =1{1 membre} other{{count} membres}}'**
+  String supervisionMembersCount(int count);
+
+  /// Compteur departements
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun département} =1{1 département} other{{count} départements}}'**
+  String supervisionDepartmentsCount(int count);
+
+  /// No description provided for @treasuryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tableau de bord trésorier'**
+  String get treasuryTitle;
+
+  /// No description provided for @treasurySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi des entrées, sorties et soldes par devise.'**
+  String get treasurySubtitle;
+
+  /// Compteur sync tresorerie
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune opération en attente de synchronisation} =1{1 opération en attente de synchronisation} other{{count} opérations en attente de synchronisation}}'**
+  String treasuryPendingSync(int count);
+
+  /// No description provided for @treasuryTransactionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Opérations récentes'**
+  String get treasuryTransactionsTitle;
+
+  /// No description provided for @treasuryNoTransactions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune opération enregistrée.'**
+  String get treasuryNoTransactions;
+
+  /// No description provided for @treasuryFormTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer une opération'**
+  String get treasuryFormTitle;
+
+  /// No description provided for @treasuryDirectionIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrée'**
+  String get treasuryDirectionIn;
+
+  /// No description provided for @treasuryDirectionOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortie'**
+  String get treasuryDirectionOut;
+
+  /// No description provided for @treasuryCategoryRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie obligatoire'**
+  String get treasuryCategoryRequired;
+
+  /// No description provided for @treasuryDescriptionRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description obligatoire'**
+  String get treasuryDescriptionRequired;
+
+  /// No description provided for @syncPendingLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de synchronisation'**
+  String get syncPendingLabel;
+
+  /// No description provided for @adminDashboardTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espace administration'**
+  String get adminDashboardTitle;
+
+  /// Sélecteur de rôle pour la connexion hors ligne de démonstration
+  ///
+  /// In fr, this message translates to:
+  /// **'Rôle (démo hors ligne)'**
+  String get offlineLoginRoleLabel;
+
+  /// Rôle super administrateur
+  ///
+  /// In fr, this message translates to:
+  /// **'Super administrateur'**
+  String get offlineLoginRoleSuperAdmin;
+
+  /// Rôle pasteur
+  ///
+  /// In fr, this message translates to:
+  /// **'Pasteur'**
+  String get offlineLoginRolePastor;
+
+  /// Rôle trésorier
+  ///
+  /// In fr, this message translates to:
+  /// **'Trésorier'**
+  String get offlineLoginRoleTreasurer;
+
+  /// Rôle secrétaire
+  ///
+  /// In fr, this message translates to:
+  /// **'Secrétaire'**
+  String get offlineLoginRoleSecretary;
+
+  /// Rôle responsable de département
+  ///
+  /// In fr, this message translates to:
+  /// **'Responsable de département'**
+  String get offlineLoginRoleDepartmentLeader;
+
+  /// Rôle membre
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre'**
+  String get offlineLoginRoleMember;
+
+  /// Rôle visiteur
+  ///
+  /// In fr, this message translates to:
+  /// **'Visiteur'**
+  String get offlineLoginRoleVisitor;
+
+  /// Bouton connexion hors ligne de démonstration
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion hors ligne (démo)'**
+  String get offlineLoginDemoButton;
+
+  /// Bandeau accueil non connecte
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'êtes pas connecté. Connectez-vous pour voir les modules autorisés.'**
+  String get homeNotConnected;
+
+  /// Bandeau accueil connecte
+  ///
+  /// In fr, this message translates to:
+  /// **'Connecté en tant que : {role}'**
+  String homeConnectedAs(String role);
+
+  /// Bouton deconnexion
+  ///
+  /// In fr, this message translates to:
+  /// **'Déconnexion'**
+  String get homeLogoutButton;
 }
 
 class _AppLocalizationsDelegate

@@ -1,22 +1,108 @@
-﻿import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:man_digital/core/database/app_database.dart';
 import 'package:man_digital/core/network/authed_dio_provider.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
-final familiesProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
-  final auth = ref.watch(authProvider);
-  if (auth.accessToken == null || auth.accessToken == 'offline-token') {
-    return const [];
+class FamilyItem {
+  const FamilyItem({required this.id, required this.name, this.address});
+  final String id;
+  final String name;
+  final String? address;
+}
+
+class FamiliesNotifier extends AsyncNotifier<List<FamilyItem>> {
+  @override
+  Future<List<FamilyItem>> build() async {
+    final db = ref.watch(appDatabaseProvider);
+    final rows = await db.getActiveFamilies();
+    final local = rows
+        .map((r) => FamilyItem(id: r.id, name: r.name, address: r.address))
+        .toList();
+
+    // Best-effort sync from API; local stays source of truth for offline use.
+    final auth = ref.watch(authProvider);
+    if (auth.accessToken != null && auth.accessToken != 'offline-token') {
+      try {
+        final dio = ref.read(authedDioProvider);
+        final resp = await dio.get<Map<String, dynamic>>(
+          '/families',
+          queryParameters: const <String, dynamic>{'page': 1, 'size': 100},
+        );
+        final data = resp.data ?? <String, dynamic>{};
+        final items = (data['items'] as List<dynamic>? ?? <dynamic>[])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+        for (final f in items) {
+          final id = (f['id'] ?? '').toString();
+          final name = (f['name'] ?? '').toString().trim();
+          if (id.isEmpty || name.isEmpty) continue;
+          final exists = local.any((x) => x.id == id);
+          if (!exists) {
+            await db.upsertFamilyOffline(
+              id: id,
+              name: name,
+              address: (f['address'] as String?)?.trim(),
+              headMemberId: f['head_member_id']?.toString(),
+              campusId: f['campus_id']?.toString(),
+              operation: 'create',
+              actorUserId: auth.user?.id,
+              actorRole: auth.user?.role.value,
+            );
+          }
+        }
+        final refreshed = await db.getActiveFamilies();
+        return refreshed
+            .map((r) => FamilyItem(id: r.id, name: r.name, address: r.address))
+            .toList();
+      } catch (_) {
+        // Offline / CORS / API down: keep local data.
+      }
+    }
+    return local;
   }
-  final dio = ref.read(authedDioProvider);
-  final resp = await dio.get<Map<String, dynamic>>('/families', queryParameters: {'page': 1, 'size': 100});
-  final data = resp.data ?? <String, dynamic>{};
-  final items = (data['items'] as List<dynamic>? ?? <dynamic>[]);
-  return items.map((e) => Map<String, dynamic>.from(e as Map)).toList();
-});
+
+  Future<void> refresh() async {
+    state = const AsyncLoading<List<FamilyItem>>();
+    state = await AsyncValue.guard(build);
+  }
+
+  Future<void> createFamily({required String name, String? address}) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    final db = ref.read(appDatabaseProvider);
+    final user = ref.read(authProvider).user;
+    final id = 'fam_${DateTime.now().microsecondsSinceEpoch}';
+    await db.upsertFamilyOffline(
+      id: id,
+      name: trimmed,
+      address: address,
+      operation: 'create',
+      actorUserId: user?.id,
+      actorRole: user?.role.value,
+    );
+
+    final auth = ref.read(authProvider);
+    if (auth.accessToken != null && auth.accessToken != 'offline-token') {
+      try {
+        final dio = ref.read(authedDioProvider);
+        await dio.post<dynamic>('/families', data: <String, dynamic>{
+          'name': trimmed,
+          'address': (address ?? '').trim().isEmpty ? null : address?.trim(),
+        });
+      } catch (_) {
+        // Reste en file de synchronisation locale.
+      }
+    }
+    await refresh();
+  }
+}
+
+final familiesProvider =
+    AsyncNotifierProvider<FamiliesNotifier, List<FamilyItem>>(FamiliesNotifier.new);
 
 class AdminFamiliesScreen extends ConsumerWidget {
   const AdminFamiliesScreen({super.key});
@@ -52,7 +138,7 @@ class AdminFamiliesScreen extends ConsumerWidget {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: Text('Aucune famille à afficher.\nConnectez-vous à l\'API (pas hors ligne) puis ajoutez une famille.'),
+                child: Text('Aucune famille enregistrée localement.\nAjoutez une famille : elle sera sauvegardée hors ligne.'),
               ),
             );
           }
@@ -62,8 +148,8 @@ class AdminFamiliesScreen extends ConsumerWidget {
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final f = items[index];
-              final name = (f['name'] ?? '').toString();
-              final address = (f['address'] ?? '').toString();
+              final name = f.name;
+              final address = (f.address ?? '').trim();
               return Card(
                 child: ListTile(
                   leading: const Icon(Icons.family_restroom_outlined),
@@ -78,7 +164,7 @@ class AdminFamiliesScreen extends ConsumerWidget {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Impossible de charger les familles.\n${e is DioException ? (e.response?.data ?? e.message) : e}'),
+            child: Text('Impossible de charger les familles locales.\n$e'),
           ),
         ),
       ),
@@ -110,11 +196,12 @@ class AdminFamiliesScreen extends ConsumerWidget {
     final name = nameCtrl.text.trim();
     if (name.isEmpty) return;
     try {
-      final dio = ref.read(authedDioProvider);
-      await dio.post('/families', data: {'name': name, 'address': addressCtrl.text.trim().isEmpty ? null : addressCtrl.text.trim()});
-      ref.invalidate(familiesProvider);
+      await ref.read(familiesProvider.notifier).createFamily(
+            name: name,
+            address: addressCtrl.text.trim().isEmpty ? null : addressCtrl.text.trim(),
+          );
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Famille créée.')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Famille enregistrée localement.')));
       }
     } catch (e) {
       if (context.mounted) {

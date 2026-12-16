@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -39,7 +39,7 @@ String _donationStatusLabel(AppLocalizations l10n, DonationModel donation) {
 String _currencyLabel(AppLocalizations l10n, CurrencyCode currency) =>
     currency == CurrencyCode.usd ? l10n.currencyUsd : l10n.currencyCdf;
 
-/// Historique des dons avec filtre par devise et aperçu de reçu.
+/// Historique des dons avec filtre par devise et aperÃ§u de reÃ§u.
 class DonationsHistoryScreen extends ConsumerStatefulWidget {
   const DonationsHistoryScreen({super.key});
 
@@ -213,8 +213,8 @@ class _DonationTile extends StatelessWidget {
         ),
         title: Text(_donationTypeLabel(l10n, donation.type)),
         subtitle: Text(
-          '${donation.formattedAmount} • ${_formatDate(donation.createdAt)}'
-          '${receipt == null ? '' : ' • $receipt'}',
+          '${donation.formattedAmount} â€¢ ${_formatDate(donation.createdAt)}'
+          '${receipt == null ? '' : ' â€¢ $receipt'}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

@@ -1,8 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:man_digital/features/auth/models/user_model.dart';
+import 'package:man_digital/core/widgets/access_denied_view.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/finance/models/donation_model.dart';
 import 'package:man_digital/features/finance/models/financial_transaction_model.dart';
@@ -18,7 +17,7 @@ String _currencyLabel(AppLocalizations l10n, CurrencyCode currency) =>
 String _money(double value, CurrencyCode currency) =>
     '${value.toStringAsFixed(2)} ${currency.code}';
 
-/// Tableau de bord trÃ©sorier â€” protÃ©gÃ© par [canViewTreasurerDashboard].
+/// Tableau de bord tresorier - protege par RBAC.
 class TreasurerDashboardScreen extends ConsumerWidget {
   const TreasurerDashboardScreen({super.key});
 
@@ -33,99 +32,100 @@ class TreasurerDashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final UserModel? user = ref.watch(authProvider).user;
+    final user = ref.watch(authProvider).user;
+    final l10n = AppLocalizations.of(context)!;
     if (!canViewTreasurerDashboard(user?.role)) {
-      return const _AccessDeniedView();
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.treasuryTitle)),
+        body: const AccessDeniedView(),
+      );
     }
 
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final AsyncValue<TreasurySummary> summaryAsync =
-        ref.watch(treasurySummaryProvider);
-    final AsyncValue<List<FinancialTransactionModel>> journalAsync =
-        ref.watch(transactionsProvider);
-    final bool canRecord = canRecordAccountingEntry(user?.role);
+    final summaryAsync = ref.watch(treasurySummaryProvider);
+    final transactionsAsync = ref.watch(transactionsProvider);
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.treasurerDashboardTitle)),
-      floatingActionButton: canRecord
+      appBar: AppBar(title: Text(l10n.treasuryTitle)),
+      floatingActionButton: canRecordAccountingEntry(user?.role)
           ? FloatingActionButton.extended(
               onPressed: () => _openOperationForm(context),
               icon: const Icon(Icons.add),
               label: Text(l10n.treasuryAddOperation),
             )
           : null,
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-        children: <Widget>[
-          Text(l10n.treasurySummaryTitle, style: textTheme.titleMedium),
-          const SizedBox(height: 12),
-          summaryAsync.when(
-            data: (TreasurySummary summary) => Column(
-              children: <Widget>[
-                _CurrencySummaryCard(summary: summary.usd),
-                _CurrencySummaryCard(summary: summary.cdf),
-              ],
+      body: RefreshIndicator(
+        onRefresh: () async {
+          await ref.read(transactionsProvider.notifier).refresh();
+          ref.invalidate(treasurySummaryProvider);
+        },
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: <Widget>[
+            Text(
+              l10n.treasurySubtitle,
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-            error: (Object error, StackTrace stackTrace) => Text(
-              l10n.financeGenericError,
-              style: textTheme.bodyMedium,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(l10n.treasuryJournalTitle, style: textTheme.titleMedium),
-          const SizedBox(height: 8),
-          journalAsync.when(
-            data: (List<FinancialTransactionModel> entries) {
-              if (entries.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Text(
-                    l10n.treasuryJournalEmpty,
-                    style: textTheme.bodyMedium,
-                  ),
-                );
-              }
-              return Column(
+            const SizedBox(height: 16),
+            summaryAsync.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              error: (Object error, StackTrace stackTrace) => Text(l10n.financeGenericError),
+              data: (TreasurySummary summary) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  for (final FinancialTransactionModel entry in entries)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: _OperationTile(entry: entry),
-                    ),
+                  _CurrencyCard(summary: summary.usd, currency: CurrencyCode.usd),
+                  _CurrencyCard(summary: summary.cdf, currency: CurrencyCode.cdf),
+                  const SizedBox(height: 8),
+                  Text(l10n.treasuryPendingSync(summary.pendingSyncCount),
+                      style: textTheme.bodySmall),
                 ],
-              );
-            },
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(child: CircularProgressIndicator()),
+              ),
             ),
-            error: (Object error, StackTrace stackTrace) => Text(
-              l10n.financeGenericError,
-              style: textTheme.bodyMedium,
+            const SizedBox(height: 24),
+            Text(l10n.treasuryTransactionsTitle, style: textTheme.titleMedium),
+            const SizedBox(height: 8),
+            transactionsAsync.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              error: (Object error, StackTrace stackTrace) => Text(l10n.financeGenericError),
+              data: (List<FinancialTransactionModel> items) {
+                if (items.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Text(l10n.treasuryNoTransactions, textAlign: TextAlign.center),
+                  );
+                }
+                return Column(
+                  children: items
+                      .map((FinancialTransactionModel item) => _OperationTile(entry: item))
+                      .toList(growable: false),
+                );
+              },
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _CurrencySummaryCard extends StatelessWidget {
-  const _CurrencySummaryCard({required this.summary});
-
+class _CurrencyCard extends StatelessWidget {
+  const _CurrencyCard({required this.summary, required this.currency});
   final CurrencySummary summary;
+  final CurrencyCode currency;
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colors = theme.colorScheme;
-
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -135,36 +135,18 @@ class _CurrencySummaryCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Icon(
-                  Icons.account_balance_wallet_outlined,
-                  size: 20,
-                  color: colors.primary,
-                ),
+                Icon(Icons.account_balance_wallet_outlined, size: 20, color: colors.primary),
                 const SizedBox(width: 8),
-                Text(
-                  _currencyLabel(l10n, summary.currency),
-                  style: theme.textTheme.titleMedium,
-                ),
+                Text(_currencyLabel(l10n, currency), style: theme.textTheme.titleMedium),
               ],
             ),
             const SizedBox(height: 12),
-            _SummaryLine(
-              label: l10n.treasuryEntries,
-              value: _money(summary.entries, summary.currency),
-              color: Colors.green.shade700,
-            ),
-            _SummaryLine(
-              label: l10n.treasuryExits,
-              value: _money(summary.exits, summary.currency),
-              color: colors.error,
-            ),
+            _SummaryLine(label: l10n.treasuryConfirmedNotCashed, value: _money(summary.confirmedNotCashed, currency), color: Colors.teal),
+            _SummaryLine(label: l10n.treasuryManualEntries, value: _money(summary.manualEntries, currency), color: Colors.green.shade700),
+            _SummaryLine(label: l10n.treasuryEntries, value: _money(summary.entries, currency), color: Colors.green.shade800),
+            _SummaryLine(label: l10n.treasuryExits, value: _money(summary.exits, currency), color: colors.error),
             const Divider(height: 20),
-            _SummaryLine(
-              label: l10n.treasuryBalance,
-              value: _money(summary.balance, summary.currency),
-              color: colors.onSurface,
-              bold: true,
-            ),
+            _SummaryLine(label: l10n.treasuryBalance, value: _money(summary.balance, currency), color: colors.onSurface, bold: true),
           ],
         ),
       ),
@@ -173,13 +155,7 @@ class _CurrencySummaryCard extends StatelessWidget {
 }
 
 class _SummaryLine extends StatelessWidget {
-  const _SummaryLine({
-    required this.label,
-    required this.value,
-    required this.color,
-    this.bold = false,
-  });
-
+  const _SummaryLine({required this.label, required this.value, required this.color, this.bold = false});
   final String label;
   final String value;
   final Color color;
@@ -187,7 +163,7 @@ class _SummaryLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textTheme = Theme.of(context).textTheme;
+    final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -195,8 +171,7 @@ class _SummaryLine extends StatelessWidget {
           Expanded(child: Text(label, style: textTheme.bodyMedium)),
           Text(
             value,
-            style: (bold ? textTheme.titleMedium : textTheme.bodyMedium)
-                ?.copyWith(
+            style: (bold ? textTheme.titleMedium : textTheme.bodyMedium)?.copyWith(
               color: color,
               fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
             ),
@@ -209,50 +184,33 @@ class _SummaryLine extends StatelessWidget {
 
 class _OperationTile extends StatelessWidget {
   const _OperationTile({required this.entry});
-
   final FinancialTransactionModel entry;
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme colors = theme.colorScheme;
-    final bool isEntry = entry.direction == TransactionDirection.entree;
-    final Color accent = isEntry ? Colors.green.shade700 : colors.error;
-    final String? reference = entry.reference;
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isEntry = entry.isEntry;
+    final color = isEntry ? Colors.green.shade700 : theme.colorScheme.error;
+    final sign = isEntry ? '+' : '-';
+    final subtitle = <String>[
+      _formatDate(entry.createdAt),
+      if (entry.isPendingSync) l10n.syncPendingLabel,
+    ].join(' • ');
 
     return Card(
-      margin: EdgeInsets.zero,
+      margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: accent.withValues(alpha: 0.12),
-          child: Icon(
-            isEntry ? Icons.south_west : Icons.north_east,
-            color: accent,
-            size: 20,
-          ),
+          backgroundColor: color.withValues(alpha: 0.12),
+          foregroundColor: color,
+          child: Icon(isEntry ? Icons.south_west : Icons.north_east),
         ),
-        title: Text(
-          entry.description,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Text(
-          '${entry.category} â€¢ ${_formatDate(entry.createdAt)}'
-          '${reference == null ? '' : ' â€¢ $reference'}',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            Text(
-              '${isEntry ? '+' : '-'}${entry.amount.toStringAsFixed(2)}',
-              style: theme.textTheme.titleSmall?.copyWith(color: accent),
-            ),
-            Text(entry.currency.code, style: theme.textTheme.labelSmall),
-          ],
+        title: Text(entry.category.isEmpty ? entry.description : entry.category),
+        subtitle: Text(subtitle),
+        trailing: Text(
+          '$sign${_money(entry.amount, entry.currency)}',
+          style: theme.textTheme.bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -263,8 +221,7 @@ class _OperationFormSheet extends ConsumerStatefulWidget {
   const _OperationFormSheet();
 
   @override
-  ConsumerState<_OperationFormSheet> createState() =>
-      _OperationFormSheetState();
+  ConsumerState<_OperationFormSheet> createState() => _OperationFormSheetState();
 }
 
 class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
@@ -288,174 +245,100 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
   }
 
   Future<void> _submit() async {
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    if (!(_formKey.currentState?.validate() ?? false)) {
-      return;
-    }
-    final double amount = double.parse(
-      _amountController.text.replaceAll(',', '.').trim(),
-    );
+    final l10n = AppLocalizations.of(context)!;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final amount = double.parse(_amountController.text.replaceAll(',', '.').trim());
     setState(() => _isSaving = true);
     try {
-      await ref.read(transactionsProvider.notifier).recordTransaction(
+      await ref.read(transactionsProvider.notifier).recordEntry(
             direction: _direction,
             category: _categoryController.text.trim(),
             amount: amount,
             currency: _currency,
             description: _descriptionController.text.trim(),
             reference: _referenceController.text,
-            recordedByUserId: ref.read(authProvider).user?.id ?? 'local-user',
           );
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.treasurySavedOffline)),
-      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.treasurySavedOffline)));
       Navigator.of(context).pop();
     } catch (_) {
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
       setState(() => _isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.financeGenericError)),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.financeGenericError)));
     }
   }
 
   String? _validateAmount(String? raw, AppLocalizations l10n) {
-    final double? parsed =
-        double.tryParse((raw ?? '').replaceAll(',', '.').trim());
-    if (parsed == null || parsed <= 0) {
-      return l10n.donationAmountInvalid;
-    }
+    final parsed = double.tryParse((raw ?? '').replaceAll(',', '.').trim());
+    if (parsed == null || parsed <= 0) return l10n.donationAmountInvalid;
     return null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final TextTheme textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final textTheme = Theme.of(context).textTheme;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        child: Form(
-          key: _formKey,
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + bottomInset),
+      child: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                l10n.treasuryOperationFormTitle,
-                style: textTheme.titleLarge,
-              ),
+              Text(l10n.treasuryFormTitle, style: textTheme.titleLarge),
               const SizedBox(height: 16),
-              Text(l10n.treasuryDirectionLabel, style: textTheme.labelLarge),
-              const SizedBox(height: 8),
               SegmentedButton<TransactionDirection>(
                 segments: <ButtonSegment<TransactionDirection>>[
-                  ButtonSegment<TransactionDirection>(
-                    value: TransactionDirection.entree,
-                    label: Text(l10n.treasuryDirectionEntree),
-                    icon: const Icon(Icons.south_west),
-                  ),
-                  ButtonSegment<TransactionDirection>(
-                    value: TransactionDirection.sortie,
-                    label: Text(l10n.treasuryDirectionSortie),
-                    icon: const Icon(Icons.north_east),
-                  ),
+                  ButtonSegment<TransactionDirection>(value: TransactionDirection.entree, label: Text(l10n.treasuryDirectionIn), icon: const Icon(Icons.south_west)),
+                  ButtonSegment<TransactionDirection>(value: TransactionDirection.sortie, label: Text(l10n.treasuryDirectionOut), icon: const Icon(Icons.north_east)),
                 ],
                 selected: <TransactionDirection>{_direction},
-                onSelectionChanged: (Set<TransactionDirection> selection) {
-                  setState(() => _direction = selection.first);
-                },
+                onSelectionChanged: (Set<TransactionDirection> value) => setState(() => _direction = value.first),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _amountController,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: l10n.donationAmountLabel,
-                  hintText: l10n.donationAmountHint,
-                  border: const OutlineInputBorder(),
-                ),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: l10n.donationAmountLabel, border: const OutlineInputBorder()),
                 validator: (String? value) => _validateAmount(value, l10n),
               ),
-              const SizedBox(height: 16),
-              Text(l10n.donationCurrencyLabel, style: textTheme.labelLarge),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               SegmentedButton<CurrencyCode>(
                 segments: <ButtonSegment<CurrencyCode>>[
-                  ButtonSegment<CurrencyCode>(
-                    value: CurrencyCode.usd,
-                    label: Text(l10n.currencyUsd),
-                  ),
-                  ButtonSegment<CurrencyCode>(
-                    value: CurrencyCode.cdf,
-                    label: Text(l10n.currencyCdf),
-                  ),
+                  ButtonSegment<CurrencyCode>(value: CurrencyCode.usd, label: Text(l10n.currencyUsd)),
+                  ButtonSegment<CurrencyCode>(value: CurrencyCode.cdf, label: Text(l10n.currencyCdf)),
                 ],
                 selected: <CurrencyCode>{_currency},
-                onSelectionChanged: (Set<CurrencyCode> selection) {
-                  setState(() => _currency = selection.first);
-                },
+                onSelectionChanged: (Set<CurrencyCode> value) => setState(() => _currency = value.first),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _categoryController,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: l10n.treasuryCategoryLabel,
-                  hintText: l10n.treasuryCategoryHint,
-                  border: const OutlineInputBorder(),
-                ),
-                validator: (String? value) =>
-                    (value ?? '').trim().isEmpty ? l10n.treasuryFieldRequired : null,
+                decoration: InputDecoration(labelText: l10n.treasuryCategoryLabel, border: const OutlineInputBorder()),
+                validator: (String? value) => (value == null || value.trim().isEmpty) ? l10n.treasuryCategoryRequired : null,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _descriptionController,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: l10n.treasuryDescriptionLabel,
-                  hintText: l10n.treasuryDescriptionHint,
-                  border: const OutlineInputBorder(),
-                ),
-                validator: (String? value) =>
-                    (value ?? '').trim().isEmpty ? l10n.treasuryFieldRequired : null,
+                decoration: InputDecoration(labelText: l10n.treasuryDescriptionLabel, border: const OutlineInputBorder()),
+                validator: (String? value) => (value == null || value.trim().isEmpty) ? l10n.treasuryDescriptionRequired : null,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _referenceController,
-                decoration: InputDecoration(
-                  labelText: l10n.treasuryReferenceLabel,
-                  hintText: l10n.treasuryReferenceHint,
-                  border: const OutlineInputBorder(),
-                ),
+                decoration: InputDecoration(labelText: l10n.treasuryReferenceLabel, border: const OutlineInputBorder()),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: _isSaving ? null : _submit,
                 icon: _isSaving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.save_outlined),
-                label: Text(
-                  _isSaving
-                      ? l10n.treasurySavingLabel
-                      : l10n.treasurySaveButton,
-                ),
+                label: Text(l10n.treasurySaveButton),
               ),
             ],
           ),
@@ -464,51 +347,3 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
     );
   }
 }
-
-class _AccessDeniedView extends StatelessWidget {
-  const _AccessDeniedView();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final ThemeData theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.financeAccessDeniedTitle)),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(
-                Icons.lock_outline,
-                size: 56,
-                color: theme.colorScheme.error,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.financeAccessDeniedTitle,
-                style: theme.textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.financeAccessDeniedMessage,
-                style: theme.textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              OutlinedButton.icon(
-                onPressed: () => context.go('/'),
-                icon: const Icon(Icons.home_outlined),
-                label: Text(l10n.financeBackHome),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-

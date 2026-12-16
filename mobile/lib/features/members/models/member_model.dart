@@ -1,4 +1,4 @@
-enum MemberStatus {
+﻿enum MemberStatus {
   membreBaptise('membre_baptise'),
   converti('converti'),
   visiteur('visiteur');
@@ -27,6 +27,7 @@ class MemberModel {
     this.marriageDate,
     this.photoUrl,
     this.campusId,
+    this.departmentId,
     this.createdAt,
     this.updatedAt,
     this.deletedAt,
@@ -43,12 +44,50 @@ class MemberModel {
   final DateTime? marriageDate;
   final String? photoUrl;
   final String? campusId;
+  final String? departmentId;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? deletedAt;
 
   bool get isDeleted => deletedAt != null;
   String get fullName => '$firstName $lastName'.trim();
+
+  MemberModel copyWith({
+    String? id,
+    String? firstName,
+    String? lastName,
+    MemberStatus? status,
+    String? familyId,
+    String? phoneNumber,
+    String? email,
+    DateTime? dateOfBirth,
+    DateTime? marriageDate,
+    String? photoUrl,
+    String? campusId,
+    String? departmentId,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    DateTime? deletedAt,
+    bool clearDeletedAt = false,
+  }) {
+    return MemberModel(
+      id: id ?? this.id,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      status: status ?? this.status,
+      familyId: familyId ?? this.familyId,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      email: email ?? this.email,
+      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+      marriageDate: marriageDate ?? this.marriageDate,
+      photoUrl: photoUrl ?? this.photoUrl,
+      campusId: campusId ?? this.campusId,
+      departmentId: departmentId ?? this.departmentId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
+    );
+  }
 
   factory MemberModel.fromJson(Map<String, dynamic> json) {
     return MemberModel(
@@ -92,6 +131,7 @@ class MemberModel {
       'marriage_date': marriageDate?.toIso8601String().split('T').first,
       'photo_url': photoUrl,
       'campus_id': campusId,
+      'department_id': departmentId,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
       'deleted_at': deletedAt?.toIso8601String(),

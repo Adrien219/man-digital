@@ -2,26 +2,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/database/app_database.dart';
 import 'package:man_digital/core/network/authed_dio_provider.dart';
+import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/members/models/member_model.dart';
 
-bool canViewDirectory(UserRole? role) {
-  return role == UserRole.superAdmin ||
-      role == UserRole.pastor ||
-      role == UserRole.secretary ||
-      role == UserRole.departmentLeader;
-}
+bool canViewDirectory(UserRole? role) => canViewMemberDirectory(role);
 
-bool canEditMember(UserModel? user, String targetMemberId) {
-  if (user == null) return false;
-  if (user.role == UserRole.superAdmin ||
-      user.role == UserRole.pastor ||
-      user.role == UserRole.secretary) {
-    return true;
-  }
-  return user.memberId == targetMemberId;
-}
+bool canEditMember(UserModel? user, String targetMemberId) =>
+    canEditMemberRecord(user: user, targetMemberId: targetMemberId);
 
 class MemberSearchQueryNotifier extends Notifier<String> {
   @override
@@ -37,146 +26,84 @@ final memberSearchQueryProvider =
 
 final membersListProvider = FutureProvider<List<MemberModel>>((ref) async {
   final db = ref.watch(appDatabaseProvider);
-  final query = ref.watch(memberSearchQueryProvider).trim().toLowerCase();
+  final search = ref.watch(memberSearchQueryProvider).trim().toLowerCase();
   final auth = ref.watch(authProvider);
 
-  // Tentative de synchronisation/chargement depuis l'API si connecté.
-  if (auth.accessToken != null && auth.accessToken != 'offline-token') {
+  if (auth.accessToken != null) {
     try {
       final dio = ref.read(authedDioProvider);
-      final resp = await dio.get<Map<String, dynamic>>(
-        '/members',
-        queryParameters: <String, dynamic>{'page': 1, 'size': 100, if (query.isNotEmpty) 'q': query},
-      );
-      final data = resp.data ?? <String, dynamic>{};
-      final items = (data['items'] as List<dynamic>? ?? <dynamic>[]);
-      for (final item in items) {
-        final json = Map<String, dynamic>.from(item as Map);
-        final model = MemberModel.fromJson(json);
-        await db.into(db.membersTable).insertOnConflictUpdate(
-              MembersTableCompanion(
-                id: Value(model.id),
-                familyId: Value(model.familyId),
-                firstName: Value(model.firstName),
-                lastName: Value(model.lastName),
-                phoneNumber: Value(model.phoneNumber),
-                email: Value(model.email),
-                dateOfBirth: Value(model.dateOfBirth),
-                marriageDate: Value(model.marriageDate),
-                status: Value(model.status.value),
-                photoUrl: Value(model.photoUrl),
-                campusId: Value(model.campusId),
-                createdAt: Value(model.createdAt),
-                updatedAt: Value(model.updatedAt),
-                deletedAt: Value(model.deletedAt),
-              ),
-            );
+      final response = await dio.get<dynamic>('/api/v1/members/');
+      final data = (response.data as List<dynamic>)
+          .whereType<Map<String, dynamic>>()
+          .map(MemberModel.fromJson)
+          .toList();
+      for (final m in data) {
+        await db.into(db.membersTable).insertOnConflictUpdate(_toCompanion(m));
       }
     } catch (_) {
-      // Offline / erreur API : on continue avec le cache local.
+      // Offline fallback: keep local cache.
     }
   }
 
   final rows = await db.getActiveMembers();
-  final models = rows
-      .map(
-        (r) => MemberModel(
-          id: r.id,
-          familyId: r.familyId,
-          firstName: r.firstName,
-          lastName: r.lastName,
-          phoneNumber: r.phoneNumber,
-          email: r.email,
-          dateOfBirth: r.dateOfBirth,
-          marriageDate: r.marriageDate,
-          status: MemberStatus.fromValue(r.status),
-          photoUrl: r.photoUrl,
-          campusId: r.campusId,
-          createdAt: r.createdAt,
-          updatedAt: r.updatedAt,
-          deletedAt: r.deletedAt,
-        ),
-      )
+  final members = rows.map(_fromRow).toList();
+  if (search.isEmpty) return members;
+  return members
+      .where((m) =>
+          m.firstName.toLowerCase().contains(search) ||
+          m.lastName.toLowerCase().contains(search) ||
+          (m.phoneNumber ?? '').toLowerCase().contains(search))
       .toList();
-
-  if (query.isEmpty) return models;
-  return models.where((m) {
-    final fullName = m.fullName.toLowerCase();
-    final phone = (m.phoneNumber ?? '').toLowerCase();
-    return fullName.contains(query) || phone.contains(query);
-  }).toList();
 });
 
-final pendingSyncCountProvider = FutureProvider<int>((ref) async {
+final memberByIdProvider =
+    FutureProvider.family<MemberModel?, String>((ref, memberId) async {
   final db = ref.watch(appDatabaseProvider);
-  return db.pendingSyncCount();
+  final row = await db.getMemberById(memberId);
+  if (row == null || row.deletedAt != null) return null;
+  return _fromRow(row);
 });
 
 class MemberRepository {
-  MemberRepository(this._ref);
-  final Ref _ref;
-
-  AppDatabase get _db => _ref.read(appDatabaseProvider);
-
-  Future<void> saveMemberOffline(MemberModel member, {required bool isNew}) async {
-    final now = DateTime.now();
-    final updated = MemberModel(
-      id: member.id,
-      familyId: member.familyId,
-      firstName: member.firstName,
-      lastName: member.lastName,
-      phoneNumber: member.phoneNumber,
-      email: member.email,
-      dateOfBirth: member.dateOfBirth,
-      marriageDate: member.marriageDate,
-      status: member.status,
-      photoUrl: member.photoUrl,
-      campusId: member.campusId,
-      createdAt: member.createdAt ?? now,
-      updatedAt: now,
-      deletedAt: member.deletedAt,
-    );
-
-    await _db.upsertMemberWithQueue(
-      member: MembersTableCompanion(
-        id: Value(updated.id),
-        familyId: Value(updated.familyId),
-        firstName: Value(updated.firstName),
-        lastName: Value(updated.lastName),
-        phoneNumber: Value(updated.phoneNumber),
-        email: Value(updated.email),
-        dateOfBirth: Value(updated.dateOfBirth),
-        marriageDate: Value(updated.marriageDate),
-        status: Value(updated.status.value),
-        photoUrl: Value(updated.photoUrl),
-        campusId: Value(updated.campusId),
-        createdAt: Value(updated.createdAt),
-        updatedAt: Value(updated.updatedAt),
-        deletedAt: Value(updated.deletedAt),
-      ),
-      operation: isNew ? 'create' : 'update',
-      payloadJson: _encodePayload(updated),
-    );
-
-    // Tentative d'envoi immédiat à l'API (best effort).
-    final auth = _ref.read(authProvider);
-    if (auth.accessToken != null && auth.accessToken != 'offline-token') {
-      try {
-        final dio = _ref.read(authedDioProvider);
-        if (isNew) {
-          await dio.post<Map<String, dynamic>>('/members', data: updated.toJson());
-        } else {
-          await dio.patch<Map<String, dynamic>>('/members/${updated.id}', data: updated.toJson());
-        }
-      } catch (_) {
-        // Reste en file locale.
-      }
-    }
+  MemberRepository(this.ref);
+  final Ref ref;
+  // Compat test/API existante.
+  Future<void> saveMemberOffline(MemberModel member, {bool isNew = false}) {
+    return saveMember(member: member, isCreate: isNew);
   }
 
-  String _encodePayload(MemberModel member) {
-    // Payload minimal pour future synchro.
-    return '{"id":"${member.id}","first_name":"${member.firstName}","last_name":"${member.lastName}","status":"${member.status.value}"}';
+  Future<void> saveMember({
+    required MemberModel member,
+    required bool isCreate,
+  }) async {
+    final db = ref.read(appDatabaseProvider);
+    final now = DateTime.now().toUtc();
+    final toSave = member.copyWith(
+      createdAt: member.createdAt ?? now,
+      updatedAt: now,
+    );
+    final user = ref.read(authProvider).user;
+    await db.upsertMemberWithQueue(
+      member: _toCompanion(toSave),
+      operation: isCreate ? 'create' : 'update',
+      payloadJson: _toJsonString(toSave.toJson()),
+      actorUserId: user?.id,
+      actorRole: user?.role.value,
+    );
+
+    final auth = ref.read(authProvider);
+    if (auth.accessToken != null) {
+      try {
+        final dio = ref.read(authedDioProvider);
+        if (isCreate) {
+          await dio.post<dynamic>('/api/v1/members/', data: toSave.toJson());
+        } else {
+          await dio.put<dynamic>('/api/v1/members/${toSave.id}', data: toSave.toJson());
+        }
+      } catch (_) {
+        // Keep queued for sync.
+      }
+    }
   }
 }
 
@@ -184,12 +111,59 @@ final memberRepositoryProvider = Provider<MemberRepository>((ref) {
   return MemberRepository(ref);
 });
 
-final canCurrentUserViewDirectoryProvider = Provider<bool>((ref) {
-  final user = ref.watch(authProvider).user;
-  return canViewDirectory(user?.role);
+final pendingSyncCountProvider = FutureProvider<int>((ref) async {
+  final db = ref.watch(appDatabaseProvider);
+  return db.pendingSyncCount();
 });
 
+MemberModel _fromRow(MembersTableData row) {
+  return MemberModel(
+    id: row.id,
+    familyId: row.familyId,
+    firstName: row.firstName,
+    lastName: row.lastName,
+    phoneNumber: row.phoneNumber,
+    email: row.email,
+    dateOfBirth: row.dateOfBirth,
+    marriageDate: row.marriageDate,
+    status: MemberStatus.fromValue(row.status),
+    photoUrl: row.photoUrl,
+    campusId: row.campusId,
+    departmentId: row.departmentId,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    deletedAt: row.deletedAt,
+  );
+}
 
+MembersTableCompanion _toCompanion(MemberModel member) {
+  return MembersTableCompanion(
+    id: Value<String>(member.id),
+    familyId: Value<String?>(member.familyId),
+    firstName: Value<String>(member.firstName),
+    lastName: Value<String>(member.lastName),
+    phoneNumber: Value<String?>(member.phoneNumber),
+    email: Value<String?>(member.email),
+    dateOfBirth: Value<DateTime?>(member.dateOfBirth),
+    marriageDate: Value<DateTime?>(member.marriageDate),
+    status: Value<String>(member.status.value),
+    photoUrl: Value<String?>(member.photoUrl),
+    campusId: Value<String?>(member.campusId),
+    departmentId: Value<String?>(member.departmentId),
+    createdAt: Value<DateTime?>(member.createdAt),
+    updatedAt: Value<DateTime?>(member.updatedAt),
+    deletedAt: Value<DateTime?>(member.deletedAt),
+  );
+}
+
+String _toJsonString(Map<String, dynamic> json) {
+  return json.toString();
+}
+
+final canCurrentUserViewDirectoryProvider = Provider<bool>((ref) {
+  final role = ref.watch(authProvider).user?.role;
+  return canViewDirectory(role);
+});
 
 
 

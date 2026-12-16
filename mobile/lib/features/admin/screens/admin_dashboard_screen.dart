@@ -1,9 +1,34 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:man_digital/core/database/app_database.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+
+/// Compteurs locaux (Drift) pour la vue d'ensemble admin — source locale, offline-first.
+final adminLocalStatsProvider = FutureProvider.autoDispose<({int total, int baptises, int convertis, int visiteurs, int pendingSync})>((ref) async {
+  final db = ref.watch(appDatabaseProvider);
+  final rows = await db.getActiveMembers();
+  int baptises = 0;
+  int convertis = 0;
+  int visiteurs = 0;
+  for (final m in rows) {
+    switch (m.status) {
+      case 'membre_baptise':
+        baptises++;
+        break;
+      case 'converti':
+        convertis++;
+        break;
+      case 'visiteur':
+        visiteurs++;
+        break;
+    }
+  }
+  final pending = await db.pendingSyncCount();
+  return (total: rows.length, baptises: baptises, convertis: convertis, visiteurs: visiteurs, pendingSync: pending);
+});
 
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
@@ -12,8 +37,7 @@ class AdminDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authProvider).user;
-    final membersAsync = ref.watch(membersListProvider);
-    final pendingAsync = ref.watch(pendingSyncCountProvider);
+    final statsAsync = ref.watch(adminLocalStatsProvider);
     final scheme = Theme.of(context).colorScheme;
 
     if (user == null) {
@@ -36,12 +60,12 @@ class AdminDashboardScreen extends ConsumerWidget {
       );
     }
 
-    final members = membersAsync.asData?.value ?? const [];
-    final total = members.length;
-    final baptises = members.where((m) => m.status.name == 'membreBaptise').length;
-    final convertis = members.where((m) => m.status.name == 'converti').length;
-    final visiteurs = members.where((m) => m.status.name == 'visiteur').length;
-    final pending = pendingAsync.asData?.value ?? 0;
+    final stats = statsAsync.asData?.value;
+    final total = stats?.total ?? 0;
+    final baptises = stats?.baptises ?? 0;
+    final convertis = stats?.convertis ?? 0;
+    final visiteurs = stats?.visiteurs ?? 0;
+    final pending = stats?.pendingSync ?? 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -56,7 +80,7 @@ class AdminDashboardScreen extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
-          ref.invalidate(membersListProvider);
+          ref.invalidate(adminLocalStatsProvider);
           ref.invalidate(pendingSyncCountProvider);
         },
         child: ListView(
@@ -83,6 +107,30 @@ class AdminDashboardScreen extends ConsumerWidget {
               child: Column(
                 children: [
                   ListTile(
+                    leading: const Icon(Icons.account_balance_wallet_outlined),
+                    title: const Text('Comptabilité / trésorerie'),
+                    subtitle: const Text('Entrées/sorties USD et CDF, dons, soldes'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/finance/treasury'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.apartment_outlined),
+                    title: const Text('Départements'),
+                    subtitle: const Text('Création, modification, archivage (sans données nominatives)'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/departments'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.insights_outlined),
+                    title: const Text('Supervision globale (Pasteur / Admin)'),
+                    subtitle: const Text("Indicateurs globaux de l'église, sans données personnelles"),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/supervision'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.people_alt_outlined),
                     title: const Text('Membres'),
                     subtitle: const Text('Consulter, rechercher, modifier les fiches'),
@@ -101,7 +149,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                   ListTile(
                     leading: const Icon(Icons.family_restroom_outlined),
                     title: const Text('Familles'),
-                    subtitle: const Text('Créer et consulter les foyers'),
+                    subtitle: const Text('Créer et consulter les foyers (local, hors ligne)'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/admin/families'),
                   ),
@@ -109,15 +157,23 @@ class AdminDashboardScreen extends ConsumerWidget {
                   ListTile(
                     leading: const Icon(Icons.manage_accounts_outlined),
                     title: const Text('Utilisateurs & rôles'),
-                    subtitle: const Text('Créer des comptes et gérer les accès'),
+                    subtitle: const Text('Gestion des comptes (nécessite API backend)'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/admin/users'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.history_outlined),
-                    title: const Text("Journal d'audit"),
-                    subtitle: const Text('Tracer les actions sensibles'),
+                    title: const Text("Journal d'audit (local)"),
+                    subtitle: const Text('Actions enregistrées sur cet appareil (hors ligne)'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/audit'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.cloud_sync_outlined),
+                    title: const Text("Journal d'audit (serveur)"),
+                    subtitle: const Text('Nécessite la connexion API backend'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/admin/audit'),
                   ),
@@ -139,8 +195,9 @@ class AdminDashboardScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  "Cette console admin couvre la gestion des membres, familles, utilisateurs/rôles et l'audit. "
-                  "Les données membres utilisent le cache local et se synchronisent avec l'API quand elle est disponible.",
+                  "Cette console admin couvre la comptabilité, les départements, la supervision globale, "
+                  "les membres, familles, utilisateurs/rôles et l'audit. "
+                  "Les compteurs et écritures utilisent la base locale (hors ligne) et se synchronisent quand l'API est disponible.",
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
