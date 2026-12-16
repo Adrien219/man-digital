@@ -232,11 +232,34 @@ class DonationsNotifier extends AsyncNotifier<List<DonationModel>> {
     await refresh();
   }
 
+  Future<void> restoreDonation(String donationId) async {
+    final user = ref.read(authProvider).user;
+    if (!canSoftDeleteDonation(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).restoreEntity('donation', donationId,
+        actorUserId: user?.id, actorRole: user?.role.value);
+    ref.invalidate(treasurySummaryProvider);
+    await refresh();
+  }
+
+  Future<void> updateDonation(DonationModel donation) async {
+    final user = ref.read(authProvider).user;
+    if (!canEditDonation(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).updateDonationOffline(donation,
+        actorUserId: user?.id, actorRole: user?.role.value);
+    ref.invalidate(treasurySummaryProvider);
+    await refresh();
+  }
+
+  /// [donorId] et [donorName] désignent un autre donateur que l'utilisateur ;
+  /// seule la trésorerie peut les renseigner.
   Future<DonationModel> createDonation({
     required double amount,
     required CurrencyCode currency,
     required DonationType type,
     required bool isAnonymous,
+    String? donorId,
+    String? donorName,
+    PaymentMethod? paymentMethod,
     String? notes,
     DateTime? createdAt,
   }) async {
@@ -244,11 +267,16 @@ class DonationsNotifier extends AsyncNotifier<List<DonationModel>> {
     if (!canCreateDonation(user?.role)) {
       throw StateError('access_denied');
     }
+    final bool forOther = donorId != null || donorName != null;
+    if (forOther && !canEditDonation(user?.role)) {
+      throw StateError('access_denied');
+    }
     final DateTime now = (createdAt ?? DateTime.now()).toUtc();
     final DonationModel donation = DonationModel(
       id: newUuid(),
-      donorId: isAnonymous ? null : user?.memberId,
-      donorName: null,
+      donorId: isAnonymous ? null : (forOther ? donorId : user?.memberId),
+      donorName: isAnonymous ? null : donorName,
+      paymentMethod: paymentMethod,
       amount: amount,
       currency: currency,
       type: type,
@@ -295,6 +323,24 @@ class FinancialTransactionsNotifier
     await refresh();
   }
 
+  Future<void> restoreTransaction(String id) async {
+    final user = ref.read(authProvider).user;
+    if (!canSoftDeleteTransaction(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).restoreEntity('transaction', id,
+        actorUserId: user?.id, actorRole: user?.role.value);
+    ref.invalidate(treasurySummaryProvider);
+    await refresh();
+  }
+
+  Future<void> updateEntry(FinancialTransactionModel entry) async {
+    final user = ref.read(authProvider).user;
+    if (!canRecordAccountingEntry(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).updateTransactionOffline(entry,
+        actorUserId: user?.id, actorRole: user?.role.value);
+    ref.invalidate(treasurySummaryProvider);
+    await refresh();
+  }
+
   Future<FinancialTransactionModel> recordEntry({
     required TransactionDirection direction,
     required String category,
@@ -337,6 +383,34 @@ class FinancialTransactionsNotifier
 
 final transactionsProvider = AsyncNotifierProvider<FinancialTransactionsNotifier,
     List<FinancialTransactionModel>>(FinancialTransactionsNotifier.new);
+
+final deletedDonationsProvider = FutureProvider<List<DonationModel>>((ref) async {
+  if (!canSoftDeleteDonation(ref.watch(authProvider).user?.role)) {
+    return const <DonationModel>[];
+  }
+  ref.watch(databaseChangesProvider);
+  return ref.watch(appDatabaseProvider).getDeletedDonations();
+});
+
+final deletedTransactionsProvider =
+    FutureProvider<List<FinancialTransactionModel>>((ref) async {
+  if (!canSoftDeleteTransaction(ref.watch(authProvider).user?.role)) {
+    return const <FinancialTransactionModel>[];
+  }
+  ref.watch(databaseChangesProvider);
+  return ref.watch(appDatabaseProvider).getDeletedTransactions();
+});
+
+/// Masque les montants à l'écran (discrétion en public).
+class AmountsHiddenNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+}
+
+final amountsHiddenProvider =
+    NotifierProvider<AmountsHiddenNotifier, bool>(AmountsHiddenNotifier.new);
 
 /// Dons confirmés non encore encaissés, proposés dans le formulaire
 /// d'opération pour rattacher une entrée sans double comptage.

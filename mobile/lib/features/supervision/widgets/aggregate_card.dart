@@ -3,10 +3,19 @@ import 'package:man_digital/features/supervision/models/global_overview.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
 class AggregateCard extends StatelessWidget {
-  const AggregateCard({super.key, required this.label, required this.value, this.icon});
+  const AggregateCard({
+    super.key,
+    required this.label,
+    required this.value,
+    this.icon,
+    this.isMoney = false,
+  });
   final String label;
   final AggregatedValue value;
   final IconData? icon;
+
+  /// Montant (2 décimales) ou effectif (entier). Sur le web, un entier est un double.
+  final bool isMoney;
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +23,7 @@ class AggregateCard extends StatelessWidget {
     final theme = Theme.of(context);
     final display = value.isSuppressed
         ? l10n.supervisionInsufficientData
-        : (value.value is double ? (value.value as double).toStringAsFixed(2) : value.value.toString());
+        : (isMoney ? (value.value ?? 0).toStringAsFixed(2) : (value.value ?? 0).round().toString());
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),

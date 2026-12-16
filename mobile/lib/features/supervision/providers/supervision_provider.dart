@@ -10,6 +10,7 @@ final globalOverviewProvider = FutureProvider<GlobalOverview>((ref) async {
   if (!canViewSupervision(user?.role)) {
     throw StateError('access_denied');
   }
+  ref.watch(databaseChangesProvider);
   final db = ref.watch(appDatabaseProvider);
   final members = await db.getActiveMembers();
   final donations = await db.getActiveDonations();

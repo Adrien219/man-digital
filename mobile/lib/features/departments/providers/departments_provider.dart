@@ -4,6 +4,7 @@ import 'package:man_digital/core/database/app_database.dart';
 import 'package:man_digital/core/utils/uuid.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/departments/models/department_model.dart';
+import 'package:man_digital/features/departments/models/membership_model.dart';
 
 class DepartmentsRepository {
   DepartmentsRepository({required this.db, this.onPendingSyncChanged});
@@ -34,6 +35,18 @@ class DepartmentsRepository {
     onPendingSyncChanged?.call();
   }
 }
+
+/// Département actif ou archivé, à jour après chaque écriture.
+final departmentByIdProvider =
+    FutureProvider.family<DepartmentModel?, String>((ref, id) {
+  ref.watch(databaseChangesProvider);
+  return ref.watch(appDatabaseProvider).getDepartmentById(id);
+});
+
+final membershipsProvider = FutureProvider<List<MembershipModel>>((ref) {
+  ref.watch(databaseChangesProvider);
+  return ref.watch(appDatabaseProvider).getActiveMemberships();
+});
 
 /// Départements archivés (suppression logique), affichés sur demande.
 final archivedDepartmentsProvider =
@@ -97,6 +110,32 @@ class DepartmentsNotifier extends AsyncNotifier<List<DepartmentModel>> {
           actorRole: user?.role.value,
         );
     await refresh();
+  }
+
+  Future<void> restore(String id) async {
+    final user = ref.read(authProvider).user;
+    if (!canManageDepartments(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).restoreEntity('department', id,
+        actorUserId: user?.id, actorRole: user?.role.value);
+    await refresh();
+  }
+
+  Future<void> addMember(String departmentId, String memberId) async {
+    final user = ref.read(authProvider).user;
+    if (!canManageDepartments(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).addMembership(
+          departmentId: departmentId,
+          memberId: memberId,
+          actorUserId: user?.id,
+          actorRole: user?.role.value,
+        );
+  }
+
+  Future<void> removeMember(String membershipId) async {
+    final user = ref.read(authProvider).user;
+    if (!canManageDepartments(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).removeMembership(membershipId,
+        actorUserId: user?.id, actorRole: user?.role.value);
   }
 
   Future<void> archive(String id) async {

@@ -1,59 +1,164 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:man_digital/core/export/report.dart';
+import 'package:man_digital/core/utils/format.dart';
 import 'package:man_digital/core/widgets/access_denied_view.dart';
+import 'package:man_digital/core/widgets/report_menu.dart';
+import 'package:man_digital/core/widgets/sync_status_card.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/finance/models/donation_model.dart';
 import 'package:man_digital/features/finance/models/financial_transaction_model.dart';
 import 'package:man_digital/features/finance/providers/finance_provider.dart';
+import 'package:man_digital/features/finance/widgets/amounts_hidden_button.dart';
+import 'package:man_digital/features/finance/widgets/finance_labels.dart';
+import 'package:man_digital/features/finance/widgets/operation_detail_sheet.dart';
+import 'package:man_digital/features/finance/widgets/operation_form_sheet.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
-String _formatDate(DateTime value) =>
-    DateFormat('dd/MM/yyyy HH:mm').format(value.toLocal());
-
-String _currencyLabel(AppLocalizations l10n, CurrencyCode currency) =>
-    currency == CurrencyCode.usd ? l10n.currencyUsd : l10n.currencyCdf;
-
-String _money(double value, CurrencyCode currency) =>
-    '${value.toStringAsFixed(2)} ${currency.code}';
-
-/// Tableau de bord tresorier - protege par RBAC.
-class TreasurerDashboardScreen extends ConsumerWidget {
+/// Tableau de bord trésorier, protégé par RBAC.
+class TreasurerDashboardScreen extends ConsumerStatefulWidget {
   const TreasurerDashboardScreen({super.key});
 
-  Future<void> _openOperationForm(BuildContext context) {
-    return showModalBottomSheet<void>(
+  @override
+  ConsumerState<TreasurerDashboardScreen> createState() =>
+      _TreasurerDashboardScreenState();
+}
+
+class _TreasurerDashboardScreenState
+    extends ConsumerState<TreasurerDashboardScreen> {
+  String _query = '';
+  TransactionDirection? _direction;
+  CurrencyCode? _currency;
+  DateTimeRange? _period;
+  bool _showDeleted = false;
+
+  bool _matches(FinancialTransactionModel entry) {
+    final String query = _query.trim().toLowerCase();
+    final DateTimeRange? period = _period;
+    final DateTime date = entry.createdAt.toLocal();
+    return (_direction == null || entry.direction == _direction) &&
+        (_currency == null || entry.currency == _currency) &&
+        (period == null ||
+            (!date.isBefore(period.start) &&
+                date.isBefore(period.end.add(const Duration(days: 1))))) &&
+        <String>[
+          entry.category,
+          entry.description,
+          entry.reference ?? '',
+          entry.projectLabel ?? '',
+        ].any((String text) => text.toLowerCase().contains(query));
+  }
+
+  Future<void> _pickPeriod() async {
+    final DateTimeRange? picked = await showDateRangePicker(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (BuildContext sheetContext) => const _OperationFormSheet(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+      initialDateRange: _period,
+    );
+    if (picked != null) setState(() => _period = picked);
+  }
+
+  /// Totaux et journal de la sélection affichée.
+  Report _journal(AppLocalizations l10n, List<FinancialTransactionModel> items) {
+    final DateTimeRange? period = _period;
+    double total(CurrencyCode currency, TransactionDirection direction) => items
+        .where((FinancialTransactionModel e) =>
+            e.currency == currency && e.direction == direction)
+        .fold(0, (double sum, FinancialTransactionModel e) => sum + e.amount);
+    return Report(
+      title: l10n.treasuryJournalTitle,
+      fileName: 'journal_tresorerie',
+      subtitle: <String>[
+        if (_showDeleted) l10n.filterDeleted,
+        if (period != null)
+          '${formatDate(period.start)} - ${formatDate(period.end)}',
+      ].join(' · ').nullIfEmpty,
+      sections: <ReportSection>[
+        for (final CurrencyCode currency in CurrencyCode.values)
+          if (items.any((FinancialTransactionModel e) => e.currency == currency))
+            ReportSection(
+              title: currency.code,
+              fields: <(String, String)>[
+                (
+                  l10n.treasuryEntries,
+                  formatMoney(
+                    total(currency, TransactionDirection.entree),
+                    currency,
+                  ),
+                ),
+                (
+                  l10n.treasuryExits,
+                  formatMoney(
+                    total(currency, TransactionDirection.sortie),
+                    currency,
+                  ),
+                ),
+              ],
+            ),
+        ReportSection(
+          columns: <String>[
+            l10n.donationReceiptDateLabel,
+            l10n.treasuryDirectionLabel,
+            l10n.treasuryCategoryLabel,
+            l10n.treasuryDescriptionLabel,
+            l10n.operationReferenceLabel,
+            l10n.donationAmountLabel,
+            l10n.donationCurrencyLabel,
+          ],
+          rows: <List<String>>[
+            for (final FinancialTransactionModel entry in items)
+              <String>[
+                formatDate(entry.createdAt),
+                directionLabel(l10n, entry.direction),
+                entry.category,
+                entry.description,
+                entry.reference ?? '',
+                entry.amount.toStringAsFixed(2).replaceAll('.', ','),
+                entry.currency.code,
+              ],
+          ],
+        ),
+      ],
     );
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authProvider).user;
-    final l10n = AppLocalizations.of(context)!;
-    if (!canViewTreasurerDashboard(user?.role)) {
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final role = ref.watch(authProvider).user?.role;
+    if (!canViewTreasurerDashboard(role)) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.treasuryTitle)),
         body: const AccessDeniedView(),
       );
     }
 
-    final summaryAsync = ref.watch(treasurySummaryProvider);
-    final transactionsAsync = ref.watch(transactionsProvider);
-    final textTheme = Theme.of(context).textTheme;
+    final AsyncValue<TreasurySummary> summaryAsync =
+        ref.watch(treasurySummaryProvider);
+    final AsyncValue<List<FinancialTransactionModel>> transactionsAsync = ref
+        .watch(_showDeleted ? deletedTransactionsProvider : transactionsProvider);
+    final List<FinancialTransactionModel> items =
+        (transactionsAsync.value ?? const <FinancialTransactionModel>[])
+            .where(_matches)
+            .toList(growable: false);
+    final bool hidden = ref.watch(amountsHiddenProvider);
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final DateTimeRange? period = _period;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.treasuryTitle)),
-      floatingActionButton: canRecordAccountingEntry(user?.role)
-          ? FloatingActionButton.extended(
-              onPressed: () => _openOperationForm(context),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.treasuryAddOperation),
-            )
-          : null,
+      appBar: AppBar(
+        title: Text(l10n.treasuryTitle),
+        actions: <Widget>[
+          const AmountsHiddenButton(),
+          ReportMenu(report: () => _journal(l10n, items)),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => showOperationForm(context),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.treasuryAddOperation),
+      ),
       body: RefreshIndicator(
         onRefresh: () async {
           await ref.read(transactionsProvider.notifier).refresh();
@@ -61,55 +166,87 @@ class TreasurerDashboardScreen extends ConsumerWidget {
           ref.invalidate(treasurySummaryProvider);
         },
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          // Laisse la dernière ligne accessible sous le bouton flottant.
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: <Widget>[
-            Text(
-              l10n.treasurySubtitle,
-              style: textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
+            Text(l10n.treasurySubtitle, style: textTheme.bodyMedium),
+            const SyncStatusCard(),
             const SizedBox(height: 16),
             summaryAsync.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-              error: (Object error, StackTrace stackTrace) => Text(l10n.financeGenericError),
+              skipLoadingOnReload: true,
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, _) => Text(l10n.financeGenericError),
               data: (TreasurySummary summary) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  _CurrencyCard(summary: summary.usd, currency: CurrencyCode.usd),
-                  _CurrencyCard(summary: summary.cdf, currency: CurrencyCode.cdf),
-                  const SizedBox(height: 8),
-                  Text(l10n.treasuryPendingSync(summary.pendingSyncCount),
-                      style: textTheme.bodySmall),
+                  _CurrencyCard(summary: summary.usd, hidden: hidden),
+                  _CurrencyCard(summary: summary.cdf, hidden: hidden),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             Text(l10n.treasuryTransactionsTitle, style: textTheme.titleMedium),
             const SizedBox(height: 8),
-            transactionsAsync.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: CircularProgressIndicator()),
+            TextField(
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: l10n.operationSearchHint,
               ),
-              error: (Object error, StackTrace stackTrace) => Text(l10n.financeGenericError),
-              data: (List<FinancialTransactionModel> items) {
-                if (items.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Text(l10n.treasuryNoTransactions, textAlign: TextAlign.center),
-                  );
-                }
-                return Column(
-                  children: items
-                      .map((FinancialTransactionModel item) => _OperationTile(entry: item))
-                      .toList(growable: false),
-                );
-              },
+              onChanged: (String value) => setState(() => _query = value),
             ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: <Widget>[
+                for (final TransactionDirection direction
+                    in TransactionDirection.values)
+                  FilterChip(
+                    label: Text(directionLabel(l10n, direction)),
+                    selected: _direction == direction,
+                    onSelected: (bool on) =>
+                        setState(() => _direction = on ? direction : null),
+                  ),
+                for (final CurrencyCode currency in CurrencyCode.values)
+                  FilterChip(
+                    label: Text(currency.code),
+                    selected: _currency == currency,
+                    onSelected: (bool on) =>
+                        setState(() => _currency = on ? currency : null),
+                  ),
+                InputChip(
+                  avatar: const Icon(Icons.date_range_outlined, size: 18),
+                  label: Text(
+                    period == null
+                        ? l10n.filterPeriod
+                        : '${formatDate(period.start)} - ${formatDate(period.end)}',
+                  ),
+                  onPressed: _pickPeriod,
+                  onDeleted: period == null
+                      ? null
+                      : () => setState(() => _period = null),
+                ),
+                FilterChip(
+                  label: Text(l10n.filterDeleted),
+                  selected: _showDeleted,
+                  onSelected: (bool on) => setState(() => _showDeleted = on),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (transactionsAsync.hasError)
+              Text(l10n.financeGenericError)
+            else if (items.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text(
+                  l10n.treasuryNoTransactions,
+                  textAlign: TextAlign.center,
+                ),
+              )
+            else
+              for (final FinancialTransactionModel item in items)
+                _OperationTile(entry: item, hidden: hidden),
           ],
         ),
       ),
@@ -117,16 +254,24 @@ class TreasurerDashboardScreen extends ConsumerWidget {
   }
 }
 
+extension on String {
+  String? get nullIfEmpty => isEmpty ? null : this;
+}
+
 class _CurrencyCard extends StatelessWidget {
-  const _CurrencyCard({required this.summary, required this.currency});
+  const _CurrencyCard({required this.summary, required this.hidden});
+
   final CurrencySummary summary;
-  final CurrencyCode currency;
+  final bool hidden;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+    final CurrencyCode currency = summary.currency;
+    String money(double amount) =>
+        hidden ? hiddenAmount : formatMoney(amount, currency);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -136,18 +281,43 @@ class _CurrencyCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Icon(Icons.account_balance_wallet_outlined, size: 20, color: colors.primary),
+                Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 20,
+                  color: colors.primary,
+                ),
                 const SizedBox(width: 8),
-                Text(_currencyLabel(l10n, currency), style: theme.textTheme.titleMedium),
+                Text(currency.code, style: theme.textTheme.titleMedium),
               ],
             ),
             const SizedBox(height: 12),
-            _SummaryLine(label: l10n.treasuryConfirmedNotCashed, value: _money(summary.confirmedNotCashed, currency), color: Colors.teal),
-            _SummaryLine(label: l10n.treasuryManualEntries, value: _money(summary.manualEntries, currency), color: Colors.green.shade700),
-            _SummaryLine(label: l10n.treasuryEntries, value: _money(summary.entries, currency), color: Colors.green.shade800),
-            _SummaryLine(label: l10n.treasuryExits, value: _money(summary.exits, currency), color: colors.error),
+            _SummaryLine(
+              label: l10n.treasuryConfirmedNotCashed,
+              value: money(summary.confirmedNotCashed),
+              color: Colors.teal,
+            ),
+            _SummaryLine(
+              label: l10n.treasuryManualEntries,
+              value: money(summary.manualEntries),
+              color: Colors.green.shade700,
+            ),
+            _SummaryLine(
+              label: l10n.treasuryEntries,
+              value: money(summary.entries),
+              color: Colors.green.shade800,
+            ),
+            _SummaryLine(
+              label: l10n.treasuryExits,
+              value: money(summary.exits),
+              color: colors.error,
+            ),
             const Divider(height: 20),
-            _SummaryLine(label: l10n.treasuryBalance, value: _money(summary.balance, currency), color: colors.onSurface, bold: true),
+            _SummaryLine(
+              label: l10n.treasuryBalance,
+              value: money(summary.balance),
+              color: colors.onSurface,
+              bold: true,
+            ),
           ],
         ),
       ),
@@ -156,7 +326,13 @@ class _CurrencyCard extends StatelessWidget {
 }
 
 class _SummaryLine extends StatelessWidget {
-  const _SummaryLine({required this.label, required this.value, required this.color, this.bold = false});
+  const _SummaryLine({
+    required this.label,
+    required this.value,
+    required this.color,
+    this.bold = false,
+  });
+
   final String label;
   final String value;
   final Color color;
@@ -164,7 +340,7 @@ class _SummaryLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final TextTheme textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -172,7 +348,8 @@ class _SummaryLine extends StatelessWidget {
           Expanded(child: Text(label, style: textTheme.bodyMedium)),
           Text(
             value,
-            style: (bold ? textTheme.titleMedium : textTheme.bodyMedium)?.copyWith(
+            style: (bold ? textTheme.titleMedium : textTheme.bodyMedium)
+                ?.copyWith(
               color: color,
               fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
             ),
@@ -184,199 +361,44 @@ class _SummaryLine extends StatelessWidget {
 }
 
 class _OperationTile extends StatelessWidget {
-  const _OperationTile({required this.entry});
+  const _OperationTile({required this.entry, required this.hidden});
+
   final FinancialTransactionModel entry;
+  final bool hidden;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final isEntry = entry.isEntry;
-    final color = isEntry ? Colors.green.shade700 : theme.colorScheme.error;
-    final sign = isEntry ? '+' : '-';
-    final subtitle = <String>[
-      _formatDate(entry.createdAt),
-      if (entry.sourceDonationId != null && entry.sourceDonationId!.isNotEmpty)
-        l10n.treasuryLinkedDonationInfo(entry.sourceDonationId!),
-      if (entry.isPendingSync) l10n.syncPendingLabel,
-    ].join(' • ');
-
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final bool isEntry = entry.isEntry;
+    final Color color =
+        isEntry ? Colors.green.shade700 : theme.colorScheme.error;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
+        onTap: () => showOperationDetail(context, entry),
         leading: CircleAvatar(
           backgroundColor: color.withValues(alpha: 0.12),
           foregroundColor: color,
           child: Icon(isEntry ? Icons.south_west : Icons.north_east),
         ),
-        title: Text(entry.category.isEmpty ? entry.description : entry.category),
-        subtitle: Text(subtitle),
-        trailing: Text(
-          '$sign${_money(entry.amount, entry.currency)}',
-          style: theme.textTheme.bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
+        title: Text(
+          entry.category.isEmpty ? entry.description : entry.category,
         ),
-      ),
-    );
-  }
-}
-
-class _OperationFormSheet extends ConsumerStatefulWidget {
-  const _OperationFormSheet();
-
-  @override
-  ConsumerState<_OperationFormSheet> createState() => _OperationFormSheetState();
-}
-
-class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final TextEditingController _amountController = TextEditingController();
-  final TextEditingController _categoryController = TextEditingController();
-  final TextEditingController _descriptionController = TextEditingController();
-  final TextEditingController _referenceController = TextEditingController();
-
-  TransactionDirection _direction = TransactionDirection.entree;
-  CurrencyCode _currency = CurrencyCode.usd;
-  String? _sourceDonationId;
-  bool _isSaving = false;
-
-  @override
-  void dispose() {
-    _amountController.dispose();
-    _categoryController.dispose();
-    _descriptionController.dispose();
-    _referenceController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final l10n = AppLocalizations.of(context)!;
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    final amount = double.parse(_amountController.text.replaceAll(',', '.').trim());
-    setState(() => _isSaving = true);
-    try {
-      await ref.read(transactionsProvider.notifier).recordEntry(
-            direction: _direction,
-            category: _categoryController.text.trim(),
-            amount: amount,
-            currency: _currency,
-            description: _descriptionController.text.trim(),
-            reference: _referenceController.text,
-            sourceDonationId: _sourceDonationId,
-          );
-      ref.invalidate(linkableDonationsProvider);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.treasurySavedOffline)));
-      Navigator.of(context).pop();
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.financeGenericError)));
-    }
-  }
-
-  String? _validateAmount(String? raw, AppLocalizations l10n) {
-    final parsed = double.tryParse((raw ?? '').replaceAll(',', '.').trim());
-    if (parsed == null || parsed <= 0) return l10n.donationAmountInvalid;
-    return null;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final textTheme = Theme.of(context).textTheme;
-    final linkableAsync = ref.watch(linkableDonationsProvider);
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + bottomInset),
-      child: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Text(l10n.treasuryFormTitle, style: textTheme.titleLarge),
-              const SizedBox(height: 16),
-              SegmentedButton<TransactionDirection>(
-                segments: <ButtonSegment<TransactionDirection>>[
-                  ButtonSegment<TransactionDirection>(value: TransactionDirection.entree, label: Text(l10n.treasuryDirectionIn), icon: const Icon(Icons.south_west)),
-                  ButtonSegment<TransactionDirection>(value: TransactionDirection.sortie, label: Text(l10n.treasuryDirectionOut), icon: const Icon(Icons.north_east)),
-                ],
-                selected: <TransactionDirection>{_direction},
-                onSelectionChanged: (Set<TransactionDirection> value) => setState(() {
-                      _direction = value.first;
-                      if (_direction == TransactionDirection.sortie) {
-                        _sourceDonationId = null;
-                      }
-                    }),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: l10n.donationAmountLabel, border: const OutlineInputBorder()),
-                validator: (String? value) => _validateAmount(value, l10n),
-              ),
-              const SizedBox(height: 12),
-              SegmentedButton<CurrencyCode>(
-                segments: <ButtonSegment<CurrencyCode>>[
-                  ButtonSegment<CurrencyCode>(value: CurrencyCode.usd, label: Text(l10n.currencyUsd)),
-                  ButtonSegment<CurrencyCode>(value: CurrencyCode.cdf, label: Text(l10n.currencyCdf)),
-                ],
-                selected: <CurrencyCode>{_currency},
-                onSelectionChanged: (Set<CurrencyCode> value) => setState(() => _currency = value.first),
-              ),
-              if (_direction == TransactionDirection.entree) ...<Widget>[
-                const SizedBox(height: 12),
-                linkableAsync.when(
-                  loading: () => const LinearProgressIndicator(),
-                  error: (_, __) => Text(l10n.financeGenericError),
-                  data: (donations) => DropdownButtonFormField<String?>(
-                    initialValue: _sourceDonationId,
-                    decoration: InputDecoration(
-                      labelText: l10n.treasuryLinkDonationLabel,
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: <DropdownMenuItem<String?>>[
-                      const DropdownMenuItem<String?>(value: null, child: Text('—')),
-                      for (final d in donations)
-                        DropdownMenuItem<String?>(
-                          value: d.id,
-                          child: Text('${d.id} · ${d.amount.toStringAsFixed(2)} ${d.currency.code}'),
-                        ),
-                    ],
-                    onChanged: (value) => setState(() => _sourceDonationId = value),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _categoryController,
-                decoration: InputDecoration(labelText: l10n.treasuryCategoryLabel, border: const OutlineInputBorder()),
-                validator: (String? value) => (value == null || value.trim().isEmpty) ? l10n.treasuryCategoryRequired : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _descriptionController,
-                decoration: InputDecoration(labelText: l10n.treasuryDescriptionLabel, border: const OutlineInputBorder()),
-                validator: (String? value) => (value == null || value.trim().isEmpty) ? l10n.treasuryDescriptionRequired : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _referenceController,
-                decoration: InputDecoration(labelText: l10n.treasuryReferenceLabel, border: const OutlineInputBorder()),
-              ),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: _isSaving ? null : _submit,
-                icon: _isSaving
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.save_outlined),
-                label: Text(l10n.treasurySaveButton),
-              ),
-            ],
-          ),
+        subtitle: Text(
+          <String>[
+            formatDateTime(entry.createdAt),
+            if (entry.category.isNotEmpty) entry.description,
+            if (entry.isPendingSync) l10n.syncPendingLabel,
+          ].join(' • '),
+        ),
+        trailing: Text(
+          hidden
+              ? hiddenAmount
+              : '${isEntry ? '+' : '-'}${formatMoney(entry.amount, entry.currency)}',
+          style: theme.textTheme.bodyMedium
+              ?.copyWith(color: color, fontWeight: FontWeight.w600),
         ),
       ),
     );

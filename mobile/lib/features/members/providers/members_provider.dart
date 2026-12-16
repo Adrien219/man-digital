@@ -25,7 +25,21 @@ final memberSearchQueryProvider =
   MemberSearchQueryNotifier.new,
 );
 
+/// Tous les membres actifs, sans le filtre de recherche de l'annuaire.
+final allMembersProvider = FutureProvider<List<MemberModel>>((ref) async {
+  ref.watch(databaseChangesProvider);
+  final rows = await ref.watch(appDatabaseProvider).getActiveMembers();
+  return rows.map(_fromRow).toList();
+});
+
+final deletedMembersProvider = FutureProvider<List<MemberModel>>((ref) async {
+  ref.watch(databaseChangesProvider);
+  final rows = await ref.watch(appDatabaseProvider).getDeletedMembers();
+  return rows.map(_fromRow).toList();
+});
+
 final membersListProvider = FutureProvider<List<MemberModel>>((ref) async {
+  ref.watch(databaseChangesProvider);
   final db = ref.watch(appDatabaseProvider);
   final search = ref.watch(memberSearchQueryProvider).trim().toLowerCase();
   final rows = await db.getActiveMembers();
@@ -33,18 +47,19 @@ final membersListProvider = FutureProvider<List<MemberModel>>((ref) async {
   if (search.isEmpty) return members;
   return members
       .where((m) =>
-          m.firstName.toLowerCase().contains(search) ||
-          m.lastName.toLowerCase().contains(search) ||
+          m.fullName.toLowerCase().contains(search) ||
+          '${m.lastName} ${m.firstName}'.toLowerCase().contains(search) ||
           (m.phoneNumber ?? '').toLowerCase().contains(search))
       .toList();
 });
 
 final memberByIdProvider =
     FutureProvider.family<MemberModel?, String>((ref, memberId) async {
+  ref.watch(databaseChangesProvider);
   final db = ref.watch(appDatabaseProvider);
   final row = await db.getMemberById(memberId);
-  if (row == null || row.deletedAt != null) return null;
-  return _fromRow(row);
+  // Une fiche supprimée reste consultable pour pouvoir être restaurée.
+  return row == null ? null : _fromRow(row);
 });
 
 class MemberRepository {
@@ -75,6 +90,33 @@ class MemberRepository {
     );
 
   }
+
+  Future<void> delete(String memberId) async {
+    final user = _requireManager();
+    await ref.read(appDatabaseProvider).softDeleteMember(
+          memberId,
+          actorUserId: user.id,
+          actorRole: user.role.value,
+        );
+  }
+
+  Future<void> restore(String memberId) async {
+    final user = _requireManager();
+    await ref.read(appDatabaseProvider).restoreEntity(
+          'member',
+          memberId,
+          actorUserId: user.id,
+          actorRole: user.role.value,
+        );
+  }
+
+  UserModel _requireManager() {
+    final user = ref.read(authProvider).user;
+    if (user == null || !canManageMembers(user.role)) {
+      throw StateError('access_denied');
+    }
+    return user;
+  }
 }
 
 final memberRepositoryProvider = Provider<MemberRepository>((ref) {
@@ -82,6 +124,7 @@ final memberRepositoryProvider = Provider<MemberRepository>((ref) {
 });
 
 final pendingSyncCountProvider = FutureProvider<int>((ref) async {
+  ref.watch(databaseChangesProvider);
   final db = ref.watch(appDatabaseProvider);
   return db.pendingSyncCount();
 });

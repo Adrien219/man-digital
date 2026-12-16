@@ -1,50 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:man_digital/core/database/app_database.dart';
+import 'package:man_digital/core/access/access_control.dart';
+import 'package:man_digital/core/widgets/sync_status_card.dart';
+import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
+import 'package:man_digital/features/auth/widgets/role_label.dart';
 import 'package:man_digital/features/members/models/member_model.dart';
+import 'package:man_digital/core/database/app_database.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
-/// Compteurs locaux (Drift) pour la vue d'ensemble admin — source locale, offline-first.
-///
-/// Les membres chargés depuis l'API sont d'abord mis en cache dans Drift par
-/// [membersListProvider], puis les compteurs sont calculés uniquement à partir
-/// des lignes actives (deleted_at IS NULL).
-final adminLocalStatsProvider = FutureProvider.autoDispose<({int total, int baptises, int convertis, int visiteurs, int pendingSync})>((ref) async {
-  final db = ref.watch(appDatabaseProvider);
-  await ref.watch(membersListProvider.future);
-  final rows = await db.getActiveMembers();
-  int baptises = 0;
-  int convertis = 0;
-  int visiteurs = 0;
-  for (final m in rows) {
-    switch (MemberStatus.fromValue(m.status)) {
-      case MemberStatus.membreBaptise:
-        baptises++;
-        break;
-      case MemberStatus.converti:
-        convertis++;
-        break;
-      case MemberStatus.visiteur:
-        visiteurs++;
-        break;
-    }
-  }
-  final pending = await db.pendingSyncCount();
-  return (total: rows.length, baptises: baptises, convertis: convertis, visiteurs: visiteurs, pendingSync: pending);
-});
+/// Compteurs locaux (Drift) de la vue d'ensemble, lignes actives uniquement.
+final adminLocalStatsProvider = FutureProvider.autoDispose<
+    ({int total, int baptises, int convertis, int visiteurs, int pendingSync})>(
+  (ref) async {
+    ref.watch(databaseChangesProvider);
+    final List<MemberModel> members =
+        await ref.watch(allMembersProvider.future);
+    final int pending = await ref.watch(pendingSyncCountProvider.future);
+    int count(MemberStatus status) =>
+        members.where((MemberModel m) => m.status == status).length;
+    return (
+      total: members.length,
+      baptises: count(MemberStatus.membreBaptise),
+      convertis: count(MemberStatus.converti),
+      visiteurs: count(MemberStatus.visiteur),
+      pendingSync: pending,
+    );
+  },
+);
 
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final user = ref.watch(authProvider).user;
-    final statsAsync = ref.watch(adminLocalStatsProvider);
-    final scheme = Theme.of(context).colorScheme;
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final UserModel? user = ref.watch(authProvider).user;
+    final stats = ref.watch(adminLocalStatsProvider).asData?.value;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
 
     if (user == null) {
       return Scaffold(
@@ -57,7 +52,6 @@ class AdminDashboardScreen extends ConsumerWidget {
         ),
       );
     }
-
     if (!canViewDirectory(user.role)) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.adminTitle)),
@@ -65,17 +59,12 @@ class AdminDashboardScreen extends ConsumerWidget {
       );
     }
 
-    final stats = statsAsync.asData?.value;
-    final total = stats?.total ?? 0;
-    final baptises = stats?.baptises ?? 0;
-    final convertis = stats?.convertis ?? 0;
-    final visiteurs = stats?.visiteurs ?? 0;
-    final pending = stats?.pendingSync ?? 0;
+    void stat(String members) => context.push('/members?status=$members');
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.adminTitle),
-        actions: [
+        actions: <Widget>[
           IconButton(
             tooltip: l10n.profileTitle,
             onPressed: () => context.push('/profile'),
@@ -83,140 +72,172 @@ class AdminDashboardScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          ref.invalidate(membersListProvider);
-          ref.invalidate(adminLocalStatsProvider);
-          ref.invalidate(pendingSyncCountProvider);
-        },
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _HeaderCard(name: user.phoneNumber, role: user.role.value),
-            const SizedBox(height: 16),
-            Text(l10n.adminOverviewTitle, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                _StatCard(label: l10n.adminStatMembersTotal, value: '$total', icon: Icons.groups_outlined, color: scheme.primary),
-                _StatCard(label: l10n.adminStatBaptised, value: '$baptises', icon: Icons.verified_outlined, color: Colors.teal),
-                _StatCard(label: l10n.adminStatConverts, value: '$convertis', icon: Icons.volunteer_activism_outlined, color: Colors.orange),
-                _StatCard(label: l10n.adminStatVisitors, value: '$visiteurs', icon: Icons.person_outline, color: Colors.indigo),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Text(l10n.adminManagementTitle, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 10),
-            Card(
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.account_balance_wallet_outlined),
-                    title: Text(l10n.adminEntryFinanceTitle),
-                    subtitle: Text(l10n.adminEntryFinanceSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/finance/treasury'),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.apartment_outlined),
-                    title: Text(l10n.adminEntryDepartmentsTitle),
-                    subtitle: Text(l10n.adminEntryDepartmentsSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/departments'),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.insights_outlined),
-                    title: Text(l10n.adminEntrySupervisionTitle),
-                    subtitle: Text(l10n.adminEntrySupervisionSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/supervision'),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.people_alt_outlined),
-                    title: Text(l10n.adminEntryMembersTitle),
-                    subtitle: Text(l10n.adminEntryMembersSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/members'),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.person_add_alt_1_outlined),
-                    title: Text(l10n.adminEntryNewMemberTitle),
-                    subtitle: Text(l10n.adminEntryNewMemberSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/members/new'),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.family_restroom_outlined),
-                    title: Text(l10n.adminEntryFamiliesTitle),
-                    subtitle: Text(l10n.adminEntryFamiliesSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/admin/families'),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.manage_accounts_outlined),
-                    title: Text(l10n.adminEntryUsersTitle),
-                    subtitle: Text(l10n.adminEntryUsersSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/admin/users'),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.history_outlined),
-                    title: Text(l10n.adminEntryLocalAuditTitle),
-                    subtitle: Text(l10n.adminEntryLocalAuditSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/audit'),
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.cloud_sync_outlined),
-                    title: Text(l10n.adminEntryServerAuditTitle),
-                    subtitle: Text(l10n.adminEntryServerAuditSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/admin/audit'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: <Widget>[
+          _HeaderCard(
+            name: user.phoneNumber,
+            role: roleLabel(l10n, user.role),
+          ),
+          const SizedBox(height: 8),
+          const SyncStatusCard(),
+          if (!ref.watch(authProvider).isOnline) ...<Widget>[
+            const SizedBox(height: 8),
             Card(
               child: ListTile(
-                leading: Icon(Icons.sync_outlined, color: pending > 0 ? Colors.orange : Colors.green),
-                title: Text(l10n.adminSyncTitle),
-                subtitle: Text(l10n.adminSyncPending(pending)),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(l10n.adminDescription, style: Theme.of(context).textTheme.bodySmall),
+                leading: const Icon(Icons.info_outline),
+                title: Text(l10n.demoModeNotice),
               ),
             ),
           ],
-        ),
+          const SizedBox(height: 16),
+          Text(l10n.adminOverviewTitle,
+              style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: <Widget>[
+              _StatCard(
+                label: l10n.adminStatMembersTotal,
+                value: '${stats?.total ?? 0}',
+                icon: Icons.groups_outlined,
+                color: scheme.primary,
+                onTap: () => context.push('/members'),
+              ),
+              _StatCard(
+                label: l10n.adminStatBaptised,
+                value: '${stats?.baptises ?? 0}',
+                icon: Icons.verified_outlined,
+                color: Colors.teal,
+                onTap: () => stat(MemberStatus.membreBaptise.value),
+              ),
+              _StatCard(
+                label: l10n.adminStatConverts,
+                value: '${stats?.convertis ?? 0}',
+                icon: Icons.volunteer_activism_outlined,
+                color: Colors.orange,
+                onTap: () => stat(MemberStatus.converti.value),
+              ),
+              _StatCard(
+                label: l10n.adminStatVisitors,
+                value: '${stats?.visiteurs ?? 0}',
+                icon: Icons.person_outline,
+                color: Colors.indigo,
+                onTap: () => stat(MemberStatus.visiteur.value),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text(l10n.adminManagementTitle,
+              style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          Card(
+            child: Column(
+              children: <Widget>[
+                if (canViewTreasury(user.role))
+                  _EntryTile(
+                    icon: Icons.account_balance_wallet_outlined,
+                    title: l10n.adminEntryFinanceTitle,
+                    subtitle: l10n.adminEntryFinanceSubtitle,
+                    route: '/finance/treasury',
+                  ),
+                _EntryTile(
+                  icon: Icons.apartment_outlined,
+                  title: l10n.adminEntryDepartmentsTitle,
+                  subtitle: l10n.adminEntryDepartmentsSubtitle,
+                  route: '/departments',
+                ),
+                if (canViewSupervision(user.role))
+                  _EntryTile(
+                    icon: Icons.insights_outlined,
+                    title: l10n.adminEntrySupervisionTitle,
+                    subtitle: l10n.adminEntrySupervisionSubtitle,
+                    route: '/supervision',
+                  ),
+                _EntryTile(
+                  icon: Icons.people_alt_outlined,
+                  title: l10n.adminEntryMembersTitle,
+                  subtitle: l10n.adminEntryMembersSubtitle,
+                  route: '/members',
+                ),
+                _EntryTile(
+                  icon: Icons.family_restroom_outlined,
+                  title: l10n.adminEntryFamiliesTitle,
+                  subtitle: l10n.adminEntryFamiliesSubtitle,
+                  route: '/admin/families',
+                ),
+                if (canManageUsersRoles(user.role))
+                  _EntryTile(
+                    icon: Icons.manage_accounts_outlined,
+                    title: l10n.adminEntryUsersTitle,
+                    subtitle: l10n.adminEntryUsersSubtitle,
+                    route: '/admin/users',
+                  ),
+                if (canViewAuditLog(user.role) ||
+                    canViewFinancialAuditOnly(user.role))
+                  _EntryTile(
+                    icon: Icons.history_outlined,
+                    title: l10n.adminEntryLocalAuditTitle,
+                    subtitle: l10n.adminEntryLocalAuditSubtitle,
+                    route: '/audit',
+                  ),
+                if (canViewAuditLog(user.role))
+                  _EntryTile(
+                    icon: Icons.cloud_sync_outlined,
+                    title: l10n.adminEntryServerAuditTitle,
+                    subtitle: l10n.adminEntryServerAuditSubtitle,
+                    route: '/admin/audit',
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+class _EntryTile extends StatelessWidget {
+  const _EntryTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.route,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String route;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        ListTile(
+          leading: Icon(icon),
+          title: Text(title),
+          subtitle: Text(subtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(route),
+        ),
+        const Divider(height: 1),
+      ],
     );
   }
 }
 
 class _HeaderCard extends StatelessWidget {
   const _HeaderCard({required this.name, required this.role});
+
   final String name;
   final String role;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -224,7 +245,7 @@ class _HeaderCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
-        children: [
+        children: <Widget>[
           CircleAvatar(
             radius: 24,
             backgroundColor: scheme.primary,
@@ -235,10 +256,12 @@ class _HeaderCard extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.adminSpaceLabel, style: Theme.of(context).textTheme.titleMedium),
+              children: <Widget>[
+                Text(l10n.adminSpaceLabel,
+                    style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 4),
-                Text('$name · $role', style: Theme.of(context).textTheme.bodyMedium),
+                Text('$name · $role',
+                    style: Theme.of(context).textTheme.bodyMedium),
               ],
             ),
           ),
@@ -249,28 +272,46 @@ class _HeaderCard extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({required this.label, required this.value, required this.icon, required this.color});
+  const _StatCard({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
   final String label;
   final String value;
   final IconData icon;
   final Color color;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: 170,
       child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: color),
-              const SizedBox(height: 10),
-              Text(value, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
-              Text(label, style: Theme.of(context).textTheme.bodySmall),
-            ],
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Icon(icon, color: color),
+                const SizedBox(height: 10),
+                Text(
+                  value,
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 4),
+                Text(label, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
           ),
         ),
       ),

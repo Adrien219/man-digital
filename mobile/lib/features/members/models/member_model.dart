@@ -74,13 +74,14 @@ class MemberModel {
     DateTime? updatedAt,
     DateTime? deletedAt,
     bool clearDeletedAt = false,
+    bool clearFamilyId = false,
   }) {
     return MemberModel(
       id: id ?? this.id,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       status: status ?? this.status,
-      familyId: familyId ?? this.familyId,
+      familyId: clearFamilyId ? null : (familyId ?? this.familyId),
       phoneNumber: phoneNumber ?? this.phoneNumber,
       email: email ?? this.email,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,

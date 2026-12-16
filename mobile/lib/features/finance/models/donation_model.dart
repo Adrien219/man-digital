@@ -42,6 +42,25 @@ enum CurrencyCode {
   }
 }
 
+/// Moyen de paiement déclaré à la saisie. Il ne confirme pas le don.
+enum PaymentMethod {
+  especes('especes'),
+  mpesa('mpesa'),
+  orangeMoney('orange_money'),
+  airtelMoney('airtel_money');
+
+  const PaymentMethod(this.code);
+
+  final String code;
+
+  static PaymentMethod? fromCode(String? raw) {
+    for (final PaymentMethod method in PaymentMethod.values) {
+      if (method.code == raw) return method;
+    }
+    return null;
+  }
+}
+
 /// Cycle de vie d'un don.
 ///
 /// Règle métier : `confirme` est **exclusivement** attribué par les webhooks
@@ -81,6 +100,7 @@ class DonationModel {
     this.donorName,
     this.notes,
     this.receiptNumber,
+    this.paymentMethod,
     this.deletedAt,
     this.isSynced = false,
   });
@@ -101,6 +121,9 @@ class DonationModel {
 
   /// Numéro de reçu émis par le serveur (jamais généré côté mobile).
   final String? receiptNumber;
+
+  /// `null` si le moyen de paiement n'a pas été précisé.
+  final PaymentMethod? paymentMethod;
 
   final DateTime createdAt;
 
@@ -129,6 +152,7 @@ class DonationModel {
     DonationStatus? status,
     String? notes,
     String? receiptNumber,
+    PaymentMethod? paymentMethod,
     DateTime? createdAt,
     DateTime? deletedAt,
     bool? isSynced,
@@ -147,6 +171,7 @@ class DonationModel {
       notes: notes ?? this.notes,
       receiptNumber:
           clearReceiptNumber ? null : (receiptNumber ?? this.receiptNumber),
+      paymentMethod: paymentMethod ?? this.paymentMethod,
       createdAt: createdAt ?? this.createdAt,
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
       isSynced: isSynced ?? this.isSynced,
@@ -163,6 +188,7 @@ class DonationModel {
         'status': status.code,
         'notes': notes,
         'receipt_number': receiptNumber,
+        'payment_method': paymentMethod?.code,
         'created_at': createdAt.toUtc().toIso8601String(),
         'deleted_at': deletedAt?.toUtc().toIso8601String(),
         'is_synced': isSynced,
@@ -179,6 +205,7 @@ class DonationModel {
       status: DonationStatus.fromCode(json['status']?.toString()),
       notes: json['notes']?.toString(),
       receiptNumber: json['receipt_number']?.toString(),
+      paymentMethod: PaymentMethod.fromCode(json['payment_method']?.toString()),
       createdAt: _readDate(json['created_at']) ?? DateTime.now(),
       deletedAt: _readDate(json['deleted_at']),
       isSynced: json['is_synced'] as bool? ?? false,
