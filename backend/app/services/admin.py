@@ -5,10 +5,12 @@ from typing import Any
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.models.audit import AuditLog
+from app.models.member import Member
 from app.models.user import User, UserRole
 
 ADMIN_ROLES = {UserRole.SUPER_ADMIN.value, UserRole.PASTOR.value}
@@ -20,6 +22,51 @@ def _ensure_admin(user: User) -> None:
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Accès réservé aux administrateurs.",
         )
+
+
+def _ensure_account_manager(user: User) -> None:
+    """La gestion des comptes est réservée au super administrateur (ARCHITECTURE.md §5)."""
+    if user.role != UserRole.SUPER_ADMIN.value:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Seul le super administrateur peut gérer les comptes.",
+        )
+
+
+def _user_to_dict(user: User) -> dict[str, Any]:
+    return {
+        "id": str(user.id),
+        "phone_number": user.phone_number,
+        "role": user.role,
+        "member_id": str(user.member_id) if user.member_id else None,
+        "is_active": user.is_active,
+        "created_at": user.created_at.isoformat() if user.created_at else None,
+    }
+
+
+def _audit_user(
+    db: Session,
+    *,
+    author: User,
+    action: str,
+    user: User,
+    before: dict[str, Any] | None,
+    password_changed: bool = False,
+) -> None:
+    """Trace l'écriture sur un compte, sans jamais journaliser le mot de passe."""
+    after = _user_to_dict(user)
+    if password_changed:
+        after["password_changed"] = True
+    db.add(
+        AuditLog(
+            user_id=author.id,
+            action=action,
+            table_name=User.__tablename__,
+            entity_id=user.id,
+            before=before,
+            after=after,
+        )
+    )
 
 
 def list_users(
@@ -34,17 +81,7 @@ def list_users(
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
     items = db.execute(stmt.offset((page - 1) * size).limit(size)).scalars().all()
     return {
-        "items": [
-            {
-                "id": str(u.id),
-                "phone_number": u.phone_number,
-                "role": u.role,
-                "member_id": str(u.member_id) if u.member_id else None,
-                "is_active": u.is_active,
-                "created_at": u.created_at.isoformat() if u.created_at else None,
-            }
-            for u in items
-        ],
+        "items": [_user_to_dict(u) for u in items],
         "page": page,
         "size": size,
         "total": total,
@@ -60,7 +97,7 @@ def create_user(
     role: str,
     is_active: bool = True,
 ) -> dict[str, Any]:
-    _ensure_admin(current_user)
+    _ensure_account_manager(current_user)
     if role not in {r.value for r in UserRole}:
         raise HTTPException(status_code=400, detail="Rôle invalide.")
     existing = db.execute(
@@ -75,16 +112,11 @@ def create_user(
         is_active=is_active,
     )
     db.add(user)
-    db.commit()
+    db.flush()
     db.refresh(user)
-    return {
-        "id": str(user.id),
-        "phone_number": user.phone_number,
-        "role": user.role,
-        "member_id": str(user.member_id) if user.member_id else None,
-        "is_active": user.is_active,
-        "created_at": user.created_at.isoformat() if user.created_at else None,
-    }
+    _audit_user(db, author=current_user, action="create", user=user, before=None)
+    db.commit()
+    return _user_to_dict(user)
 
 
 def update_user(
@@ -92,10 +124,9 @@ def update_user(
     *,
     current_user: User,
     user_id: str,
-    role: str | None,
-    is_active: bool | None,
+    changes: dict[str, Any],
 ) -> dict[str, Any]:
-    _ensure_admin(current_user)
+    _ensure_account_manager(current_user)
     try:
         uid = uuid.UUID(user_id)
     except ValueError as exc:
@@ -103,22 +134,45 @@ def update_user(
     user = db.get(User, uid)
     if not user:
         raise HTTPException(status_code=404, detail="Utilisateur introuvable.")
-    if role is not None:
-        if role not in {r.value for r in UserRole}:
-            raise HTTPException(status_code=400, detail="Rôle invalide.")
-        user.role = role
-    if is_active is not None:
-        user.is_active = is_active
+    # `null` n'a de sens que pour détacher la fiche membre.
+    changes = {k: v for k, v in changes.items() if v is not None or k == "member_id"}
+    if "role" in changes and changes["role"] not in {r.value for r in UserRole}:
+        raise HTTPException(status_code=400, detail="Rôle invalide.")
+    if user.id == current_user.id and (
+        changes.get("role", user.role) != user.role or changes.get("is_active") is False
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Vous ne pouvez pas changer votre propre rôle ni désactiver votre compte.",
+        )
+    if changes.get("member_id") is not None:
+        member = db.get(Member, changes["member_id"])
+        if member is None or member.deleted_at is not None:
+            raise HTTPException(status_code=404, detail="Membre introuvable.")
+    before = _user_to_dict(user)
+    password = changes.pop("password", None)
+    if password is not None:
+        user.password_hash = hash_password(password)
+    for key, value in changes.items():
+        setattr(user, key, value)
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Ce numéro ou cette fiche membre est déjà lié à un autre compte.",
+        ) from exc
+    _audit_user(
+        db,
+        author=current_user,
+        action="update",
+        user=user,
+        before=before,
+        password_changed=password is not None,
+    )
     db.commit()
-    db.refresh(user)
-    return {
-        "id": str(user.id),
-        "phone_number": user.phone_number,
-        "role": user.role,
-        "member_id": str(user.member_id) if user.member_id else None,
-        "is_active": user.is_active,
-        "created_at": user.created_at.isoformat() if user.created_at else None,
-    }
+    return _user_to_dict(user)
 
 
 def list_audit_logs(

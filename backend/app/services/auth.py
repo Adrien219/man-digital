@@ -14,6 +14,7 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
+from app.models.audit import AuditLog
 from app.models.user import User, UserRole
 
 
@@ -118,3 +119,21 @@ def refresh_tokens(db: Session, *, refresh_token: str) -> AuthTokens:
         access_token=create_access_token(subject=str(user.id), role=user.role),
         refresh_token=create_refresh_token(subject=str(user.id), role=user.role),
     )
+
+
+def change_password(db: Session, *, user: User, current_password: str, new_password: str) -> None:
+    if not verify_password(current_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Le mot de passe actuel est incorrect.",
+        )
+    user.password_hash = hash_password(new_password)
+    db.add(
+        AuditLog(
+            user_id=user.id,
+            action="change_password",
+            table_name=User.__tablename__,
+            entity_id=user.id,
+        )
+    )
+    db.commit()
