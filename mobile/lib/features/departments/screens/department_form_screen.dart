@@ -1,3 +1,4 @@
+import 'package:man_digital/core/widgets/form_columns.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -42,7 +43,9 @@ class _DepartmentFormScreenState extends ConsumerState<DepartmentFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     try {
-      await ref.read(departmentsProvider.notifier).save(
+      await ref
+          .read(departmentsProvider.notifier)
+          .save(
             id: widget.departmentId,
             name: _name.text,
             description: _description.text,
@@ -70,8 +73,9 @@ class _DepartmentFormScreenState extends ConsumerState<DepartmentFormScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final role = ref.watch(authProvider).user?.role;
     final String? id = widget.departmentId;
-    final String title =
-        id == null ? l10n.departmentCreateTitle : l10n.departmentEditTitle;
+    final String title = id == null
+        ? l10n.departmentCreateTitle
+        : l10n.departmentEditTitle;
     if (!canManageDepartments(role)) {
       return Scaffold(
         appBar: AppBar(title: Text(title)),
@@ -79,8 +83,9 @@ class _DepartmentFormScreenState extends ConsumerState<DepartmentFormScreen> {
       );
     }
     if (id != null && !_loaded) {
-      final AsyncValue<DepartmentModel?> async =
-          ref.watch(departmentByIdProvider(id));
+      final AsyncValue<DepartmentModel?> async = ref.watch(
+        departmentByIdProvider(id),
+      );
       final DepartmentModel? department = async.value;
       if (department == null) {
         return Scaffold(
@@ -108,42 +113,50 @@ class _DepartmentFormScreenState extends ConsumerState<DepartmentFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: <Widget>[
-            TextFormField(
-              controller: _name,
-              maxLength: 150,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: l10n.departmentNameLabel,
-                counterText: '',
-              ),
-              validator: (String? value) =>
-                  value!.trim().isEmpty ? l10n.departmentNameRequired : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _description,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration:
-                  InputDecoration(labelText: l10n.departmentDescriptionLabel),
-            ),
-            const SizedBox(height: 12),
-            MemberField(
-              label: l10n.departmentLeaderRoleLabel,
-              memberId: _leaderMemberId,
-              enabled: canAssign,
-              helperText: canAssign ? null : l10n.departmentLeaderPastorOnly,
-              onChanged: (String? value) => setState(() {
-                _leaderMemberId = value;
-                _leaderUserId = null;
-              }),
-            ),
-            const SizedBox(height: 12),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _isActive,
-              onChanged: (bool value) => setState(() => _isActive = value),
-              title: Text(l10n.departmentActiveLabel),
+            FormColumns(
+              children: <Widget>[
+                TextFormField(
+                  controller: _name,
+                  maxLength: 150,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: l10n.departmentNameLabel,
+                    counterText: '',
+                  ),
+                  validator: (String? value) => value!.trim().isEmpty
+                      ? l10n.departmentNameRequired
+                      : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _description,
+                  maxLines: 3,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: l10n.departmentDescriptionLabel,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                MemberField(
+                  label: l10n.departmentLeaderRoleLabel,
+                  memberId: _leaderMemberId,
+                  enabled: canAssign,
+                  helperText: canAssign
+                      ? null
+                      : l10n.departmentLeaderPastorOnly,
+                  onChanged: (String? value) => setState(() {
+                    _leaderMemberId = value;
+                    _leaderUserId = null;
+                  }),
+                ),
+                const SizedBox(height: 12),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: _isActive,
+                  onChanged: (bool value) => setState(() => _isActive = value),
+                  title: Text(l10n.departmentActiveLabel),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             FilledButton.icon(

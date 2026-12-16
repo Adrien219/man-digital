@@ -1,3 +1,4 @@
+import 'package:man_digital/core/widgets/form_columns.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -62,7 +63,9 @@ class _MemberEditScreenState extends ConsumerState<MemberEditScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     final MemberModel? existing = _existing;
-    await ref.read(memberRepositoryProvider).saveMember(
+    await ref
+        .read(memberRepositoryProvider)
+        .saveMember(
           member: MemberModel(
             id: existing?.id ?? newUuid(),
             firstName: _firstName.text.trim(),
@@ -91,8 +94,9 @@ class _MemberEditScreenState extends ConsumerState<MemberEditScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final user = ref.watch(authProvider).user;
     final String? id = widget.memberId;
-    final String title =
-        id == null ? l10n.memberCreateTitle : l10n.memberEditTitle;
+    final String title = id == null
+        ? l10n.memberCreateTitle
+        : l10n.memberEditTitle;
     final bool canManage = canManageMembers(user?.role);
     if (id == null ? !canManage : !canEditMember(user, id)) {
       return Scaffold(
@@ -117,8 +121,7 @@ class _MemberEditScreenState extends ConsumerState<MemberEditScreen> {
     }
     final List<FamilyModel> families =
         ref.watch(familiesProvider).value ?? const <FamilyModel>[];
-    final bool familyKnown =
-        families.any((FamilyModel f) => f.id == _familyId);
+    final bool familyKnown = families.any((FamilyModel f) => f.id == _familyId);
     const SizedBox gap = SizedBox(height: 12);
 
     TextFormField nameField(TextEditingController controller, String label) {
@@ -139,89 +142,95 @@ class _MemberEditScreenState extends ConsumerState<MemberEditScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: <Widget>[
-            nameField(_firstName, l10n.memberFirstNameLabel),
-            gap,
-            nameField(_lastName, l10n.memberLastNameLabel),
-            gap,
-            TextFormField(
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                labelText: l10n.authPhoneLabel,
-                hintText: l10n.authPhoneHint,
-              ),
-              validator: (String? value) =>
-                  value!.trim().isNotEmpty && normalizePhone(value) == null
+            FormColumns(
+              children: <Widget>[
+                nameField(_firstName, l10n.memberFirstNameLabel),
+                gap,
+                nameField(_lastName, l10n.memberLastNameLabel),
+                gap,
+                TextFormField(
+                  controller: _phone,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    labelText: l10n.authPhoneLabel,
+                    hintText: l10n.authPhoneHint,
+                  ),
+                  validator: (String? value) =>
+                      value!.trim().isNotEmpty && normalizePhone(value) == null
                       ? l10n.authInvalidPhoneError
                       : null,
-            ),
-            gap,
-            TextFormField(
-              controller: _email,
-              maxLength: 255,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                labelText: l10n.memberEmailLabel,
-                counterText: '',
-              ),
-              validator: (String? value) =>
-                  value!.trim().isNotEmpty && !isValidEmail(value.trim())
+                ),
+                gap,
+                TextFormField(
+                  controller: _email,
+                  maxLength: 255,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    labelText: l10n.memberEmailLabel,
+                    counterText: '',
+                  ),
+                  validator: (String? value) =>
+                      value!.trim().isNotEmpty && !isValidEmail(value.trim())
                       ? l10n.emailInvalid
                       : null,
-            ),
-            gap,
-            DropdownButtonFormField<MemberStatus>(
-              initialValue: _status,
-              decoration: InputDecoration(
-                labelText: l10n.memberStatusLabel,
-                helperText: canManage ? null : l10n.memberStatusStaffOnly,
-              ),
-              items: <DropdownMenuItem<MemberStatus>>[
-                for (final MemberStatus status in MemberStatus.values)
-                  DropdownMenuItem<MemberStatus>(
-                    value: status,
-                    child: Text(memberStatusLabel(l10n, status)),
-                  ),
-              ],
-              onChanged: canManage
-                  ? (MemberStatus? value) => _status = value!
-                  : null,
-            ),
-            gap,
-            DateField(
-              label: l10n.memberBirthDateLabel,
-              value: _birthDate,
-              onChanged: (DateTime? value) =>
-                  setState(() => _birthDate = value),
-            ),
-            gap,
-            DateField(
-              label: l10n.memberMarriageDateLabel,
-              value: _marriageDate,
-              onChanged: (DateTime? value) =>
-                  setState(() => _marriageDate = value),
-            ),
-            if (canManage) ...<Widget>[
-              gap,
-              DropdownButtonFormField<String?>(
-                key: ValueKey<String>('famille-$familyKnown'),
-                initialValue: familyKnown ? _familyId : null,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: l10n.auditEntityFamily,
-                  helperText: families.isEmpty ? l10n.memberNoFamilyYet : null,
                 ),
-                items: <DropdownMenuItem<String?>>[
-                  DropdownMenuItem<String?>(child: Text(l10n.optionNone)),
-                  for (final FamilyModel family in families)
-                    DropdownMenuItem<String?>(
-                      value: family.id,
-                      child: Text(family.name),
+                gap,
+                DropdownButtonFormField<MemberStatus>(
+                  initialValue: _status,
+                  decoration: InputDecoration(
+                    labelText: l10n.memberStatusLabel,
+                    helperText: canManage ? null : l10n.memberStatusStaffOnly,
+                  ),
+                  items: <DropdownMenuItem<MemberStatus>>[
+                    for (final MemberStatus status in MemberStatus.values)
+                      DropdownMenuItem<MemberStatus>(
+                        value: status,
+                        child: Text(memberStatusLabel(l10n, status)),
+                      ),
+                  ],
+                  onChanged: canManage
+                      ? (MemberStatus? value) => _status = value!
+                      : null,
+                ),
+                gap,
+                DateField(
+                  label: l10n.memberBirthDateLabel,
+                  value: _birthDate,
+                  onChanged: (DateTime? value) =>
+                      setState(() => _birthDate = value),
+                ),
+                gap,
+                DateField(
+                  label: l10n.memberMarriageDateLabel,
+                  value: _marriageDate,
+                  onChanged: (DateTime? value) =>
+                      setState(() => _marriageDate = value),
+                ),
+                if (canManage) ...<Widget>[
+                  gap,
+                  DropdownButtonFormField<String?>(
+                    key: ValueKey<String>('famille-$familyKnown'),
+                    initialValue: familyKnown ? _familyId : null,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.auditEntityFamily,
+                      helperText: families.isEmpty
+                          ? l10n.memberNoFamilyYet
+                          : null,
                     ),
+                    items: <DropdownMenuItem<String?>>[
+                      DropdownMenuItem<String?>(child: Text(l10n.optionNone)),
+                      for (final FamilyModel family in families)
+                        DropdownMenuItem<String?>(
+                          value: family.id,
+                          child: Text(family.name),
+                        ),
+                    ],
+                    onChanged: (String? value) => _familyId = value,
+                  ),
                 ],
-                onChanged: (String? value) => _familyId = value,
-              ),
-            ],
+              ],
+            ),
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: _isSaving ? null : _save,

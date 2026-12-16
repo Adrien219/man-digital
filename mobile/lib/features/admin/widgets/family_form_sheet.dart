@@ -1,3 +1,4 @@
+import 'package:man_digital/core/widgets/form_columns.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/utils/format.dart';
@@ -29,10 +30,12 @@ class _FamilyFormSheet extends ConsumerStatefulWidget {
 
 class _FamilyFormSheetState extends ConsumerState<_FamilyFormSheet> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name =
-      TextEditingController(text: widget.family?.name);
-  late final TextEditingController _address =
-      TextEditingController(text: widget.family?.address);
+  late final TextEditingController _name = TextEditingController(
+    text: widget.family?.name,
+  );
+  late final TextEditingController _address = TextEditingController(
+    text: widget.family?.address,
+  );
   late String? _headMemberId = widget.family?.headMemberId;
   bool _isSaving = false;
 
@@ -46,7 +49,9 @@ class _FamilyFormSheetState extends ConsumerState<_FamilyFormSheet> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
-    await ref.read(familiesProvider.notifier).save(
+    await ref
+        .read(familiesProvider.notifier)
+        .save(
           existing: widget.family,
           name: _name.text.trim(),
           address: emptyToNull(_address.text),
@@ -79,31 +84,36 @@ class _FamilyFormSheetState extends ConsumerState<_FamilyFormSheet> {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
-            TextFormField(
-              controller: _name,
-              maxLength: 150,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(
-                labelText: l10n.adminFamilyNameLabel,
-                counterText: '',
-              ),
-              validator: (String? value) =>
-                  value!.trim().isEmpty ? l10n.treasuryFieldRequired : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _address,
-              maxLines: 2,
-              textCapitalization: TextCapitalization.sentences,
-              decoration:
-                  InputDecoration(labelText: l10n.adminFamilyAddressLabel),
-            ),
-            const SizedBox(height: 12),
-            MemberField(
-              label: l10n.familyHeadLabel,
-              memberId: _headMemberId,
-              onChanged: (String? value) =>
-                  setState(() => _headMemberId = value),
+            FormColumns(
+              children: <Widget>[
+                TextFormField(
+                  controller: _name,
+                  maxLength: 150,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    labelText: l10n.adminFamilyNameLabel,
+                    counterText: '',
+                  ),
+                  validator: (String? value) =>
+                      value!.trim().isEmpty ? l10n.treasuryFieldRequired : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _address,
+                  maxLines: 2,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    labelText: l10n.adminFamilyAddressLabel,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                MemberField(
+                  label: l10n.familyHeadLabel,
+                  memberId: _headMemberId,
+                  onChanged: (String? value) =>
+                      setState(() => _headMemberId = value),
+                ),
+              ],
             ),
             const SizedBox(height: 20),
             FilledButton.icon(

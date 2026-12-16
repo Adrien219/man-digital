@@ -1,3 +1,4 @@
+import 'package:man_digital/core/widgets/form_columns.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/access/access_control.dart';
@@ -51,7 +52,8 @@ class _DonationFormScreenState extends ConsumerState<DonationFormScreen> {
     _amountController.text = donation.amount.toStringAsFixed(2);
     _notesController.text = donation.notes ?? '';
     _donorId = donation.donorId;
-    _donorController.text = donation.donorName ??
+    _donorController.text =
+        donation.donorName ??
         (_donorId == null ? null : ref.read(memberNameProvider(_donorId!))) ??
         '';
     _currency = donation.currency;
@@ -84,8 +86,7 @@ class _DonationFormScreenState extends ConsumerState<DonationFormScreen> {
           DonationModel(
             id: existing.id,
             donorId: _isAnonymous ? null : _donorId,
-            donorName:
-                _isAnonymous ? null : emptyToNull(_donorController.text),
+            donorName: _isAnonymous ? null : emptyToNull(_donorController.text),
             amount: amount,
             currency: _currency,
             type: _type,
@@ -103,8 +104,7 @@ class _DonationFormScreenState extends ConsumerState<DonationFormScreen> {
           type: _type,
           isAnonymous: _isAnonymous,
           donorId: canChooseDonor ? _donorId : null,
-          donorName:
-              canChooseDonor ? emptyToNull(_donorController.text) : null,
+          donorName: canChooseDonor ? emptyToNull(_donorController.text) : null,
           paymentMethod: _paymentMethod,
           notes: notes,
           createdAt: _dateChanged ? _date : null,
@@ -132,8 +132,9 @@ class _DonationFormScreenState extends ConsumerState<DonationFormScreen> {
     final role = ref.watch(authProvider).user?.role;
     final bool canChooseDonor = canEditDonation(role);
     final String? id = widget.donationId;
-    final String title =
-        id == null ? l10n.donationFormTitle : l10n.donationEditTitle;
+    final String title = id == null
+        ? l10n.donationFormTitle
+        : l10n.donationEditTitle;
 
     if (!canCreateDonation(role)) {
       return Scaffold(
@@ -142,8 +143,9 @@ class _DonationFormScreenState extends ConsumerState<DonationFormScreen> {
       );
     }
     if (id != null && _existing == null) {
-      final AsyncValue<List<DonationModel>> donations =
-          ref.watch(donationsProvider);
+      final AsyncValue<List<DonationModel>> donations = ref.watch(
+        donationsProvider,
+      );
       final DonationModel? donation = donations.value
           ?.where((DonationModel d) => d.id == id)
           .firstOrNull;
@@ -169,124 +171,131 @@ class _DonationFormScreenState extends ConsumerState<DonationFormScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
             children: <Widget>[
-              TextFormField(
-                controller: _amountController,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: l10n.donationAmountLabel,
-                  hintText: l10n.donationAmountHint,
-                  prefixIcon: const Icon(Icons.payments_outlined),
-                ),
-                validator: (String? value) => parseAmount(value) == null
-                    ? l10n.donationAmountInvalid
-                    : null,
-              ),
-              gap,
-              Text(l10n.donationCurrencyLabel, style: textTheme.labelLarge),
-              const SizedBox(height: 8),
-              SegmentedButton<CurrencyCode>(
-                segments: <ButtonSegment<CurrencyCode>>[
-                  for (final CurrencyCode currency in CurrencyCode.values)
-                    ButtonSegment<CurrencyCode>(
-                      value: currency,
-                      label: Text(currency.code),
-                    ),
-                ],
-                selected: <CurrencyCode>{_currency},
-                onSelectionChanged: (Set<CurrencyCode> selection) =>
-                    setState(() => _currency = selection.first),
-              ),
-              gap,
-              Text(l10n.donationTypeLabel, style: textTheme.labelLarge),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+              FormColumns(
                 children: <Widget>[
-                  for (final DonationType type in DonationType.values)
-                    ChoiceChip(
-                      label: Text(donationTypeLabel(l10n, type)),
-                      selected: _type == type,
-                      onSelected: (_) => setState(() => _type = type),
+                  TextFormField(
+                    controller: _amountController,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
-                ],
-              ),
-              gap,
-              DropdownButtonFormField<PaymentMethod?>(
-                initialValue: _paymentMethod,
-                decoration:
-                    InputDecoration(labelText: l10n.paymentMethodLabel),
-                items: <DropdownMenuItem<PaymentMethod?>>[
-                  DropdownMenuItem<PaymentMethod?>(
-                    child: Text(l10n.notProvided),
-                  ),
-                  for (final PaymentMethod method in PaymentMethod.values)
-                    DropdownMenuItem<PaymentMethod?>(
-                      value: method,
-                      child: Text(paymentMethodLabel(l10n, method)),
+                    decoration: InputDecoration(
+                      labelText: l10n.donationAmountLabel,
+                      hintText: l10n.donationAmountHint,
+                      prefixIcon: const Icon(Icons.payments_outlined),
                     ),
-                ],
-                onChanged: (PaymentMethod? value) => _paymentMethod = value,
-              ),
-              gap,
-              DateField(
-                label: l10n.donationDateLabel,
-                value: _date,
-                clearable: false,
-                onChanged: (DateTime? value) => setState(() {
-                  _date = value!;
-                  _dateChanged = true;
-                }),
-              ),
-              const SizedBox(height: 8),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                value: _isAnonymous,
-                onChanged: (bool value) => setState(() => _isAnonymous = value),
-                title: Text(l10n.donationAnonymousLabel),
-                subtitle: Text(l10n.donationAnonymousHelper),
-              ),
-              if (canChooseDonor && !_isAnonymous) ...<Widget>[
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _donorController,
-                  maxLength: 200,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(
-                    labelText: l10n.donationDonorLabel,
-                    counterText: '',
-                    helperText: _donorId == null
-                        ? l10n.donationDonorHelper
-                        : l10n.donationDonorLinked,
-                    suffixIcon: canViewMemberDirectory(role)
-                        ? IconButton(
-                            tooltip: l10n.memberPickTooltip,
-                            icon: const Icon(Icons.person_search_outlined),
-                            onPressed: _pickDonor,
-                          )
+                    validator: (String? value) => parseAmount(value) == null
+                        ? l10n.donationAmountInvalid
                         : null,
                   ),
-                  // Un nom retapé ne désigne plus la fiche choisie.
-                  onChanged: (_) {
-                    if (_donorId != null) setState(() => _donorId = null);
-                  },
-                  validator: (String? value) =>
-                      value!.trim().isEmpty && _donorId == null
+                  gap,
+                  Text(l10n.donationCurrencyLabel, style: textTheme.labelLarge),
+                  const SizedBox(height: 8),
+                  SegmentedButton<CurrencyCode>(
+                    segments: <ButtonSegment<CurrencyCode>>[
+                      for (final CurrencyCode currency in CurrencyCode.values)
+                        ButtonSegment<CurrencyCode>(
+                          value: currency,
+                          label: Text(currency.code),
+                        ),
+                    ],
+                    selected: <CurrencyCode>{_currency},
+                    onSelectionChanged: (Set<CurrencyCode> selection) =>
+                        setState(() => _currency = selection.first),
+                  ),
+                  gap,
+                  Text(l10n.donationTypeLabel, style: textTheme.labelLarge),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      for (final DonationType type in DonationType.values)
+                        ChoiceChip(
+                          label: Text(donationTypeLabel(l10n, type)),
+                          selected: _type == type,
+                          onSelected: (_) => setState(() => _type = type),
+                        ),
+                    ],
+                  ),
+                  gap,
+                  DropdownButtonFormField<PaymentMethod?>(
+                    initialValue: _paymentMethod,
+                    decoration: InputDecoration(
+                      labelText: l10n.paymentMethodLabel,
+                    ),
+                    items: <DropdownMenuItem<PaymentMethod?>>[
+                      DropdownMenuItem<PaymentMethod?>(
+                        child: Text(l10n.notProvided),
+                      ),
+                      for (final PaymentMethod method in PaymentMethod.values)
+                        DropdownMenuItem<PaymentMethod?>(
+                          value: method,
+                          child: Text(paymentMethodLabel(l10n, method)),
+                        ),
+                    ],
+                    onChanged: (PaymentMethod? value) => _paymentMethod = value,
+                  ),
+                  gap,
+                  DateField(
+                    label: l10n.donationDateLabel,
+                    value: _date,
+                    clearable: false,
+                    onChanged: (DateTime? value) => setState(() {
+                      _date = value!;
+                      _dateChanged = true;
+                    }),
+                  ),
+                  const SizedBox(height: 8),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    value: _isAnonymous,
+                    onChanged: (bool value) =>
+                        setState(() => _isAnonymous = value),
+                    title: Text(l10n.donationAnonymousLabel),
+                    subtitle: Text(l10n.donationAnonymousHelper),
+                  ),
+                  if (canChooseDonor && !_isAnonymous) ...<Widget>[
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _donorController,
+                      maxLength: 200,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: InputDecoration(
+                        labelText: l10n.donationDonorLabel,
+                        counterText: '',
+                        helperText: _donorId == null
+                            ? l10n.donationDonorHelper
+                            : l10n.donationDonorLinked,
+                        suffixIcon: canViewMemberDirectory(role)
+                            ? IconButton(
+                                tooltip: l10n.memberPickTooltip,
+                                icon: const Icon(Icons.person_search_outlined),
+                                onPressed: _pickDonor,
+                              )
+                            : null,
+                      ),
+                      // Un nom retapé ne désigne plus la fiche choisie.
+                      onChanged: (_) {
+                        if (_donorId != null) setState(() => _donorId = null);
+                      },
+                      validator: (String? value) =>
+                          value!.trim().isEmpty && _donorId == null
                           ? l10n.donationDonorRequired
                           : null,
-                ),
-              ],
-              gap,
-              TextFormField(
-                controller: _notesController,
-                maxLines: 3,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: l10n.donationNotesLabel,
-                  hintText: l10n.donationNotesHint,
-                ),
+                    ),
+                  ],
+                  gap,
+                  TextFormField(
+                    controller: _notesController,
+                    maxLines: 3,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: l10n.donationNotesLabel,
+                      hintText: l10n.donationNotesHint,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 28),
               FilledButton.icon(

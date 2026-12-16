@@ -1,3 +1,4 @@
+import 'package:man_digital/core/widgets/form_columns.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/utils/format.dart';
@@ -59,12 +60,14 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
   void initState() {
     super.initState();
     final FinancialTransactionModel? entry = widget.entry;
-    _amountController =
-        TextEditingController(text: entry?.amount.toStringAsFixed(2));
+    _amountController = TextEditingController(
+      text: entry?.amount.toStringAsFixed(2),
+    );
     _categoryController = TextEditingController(text: entry?.category);
     _descriptionController = TextEditingController(text: entry?.description);
-    _referenceController =
-        TextEditingController(text: _isEdit ? entry?.reference : null);
+    _referenceController = TextEditingController(
+      text: _isEdit ? entry?.reference : null,
+    );
     _projectController = TextEditingController(text: entry?.projectLabel);
     _direction = entry?.direction ?? TransactionDirection.entree;
     _currency = entry?.currency ?? CurrencyCode.usd;
@@ -88,8 +91,9 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
-    final FinancialTransactionsNotifier notifier =
-        ref.read(transactionsProvider.notifier);
+    final FinancialTransactionsNotifier notifier = ref.read(
+      transactionsProvider.notifier,
+    );
     final double amount = parseAmount(_amountController.text)!;
     final String category = _categoryController.text.trim();
     final String description = _descriptionController.text.trim();
@@ -166,12 +170,14 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
           in ref.watch(donationsProvider).value ?? const <DonationModel>[])
         if (_isEdit && donation.id == widget.entry!.sourceDonationId) donation,
     ];
-    final bool donationKnown =
-        donations.any((DonationModel d) => d.id == _sourceDonationId);
+    final bool donationKnown = donations.any(
+      (DonationModel d) => d.id == _sourceDonationId,
+    );
     final List<DepartmentModel> departments =
         ref.watch(departmentsProvider).value ?? const <DepartmentModel>[];
-    final bool departmentKnown =
-        departments.any((DepartmentModel d) => d.id == _departmentId);
+    final bool departmentKnown = departments.any(
+      (DepartmentModel d) => d.id == _departmentId,
+    );
     final Set<String> categories = <String>{
       for (final FinancialTransactionModel item
           in ref.watch(transactionsProvider).value ??
@@ -215,147 +221,154 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
                 selected: <TransactionDirection>{_direction},
                 onSelectionChanged: (Set<TransactionDirection> value) =>
                     setState(() {
-                  _direction = value.first;
-                  if (_direction == TransactionDirection.sortie) {
-                    _sourceDonationId = null;
-                  }
-                }),
+                      _direction = value.first;
+                      if (_direction == TransactionDirection.sortie) {
+                        _sourceDonationId = null;
+                      }
+                    }),
               ),
               gap,
-              TextFormField(
-                controller: _amountController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration:
-                    InputDecoration(labelText: l10n.donationAmountLabel),
-                validator: (String? value) => parseAmount(value) == null
-                    ? l10n.donationAmountInvalid
-                    : null,
-              ),
-              gap,
-              SegmentedButton<CurrencyCode>(
-                segments: <ButtonSegment<CurrencyCode>>[
-                  ButtonSegment<CurrencyCode>(
-                    value: CurrencyCode.usd,
-                    label: Text(l10n.currencyUsd),
-                  ),
-                  ButtonSegment<CurrencyCode>(
-                    value: CurrencyCode.cdf,
-                    label: Text(l10n.currencyCdf),
-                  ),
-                ],
-                selected: <CurrencyCode>{_currency},
-                onSelectionChanged: (Set<CurrencyCode> value) =>
-                    setState(() => _currency = value.first),
-              ),
-              gap,
-              DateField(
-                label: l10n.operationDateLabel,
-                value: _date,
-                clearable: false,
-                onChanged: (DateTime? value) => setState(() {
-                  _date = value!;
-                  _dateChanged = true;
-                }),
-              ),
-              gap,
-              TextFormField(
-                controller: _categoryController,
-                maxLength: 100,
-                decoration: InputDecoration(
-                  labelText: l10n.treasuryCategoryLabel,
-                  counterText: '',
-                  suffixIcon: categories.isEmpty
-                      ? null
-                      : PopupMenuButton<String>(
-                          icon: const Icon(Icons.arrow_drop_down),
-                          onSelected: (String value) =>
-                              _categoryController.text = value,
-                          itemBuilder: (_) => <PopupMenuEntry<String>>[
-                            for (final String category in categories)
-                              PopupMenuItem<String>(
-                                value: category,
-                                child: Text(category),
-                              ),
-                          ],
-                        ),
-                ),
-                validator: (String? value) => value!.trim().isEmpty
-                    ? l10n.treasuryCategoryRequired
-                    : null,
-              ),
-              gap,
-              TextFormField(
-                controller: _descriptionController,
-                decoration:
-                    InputDecoration(labelText: l10n.treasuryDescriptionLabel),
-                validator: (String? value) => value!.trim().isEmpty
-                    ? l10n.treasuryDescriptionRequired
-                    : null,
-              ),
-              gap,
-              TextFormField(
-                controller: _referenceController,
-                maxLength: 100,
-                decoration: InputDecoration(
-                  labelText: l10n.treasuryReferenceLabel,
-                  counterText: '',
-                ),
-              ),
-              gap,
-              DropdownButtonFormField<String?>(
-                key: ValueKey<String>('departement-$departmentKnown'),
-                initialValue: departmentKnown ? _departmentId : null,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: l10n.operationDepartmentLabel,
-                ),
-                items: <DropdownMenuItem<String?>>[
-                  DropdownMenuItem<String?>(child: Text(l10n.optionNone)),
-                  for (final DepartmentModel department in departments)
-                    DropdownMenuItem<String?>(
-                      value: department.id,
-                      child: Text(department.name),
+              FormColumns(
+                children: <Widget>[
+                  TextFormField(
+                    controller: _amountController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
-                ],
-                onChanged: (String? value) => _departmentId = value,
-              ),
-              gap,
-              TextFormField(
-                controller: _projectController,
-                maxLength: 150,
-                decoration: InputDecoration(
-                  labelText: l10n.operationProjectLabel,
-                  counterText: '',
-                ),
-              ),
-              if (_direction == TransactionDirection.entree) ...<Widget>[
-                gap,
-                DropdownButtonFormField<String?>(
-                  key: ValueKey<String>('don-$donationKnown'),
-                  initialValue: donationKnown ? _sourceDonationId : null,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: l10n.treasuryLinkDonationLabel,
-                    helperText: donations.isEmpty
-                        ? l10n.treasuryNoConfirmedDonations
+                    decoration: InputDecoration(
+                      labelText: l10n.donationAmountLabel,
+                    ),
+                    validator: (String? value) => parseAmount(value) == null
+                        ? l10n.donationAmountInvalid
                         : null,
                   ),
-                  items: <DropdownMenuItem<String?>>[
-                    DropdownMenuItem<String?>(child: Text(l10n.optionNone)),
-                    for (final DonationModel donation in donations)
-                      DropdownMenuItem<String?>(
-                        value: donation.id,
-                        child: Text(
-                          '${formatDate(donation.createdAt)} · '
-                          '${donationTypeLabel(l10n, donation.type)} · '
-                          '${donation.formattedAmount}',
-                        ),
+                  gap,
+                  SegmentedButton<CurrencyCode>(
+                    segments: <ButtonSegment<CurrencyCode>>[
+                      ButtonSegment<CurrencyCode>(
+                        value: CurrencyCode.usd,
+                        label: Text(l10n.currencyUsd),
                       ),
+                      ButtonSegment<CurrencyCode>(
+                        value: CurrencyCode.cdf,
+                        label: Text(l10n.currencyCdf),
+                      ),
+                    ],
+                    selected: <CurrencyCode>{_currency},
+                    onSelectionChanged: (Set<CurrencyCode> value) =>
+                        setState(() => _currency = value.first),
+                  ),
+                  gap,
+                  DateField(
+                    label: l10n.operationDateLabel,
+                    value: _date,
+                    clearable: false,
+                    onChanged: (DateTime? value) => setState(() {
+                      _date = value!;
+                      _dateChanged = true;
+                    }),
+                  ),
+                  gap,
+                  TextFormField(
+                    controller: _categoryController,
+                    maxLength: 100,
+                    decoration: InputDecoration(
+                      labelText: l10n.treasuryCategoryLabel,
+                      counterText: '',
+                      suffixIcon: categories.isEmpty
+                          ? null
+                          : PopupMenuButton<String>(
+                              icon: const Icon(Icons.arrow_drop_down),
+                              onSelected: (String value) =>
+                                  _categoryController.text = value,
+                              itemBuilder: (_) => <PopupMenuEntry<String>>[
+                                for (final String category in categories)
+                                  PopupMenuItem<String>(
+                                    value: category,
+                                    child: Text(category),
+                                  ),
+                              ],
+                            ),
+                    ),
+                    validator: (String? value) => value!.trim().isEmpty
+                        ? l10n.treasuryCategoryRequired
+                        : null,
+                  ),
+                  gap,
+                  TextFormField(
+                    controller: _descriptionController,
+                    decoration: InputDecoration(
+                      labelText: l10n.treasuryDescriptionLabel,
+                    ),
+                    validator: (String? value) => value!.trim().isEmpty
+                        ? l10n.treasuryDescriptionRequired
+                        : null,
+                  ),
+                  gap,
+                  TextFormField(
+                    controller: _referenceController,
+                    maxLength: 100,
+                    decoration: InputDecoration(
+                      labelText: l10n.treasuryReferenceLabel,
+                      counterText: '',
+                    ),
+                  ),
+                  gap,
+                  DropdownButtonFormField<String?>(
+                    key: ValueKey<String>('departement-$departmentKnown'),
+                    initialValue: departmentKnown ? _departmentId : null,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.operationDepartmentLabel,
+                    ),
+                    items: <DropdownMenuItem<String?>>[
+                      DropdownMenuItem<String?>(child: Text(l10n.optionNone)),
+                      for (final DepartmentModel department in departments)
+                        DropdownMenuItem<String?>(
+                          value: department.id,
+                          child: Text(department.name),
+                        ),
+                    ],
+                    onChanged: (String? value) => _departmentId = value,
+                  ),
+                  gap,
+                  TextFormField(
+                    controller: _projectController,
+                    maxLength: 150,
+                    decoration: InputDecoration(
+                      labelText: l10n.operationProjectLabel,
+                      counterText: '',
+                    ),
+                  ),
+                  if (_direction == TransactionDirection.entree) ...<Widget>[
+                    gap,
+                    DropdownButtonFormField<String?>(
+                      key: ValueKey<String>('don-$donationKnown'),
+                      initialValue: donationKnown ? _sourceDonationId : null,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.treasuryLinkDonationLabel,
+                        helperText: donations.isEmpty
+                            ? l10n.treasuryNoConfirmedDonations
+                            : null,
+                      ),
+                      items: <DropdownMenuItem<String?>>[
+                        DropdownMenuItem<String?>(child: Text(l10n.optionNone)),
+                        for (final DonationModel donation in donations)
+                          DropdownMenuItem<String?>(
+                            value: donation.id,
+                            child: Text(
+                              '${formatDate(donation.createdAt)} · '
+                              '${donationTypeLabel(l10n, donation.type)} · '
+                              '${donation.formattedAmount}',
+                            ),
+                          ),
+                      ],
+                      onChanged: (String? value) => _sourceDonationId = value,
+                    ),
                   ],
-                  onChanged: (String? value) => _sourceDonationId = value,
-                ),
-              ],
+                ],
+              ),
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: _isSaving ? null : _submit,
