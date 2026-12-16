@@ -14,6 +14,7 @@ import 'package:man_digital/features/finance/widgets/finance_labels.dart';
 import 'package:man_digital/features/finance/widgets/operation_detail_sheet.dart';
 import 'package:man_digital/features/finance/widgets/operation_form_sheet.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/theme/app_colors.dart';
 
 /// Tableau de bord trésorier, protégé par RBAC.
 class TreasurerDashboardScreen extends ConsumerStatefulWidget {
@@ -269,6 +270,7 @@ class _CurrencyCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
     final ColorScheme colors = theme.colorScheme;
+    final AppPalette palette = AppPalette.of(context);
     final CurrencyCode currency = summary.currency;
     String money(double amount) =>
         hidden ? hiddenAmount : formatMoney(amount, currency);
@@ -294,17 +296,17 @@ class _CurrencyCard extends StatelessWidget {
             _SummaryLine(
               label: l10n.treasuryConfirmedNotCashed,
               value: money(summary.confirmedNotCashed),
-              color: Colors.teal,
+              color: palette.info,
             ),
             _SummaryLine(
               label: l10n.treasuryManualEntries,
               value: money(summary.manualEntries),
-              color: Colors.green.shade700,
+              color: palette.success.withValues(alpha: 0.8),
             ),
             _SummaryLine(
               label: l10n.treasuryEntries,
               value: money(summary.entries),
-              color: Colors.green.shade800,
+              color: palette.success,
             ),
             _SummaryLine(
               label: l10n.treasuryExits,
@@ -372,7 +374,7 @@ class _OperationTile extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final bool isEntry = entry.isEntry;
     final Color color =
-        isEntry ? Colors.green.shade700 : theme.colorScheme.error;
+        isEntry ? AppPalette.of(context).success : theme.colorScheme.error;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,

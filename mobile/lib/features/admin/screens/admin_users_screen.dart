@@ -13,6 +13,7 @@ import 'package:man_digital/features/members/models/member_model.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/features/members/widgets/member_picker.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/theme/app_colors.dart';
 
 /// Comptes et rôles, lus et écrits sur le serveur (super administrateur).
 final adminUsersProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
@@ -102,7 +103,9 @@ class AdminUsersScreen extends ConsumerWidget {
                   active
                       ? Icons.verified_user_outlined
                       : Icons.person_off_outlined,
-                  color: active ? Colors.teal : Colors.grey,
+                  color: active
+                      ? AppPalette.of(context).success
+                      : Theme.of(context).colorScheme.outline,
                 ),
                 title: Text((account['phone_number'] ?? '').toString()),
                 subtitle: Text(
