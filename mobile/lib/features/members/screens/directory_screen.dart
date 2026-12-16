@@ -22,12 +22,17 @@ class DirectoryScreen extends ConsumerStatefulWidget {
 }
 
 class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
-  late final TextEditingController _search =
-      TextEditingController(text: ref.read(memberSearchQueryProvider));
+  late final TextEditingController _search;
   late MemberStatus? _status = widget.initialStatus == null
       ? null
       : MemberStatus.fromValue(widget.initialStatus!);
   bool _showDeleted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _search = TextEditingController(text: ref.read(memberSearchQueryProvider));
+  }
 
   @override
   void dispose() {
