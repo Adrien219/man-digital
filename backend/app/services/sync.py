@@ -24,7 +24,7 @@ from app.models.finance import (
     FinancialTransaction,
     TransactionDirection,
 )
-from app.models.group import Group
+from app.models.group import Group, GroupMembership
 from app.models.member import Family, Member
 from app.models.user import User, UserRole
 from app.schemas.sync import (
@@ -33,6 +33,7 @@ from app.schemas.sync import (
     EntityType,
     FamilyPayload,
     MemberPayload,
+    MembershipPayload,
     SyncOperation,
     TransactionPayload,
 )
@@ -74,8 +75,11 @@ class EntityHandler:
     def creation_defaults(self, user: User) -> dict[str, Any]:
         return {}
 
-    def update_values(self, row: Any, data: dict[str, Any]) -> dict[str, Any]:
+    def update_values(self, user: User, row: Any, data: dict[str, Any]) -> dict[str, Any]:
         return data
+
+    def check_editable(self, row: Any) -> None:
+        """Refuse la modification d'une fiche verrouillée."""
 
     def audit_user_id(self, user: User, row: Any) -> uuid.UUID | None:
         return user.id
@@ -93,7 +97,7 @@ class MemberHandler(EntityHandler):
     def can_write(self, user: User, entity_id: uuid.UUID, operation: str) -> bool:
         if user.role in STAFF_ROLES:
             return True
-        return operation != "soft_delete" and user.member_id == entity_id
+        return operation in {"create", "update"} and user.member_id == entity_id
 
     def check(
         self, db: Session, user: User, row: Any | None, data: dict[str, Any], entity_id: uuid.UUID
@@ -143,6 +147,37 @@ class DepartmentHandler(EntityHandler):
             raise RejectedError("Un département porte déjà ce nom.")
 
 
+class MembershipHandler(EntityHandler):
+    model = GroupMembership
+    payload = MembershipPayload
+
+    def visible(self, user: User) -> ColumnElement[bool]:
+        if user.role in STAFF_ROLES:
+            return true()
+        return GroupMembership.member_id == user.member_id if user.member_id else false()
+
+    def can_write(self, user: User, entity_id: uuid.UUID, operation: str) -> bool:
+        return user.role in STAFF_ROLES
+
+    def check(
+        self, db: Session, user: User, row: Any | None, data: dict[str, Any], entity_id: uuid.UUID
+    ) -> None:
+        duplicate = db.execute(
+            select(GroupMembership.id).where(
+                GroupMembership.deleted_at.is_(None),
+                GroupMembership.id != entity_id,
+                GroupMembership.group_id == data["group_id"],
+                GroupMembership.member_id == data["member_id"],
+            )
+        ).first()
+        if duplicate:
+            raise RejectedError("Ce membre fait déjà partie du département.")
+
+    def update_values(self, user: User, row: Any, data: dict[str, Any]) -> dict[str, Any]:
+        # Une appartenance se retire ou se rétablit, elle ne change pas de membre.
+        return {}
+
+
 class DonationHandler(EntityHandler):
     model = Donation
     payload = DonationPayload
@@ -167,8 +202,13 @@ class DonationHandler(EntityHandler):
         # Seul le webhook de paiement pourra confirmer un don.
         return {"status": DonationStatus.INITIE.value}
 
-    def update_values(self, row: Any, data: dict[str, Any]) -> dict[str, Any]:
-        return {}
+    def update_values(self, user: User, row: Any, data: dict[str, Any]) -> dict[str, Any]:
+        # Un membre peut renvoyer une création déjà reçue, jamais modifier un don.
+        return _without_same_date(row, data) if user.role in TREASURY_ROLES else {}
+
+    def check_editable(self, row: Any) -> None:
+        if row.status != DonationStatus.INITIE.value:
+            raise RejectedError("Un don confirmé ou échoué ne peut plus être modifié.")
 
     def audit_user_id(self, user: User, row: Any) -> uuid.UUID | None:
         # Le journal ne doit pas révéler l'auteur d'un don anonyme.
@@ -193,8 +233,7 @@ class TransactionHandler(EntityHandler):
         donation_id = data["source_donation_id"]
         if donation_id is None:
             return
-        direction = row.direction if row else data["direction"]
-        if direction != TransactionDirection.ENTREE.value:
+        if data["direction"] != TransactionDirection.ENTREE.value:
             raise RejectedError("Seule une entrée peut être rattachée à un don.")
         donation = db.get(Donation, donation_id)
         if (
@@ -216,20 +255,26 @@ class TransactionHandler(EntityHandler):
     def creation_defaults(self, user: User) -> dict[str, Any]:
         return {"recorded_by_user_id": user.id}
 
-    def update_values(self, row: Any, data: dict[str, Any]) -> dict[str, Any]:
-        # Une opération comptable est figée ; seul le rattachement à un don s'ajoute.
-        if row.source_donation_id is None and data["source_donation_id"] is not None:
-            return {"source_donation_id": data["source_donation_id"]}
-        return {}
+    def update_values(self, user: User, row: Any, data: dict[str, Any]) -> dict[str, Any]:
+        # L'ancienne version reste dans le journal d'audit.
+        return _without_same_date(row, data)
 
 
 HANDLERS: dict[EntityType, EntityHandler] = {
     EntityType.MEMBER: MemberHandler(),
     EntityType.FAMILY: FamilyHandler(),
     EntityType.DEPARTMENT: DepartmentHandler(),
+    EntityType.MEMBERSHIP: MembershipHandler(),
     EntityType.DONATION: DonationHandler(),
     EntityType.TRANSACTION: TransactionHandler(),
 }
+
+
+def _without_same_date(row: Any, data: dict[str, Any]) -> dict[str, Any]:
+    """Le mobile garde les dates à la seconde : un écart inférieur n'est pas une modification."""
+    if abs(row.created_at - data["created_at"]) < timedelta(seconds=1):
+        return {key: value for key, value in data.items() if key != "created_at"}
+    return data
 
 
 def _serialize(row: Any) -> dict[str, Any]:
@@ -309,7 +354,7 @@ def _apply(
 
     data = _validate(handler, operation.payload)
     if row is None:
-        if operation.operation == "update":
+        if operation.operation != "create":
             raise RejectedError("Fiche introuvable sur le serveur.")
         handler.check(db, user, None, data, entity_id)
         row = handler.model(id=entity_id, **data, **handler.creation_defaults(user))
@@ -320,21 +365,27 @@ def _apply(
         return
 
     # Une création déjà reçue (réponse perdue) est traitée comme une mise à jour.
-    values = handler.update_values(row, data)
+    values = handler.update_values(user, row, data)
     changed = {key: value for key, value in values.items() if getattr(row, key) != value}
-    if not changed:
+    restoring = operation.operation == "restore" and row.deleted_at is not None
+    if not changed and not restoring:
         return
-    if row.deleted_at is not None or _modified_by_someone_else(
+    if (row.deleted_at is not None and not restoring) or _modified_by_someone_else(
         db, row=row, user=user, last_sync_at=last_sync_at
     ):
         raise ConflictError
+    if changed:
+        handler.check_editable(row)
     handler.check(db, user, row, data, entity_id)
     before = _serialize(row)
     for key, value in changed.items():
         setattr(row, key, value)
+    if restoring:
+        row.deleted_at = None
     db.flush()
     db.refresh(row)
-    _audit(db, user_id=user.id, action="update", row=row, before=before)
+    action = "restore" if restoring else "update"
+    _audit(db, user_id=user.id, action=action, row=row, before=before)
 
 
 def _apply_isolated(

@@ -22,6 +22,25 @@ class Group(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"), default=True)
 
 
+class GroupMembership(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
+    """Appartenance d'un membre à un département."""
+
+    __tablename__ = "group_memberships"
+    __table_args__ = (
+        Index("ix_group_memberships_member_id", "member_id"),
+        Index(
+            "uq_group_memberships_active",
+            "group_id",
+            "member_id",
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL"),
+        ),
+    )
+
+    group_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("groups.id"))
+    member_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("members.id"))
+
+
 Index(
     "uq_groups_name_active",
     func.lower(Group.name),

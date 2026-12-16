@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-from app.models.finance import Currency, DonationType, TransactionDirection
+from app.models.finance import Currency, DonationType, PaymentMethod, TransactionDirection
 from app.models.member import MemberStatus
 
 
@@ -14,6 +14,7 @@ class EntityType(StrEnum):
     MEMBER = "member"
     FAMILY = "family"
     DEPARTMENT = "department"
+    MEMBERSHIP = "membership"
     DONATION = "donation"
     TRANSACTION = "transaction"
 
@@ -22,7 +23,8 @@ class SyncOperation(BaseModel):
     op_id: str = Field(min_length=1, max_length=64)
     entity_type: EntityType
     entity_id: uuid.UUID
-    operation: Literal["create", "update", "soft_delete"]
+    # `restore` annule une suppression et applique en même temps la version envoyée.
+    operation: Literal["create", "update", "soft_delete", "restore"]
     payload: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -76,6 +78,11 @@ class DepartmentPayload(_Payload):
     is_active: bool = True
 
 
+class MembershipPayload(_Payload):
+    group_id: uuid.UUID
+    member_id: uuid.UUID
+
+
 class DonationPayload(_Payload):
     """Le statut et le numéro de reçu envoyés par le mobile sont ignorés."""
 
@@ -84,6 +91,7 @@ class DonationPayload(_Payload):
     amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
     currency: Currency
     type: DonationType
+    payment_method: PaymentMethod | None = None
     notes: str | None = None
     created_at: AwareDatetime
 
