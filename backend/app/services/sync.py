@@ -22,6 +22,7 @@ from app.models.finance import (
     Donation,
     DonationStatus,
     FinancialTransaction,
+    PaymentMethod,
     TransactionDirection,
 )
 from app.models.group import Group, GroupMembership
@@ -38,6 +39,12 @@ from app.schemas.sync import (
     TransactionPayload,
 )
 from app.services.members import STAFF_ROLES
+
+
+def _receipt_number() -> str:
+    """Numéro de reçu : date du jour et suffixe aléatoire, unique par contrainte en base."""
+    return f"REC-{datetime.now(UTC):%Y%m%d}-{uuid.uuid4().hex[:8].upper()}"
+
 
 TREASURY_ROLES = {UserRole.SUPER_ADMIN.value, UserRole.PASTOR.value, UserRole.TREASURER.value}
 LEADER_ASSIGN_ROLES = {UserRole.SUPER_ADMIN.value, UserRole.PASTOR.value}
@@ -72,7 +79,7 @@ class EntityHandler:
     ) -> None:
         """Contrôles métier avant création (`row` vide) ou mise à jour."""
 
-    def creation_defaults(self, user: User) -> dict[str, Any]:
+    def creation_defaults(self, user: User, data: dict[str, Any]) -> dict[str, Any]:
         return {}
 
     def update_values(self, user: User, row: Any, data: dict[str, Any]) -> dict[str, Any]:
@@ -198,8 +205,11 @@ class DonationHandler(EntityHandler):
         if data["donor_id"] != user.member_id:
             raise RejectedError("Vous ne pouvez enregistrer un don qu'à votre nom.")
 
-    def creation_defaults(self, user: User) -> dict[str, Any]:
-        # Seul le webhook de paiement pourra confirmer un don.
+    def creation_defaults(self, user: User, data: dict[str, Any]) -> dict[str, Any]:
+        # Le webhook de paiement confirme les dons en ligne. Un don en espèces saisi
+        # par la trésorerie est confirmé tout de suite, avec son numéro de reçu.
+        if user.role in TREASURY_ROLES and data.get("payment_method") == PaymentMethod.ESPECES:
+            return {"status": DonationStatus.CONFIRME.value, "receipt_number": _receipt_number()}
         return {"status": DonationStatus.INITIE.value}
 
     def update_values(self, user: User, row: Any, data: dict[str, Any]) -> dict[str, Any]:
@@ -252,7 +262,7 @@ class TransactionHandler(EntityHandler):
         if already_linked:
             raise RejectedError("Ce don est déjà encaissé.")
 
-    def creation_defaults(self, user: User) -> dict[str, Any]:
+    def creation_defaults(self, user: User, data: dict[str, Any]) -> dict[str, Any]:
         return {"recorded_by_user_id": user.id}
 
     def update_values(self, user: User, row: Any, data: dict[str, Any]) -> dict[str, Any]:
@@ -357,7 +367,7 @@ def _apply(
         if operation.operation != "create":
             raise RejectedError("Fiche introuvable sur le serveur.")
         handler.check(db, user, None, data, entity_id)
-        row = handler.model(id=entity_id, **data, **handler.creation_defaults(user))
+        row = handler.model(id=entity_id, **data, **handler.creation_defaults(user, data))
         db.add(row)
         db.flush()
         db.refresh(row)

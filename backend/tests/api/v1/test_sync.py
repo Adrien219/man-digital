@@ -496,3 +496,23 @@ def test_membres_d_un_departement(
     body = _sync(db_client, _op("membership", "soft_delete", membership_id))
     assert _statuses(body) == ["rejected"]
     assert [m["id"] for m in body["changes"]["membership"]] == [membership_id]
+
+
+def test_don_en_especes_confirme_par_la_tresorerie(
+    db_client: TestClient, db_session: Session, login_as: LoginAs
+) -> None:
+    login_as(UserRole.TREASURER)
+    cash_id, online_id = uuid.uuid4(), uuid.uuid4()
+    body = _sync(
+        db_client,
+        _op("donation", "create", str(cash_id), **_donation(payment_method="especes")),
+        _op("donation", "create", str(online_id), **_donation(payment_method="mpesa")),
+    )
+    assert _statuses(body) == ["applied", "applied"]
+    cash = db_session.get(Donation, cash_id)
+    online = db_session.get(Donation, online_id)
+    assert cash is not None and online is not None
+    assert cash.status == "confirme"
+    assert cash.receipt_number and cash.receipt_number.startswith("REC-")
+    assert online.status == "initie"
+    assert online.receipt_number is None
