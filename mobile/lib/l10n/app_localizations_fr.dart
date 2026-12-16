@@ -13,7 +13,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Centre d\'Évangélisation et de Discipolat Le Chandelier';
 
   @override
-  String get appShortName => 'CEDC Le Chandelier';
+  String get appShortName => 'C.E.D.C Le Chandelier';
 
   @override
   String get homeWelcome =>

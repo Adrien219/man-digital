@@ -7,7 +7,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: ManDigitalApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text('CEDC Le Chandelier'), findsOneWidget);
+    expect(find.text('C.E.D.C Le Chandelier'), findsOneWidget);
     expect(
       find.text("Bienvenue au Centre d'Évangélisation et de Discipolat Le Chandelier"),
       findsOneWidget,

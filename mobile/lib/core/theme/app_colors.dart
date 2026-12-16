@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Charte graphique du CEDC Le Chandelier : noir profond et or, avec quatre teintes
+/// Charte graphique du C.E.D.C Le Chandelier : noir profond et or, avec quatre teintes
 /// complémentaires réservées aux états (succès, information, alerte, erreur).
 class AppColors {
   AppColors._();

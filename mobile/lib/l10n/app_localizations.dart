@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// Nom court pour l'en-tête
   ///
   /// In fr, this message translates to:
-  /// **'CEDC Le Chandelier'**
+  /// **'C.E.D.C Le Chandelier'**
   String get appShortName;
 
   /// Message de bienvenue de l'écran d'accueil
