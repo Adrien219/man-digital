@@ -57,6 +57,7 @@ class TreasurerDashboardScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           await ref.read(transactionsProvider.notifier).refresh();
+          ref.invalidate(linkableDonationsProvider);
           ref.invalidate(treasurySummaryProvider);
         },
         child: ListView(
@@ -195,6 +196,8 @@ class _OperationTile extends StatelessWidget {
     final sign = isEntry ? '+' : '-';
     final subtitle = <String>[
       _formatDate(entry.createdAt),
+      if (entry.sourceDonationId != null && entry.sourceDonationId!.isNotEmpty)
+        l10n.treasuryLinkedDonationInfo(entry.sourceDonationId!),
       if (entry.isPendingSync) l10n.syncPendingLabel,
     ].join(' • ');
 
@@ -233,6 +236,7 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
 
   TransactionDirection _direction = TransactionDirection.entree;
   CurrencyCode _currency = CurrencyCode.usd;
+  String? _sourceDonationId;
   bool _isSaving = false;
 
   @override
@@ -257,7 +261,9 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
             currency: _currency,
             description: _descriptionController.text.trim(),
             reference: _referenceController.text,
+            sourceDonationId: _sourceDonationId,
           );
+      ref.invalidate(linkableDonationsProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.treasurySavedOffline)));
       Navigator.of(context).pop();
@@ -278,6 +284,7 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
+    final linkableAsync = ref.watch(linkableDonationsProvider);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Padding(
@@ -297,7 +304,12 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
                   ButtonSegment<TransactionDirection>(value: TransactionDirection.sortie, label: Text(l10n.treasuryDirectionOut), icon: const Icon(Icons.north_east)),
                 ],
                 selected: <TransactionDirection>{_direction},
-                onSelectionChanged: (Set<TransactionDirection> value) => setState(() => _direction = value.first),
+                onSelectionChanged: (Set<TransactionDirection> value) => setState(() {
+                      _direction = value.first;
+                      if (_direction == TransactionDirection.sortie) {
+                        _sourceDonationId = null;
+                      }
+                    }),
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -315,6 +327,29 @@ class _OperationFormSheetState extends ConsumerState<_OperationFormSheet> {
                 selected: <CurrencyCode>{_currency},
                 onSelectionChanged: (Set<CurrencyCode> value) => setState(() => _currency = value.first),
               ),
+              if (_direction == TransactionDirection.entree) ...<Widget>[
+                const SizedBox(height: 12),
+                linkableAsync.when(
+                  loading: () => const LinearProgressIndicator(),
+                  error: (_, __) => Text(l10n.financeGenericError),
+                  data: (donations) => DropdownButtonFormField<String?>(
+                    initialValue: _sourceDonationId,
+                    decoration: InputDecoration(
+                      labelText: l10n.treasuryLinkDonationLabel,
+                      border: const OutlineInputBorder(),
+                    ),
+                    items: <DropdownMenuItem<String?>>[
+                      const DropdownMenuItem<String?>(value: null, child: Text('—')),
+                      for (final d in donations)
+                        DropdownMenuItem<String?>(
+                          value: d.id,
+                          child: Text('${d.id} · ${d.amount.toStringAsFixed(2)} ${d.currency.code}'),
+                        ),
+                    ],
+                    onChanged: (value) => setState(() => _sourceDonationId = value),
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               TextFormField(
                 controller: _categoryController,

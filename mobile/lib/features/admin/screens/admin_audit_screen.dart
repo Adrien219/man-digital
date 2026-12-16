@@ -25,10 +25,10 @@ class AdminAuditScreen extends ConsumerWidget {
     final logsAsync = ref.watch(auditLogsProvider);
     final isOfflineToken = ref.watch(authProvider).accessToken == 'offline-token' || ref.watch(authProvider).accessToken == null;
     if (user == null || !canViewDirectory(user.role)) {
-      return Scaffold(appBar: AppBar(title: const Text('Journal d\'audit')), body: Center(child: Text(l10n.roleAccessDenied)));
+      return Scaffold(appBar: AppBar(title: Text(l10n.adminAuditTitle)), body: Center(child: Text(l10n.roleAccessDenied)));
     }
     return Scaffold(
-      appBar: AppBar(title: const Text("Journal d'audit"), actions: [
+      appBar: AppBar(title: Text(l10n.adminAuditTitle), actions: [
         IconButton(onPressed: () => ref.invalidate(auditLogsProvider), icon: const Icon(Icons.refresh)),
       ]),
       body: logsAsync.when(
@@ -38,9 +38,7 @@ class AdminAuditScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  isOfflineToken
-                      ? "Aucune connexion API active. Le journal d'audit serveur n'est pas disponible hors ligne.\nUtilisez le Journal d'audit local (accueil) pour les actions enregistrées sur cet appareil."
-                      : "Aucune entrée d'audit chargée depuis l'API.",
+                  isOfflineToken ? l10n.adminAuditOfflineEmpty : l10n.adminAuditApiEmpty,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -56,7 +54,7 @@ class AdminAuditScreen extends ConsumerWidget {
                 child: ListTile(
                   leading: const Icon(Icons.history),
                   title: Text('${a['action']} · ${a['table_name']}'),
-                  subtitle: Text('Entité: ${a['entity_id'] ?? '-'}\n${a['created_at'] ?? ''}'),
+                  subtitle: Text(l10n.adminAuditEntity((a['entity_id'] ?? '-').toString(), (a['created_at'] ?? '').toString())),
                   isThreeLine: true,
                 ),
               );
@@ -68,7 +66,7 @@ class AdminAuditScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              "Journal d'audit serveur indisponible (hors ligne ou API inaccessible).\nUtilisez le Journal d'audit local depuis l'accueil.\n\nDétail: ${e is DioException ? (e.message ?? e.type.name) : e}",
+              l10n.adminAuditUnavailable(e is DioException ? (e.message ?? e.type.name) : '$e'),
               textAlign: TextAlign.center,
             ),
           ),

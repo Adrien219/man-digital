@@ -20,6 +20,7 @@ class _DepartmentFormScreenState extends ConsumerState<DepartmentFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _description = TextEditingController();
+  final _leaderId = TextEditingController();
   bool _isActive = true;
   bool _loading = false;
   bool _loaded = false;
@@ -28,6 +29,7 @@ class _DepartmentFormScreenState extends ConsumerState<DepartmentFormScreen> {
   void dispose() {
     _name.dispose();
     _description.dispose();
+    _leaderId.dispose();
     super.dispose();
   }
 
@@ -46,6 +48,7 @@ class _DepartmentFormScreenState extends ConsumerState<DepartmentFormScreen> {
           _loaded = true;
           _name.text = d.name;
           _description.text = d.description ?? '';
+          _leaderId.text = d.leaderMemberId ?? d.leaderUserId ?? '';
           _isActive = d.isActive;
         }
       });
@@ -70,6 +73,16 @@ class _DepartmentFormScreenState extends ConsumerState<DepartmentFormScreen> {
                 maxLines: 2,
               ),
               const SizedBox(height: 12),
+              TextFormField(
+                controller: _leaderId,
+                enabled: canAssignDepartmentLeader(user?.role),
+                decoration: InputDecoration(
+                  labelText: l10n.departmentLeaderIdLabel,
+                  helperText: l10n.departmentLeaderIdHint,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
               SwitchListTile(
                 value: _isActive,
                 onChanged: (v) => setState(() => _isActive = v),
@@ -87,6 +100,7 @@ class _DepartmentFormScreenState extends ConsumerState<DepartmentFormScreen> {
                                 id: widget.departmentId,
                                 name: _name.text,
                                 description: _description.text,
+                                leaderMemberId: _leaderId.text,
                                 isActive: _isActive,
                               );
                           if (!context.mounted) return;

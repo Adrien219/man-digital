@@ -25,10 +25,10 @@ class AdminUsersScreen extends ConsumerWidget {
     final usersAsync = ref.watch(adminUsersProvider);
     final isOfflineToken = ref.watch(authProvider).accessToken == 'offline-token' || ref.watch(authProvider).accessToken == null;
     if (user == null || !canViewDirectory(user.role)) {
-      return Scaffold(appBar: AppBar(title: const Text('Utilisateurs')), body: Center(child: Text(l10n.roleAccessDenied)));
+      return Scaffold(appBar: AppBar(title: Text(l10n.adminUsersShortTitle)), body: Center(child: Text(l10n.roleAccessDenied)));
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Utilisateurs & rôles'), actions: [
+      appBar: AppBar(title: Text(l10n.adminUsersTitle), actions: [
         IconButton(onPressed: () => ref.invalidate(adminUsersProvider), icon: const Icon(Icons.refresh)),
       ]),
       floatingActionButton: FloatingActionButton(
@@ -44,9 +44,7 @@ class AdminUsersScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  isOfflineToken
-                      ? "Gestion des utilisateurs/rôles indisponible hors ligne.\nConnectez-vous au backend (bouton « Se connecter ») pour gérer les comptes."
-                      : "Aucun utilisateur chargé depuis l'API.",
+                  isOfflineToken ? l10n.adminUsersOfflineEmpty : l10n.adminUsersApiEmpty,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -63,7 +61,10 @@ class AdminUsersScreen extends ConsumerWidget {
                 child: ListTile(
                   leading: Icon(active ? Icons.verified_user_outlined : Icons.person_off_outlined, color: active ? Colors.teal : Colors.grey),
                   title: Text((u['phone_number'] ?? '').toString()),
-                  subtitle: Text('Rôle: ${(u['role'] ?? '').toString()} · ${active ? 'Actif' : 'Inactif'}'),
+                  subtitle: Text(l10n.adminUserRoleStatus(
+                    (u['role'] ?? '').toString(),
+                    active ? l10n.adminUserActive : l10n.adminUserInactive,
+                  )),
                   trailing: IconButton(
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: () => _edit(context, ref, u),
@@ -78,7 +79,7 @@ class AdminUsersScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              "Utilisateurs/rôles indisponibles (hors ligne ou API inaccessible).\nCette gestion nécessite le backend.\n\nDétail: ${e is DioException ? (e.message ?? e.type.name) : e}",
+              l10n.adminUsersUnavailable(e is DioException ? (e.message ?? e.type.name) : '$e'),
               textAlign: TextAlign.center,
             ),
           ),
@@ -88,18 +89,19 @@ class AdminUsersScreen extends ConsumerWidget {
   }
 
   Future<void> _create(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
     final phone = TextEditingController(text: '+243');
     final pass = TextEditingController();
     String role = 'secretary';
     final ok = await showDialog<bool>(context: context, builder: (context) {
       return StatefulBuilder(builder: (context, setS) => AlertDialog(
-        title: const Text('Nouvel utilisateur'),
+        title: Text(l10n.adminUserNewTitle),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: phone, decoration: const InputDecoration(labelText: 'Téléphone (+243...)')),
+          TextField(controller: phone, decoration: InputDecoration(labelText: l10n.adminUserPhoneLabel)),
           const SizedBox(height: 8),
-          TextField(controller: pass, decoration: const InputDecoration(labelText: 'Mot de passe (min 8)')),
+          TextField(controller: pass, decoration: InputDecoration(labelText: l10n.adminUserPasswordLabel)),
           const SizedBox(height: 8),
-          DropdownButtonFormField<String>(value: role, decoration: const InputDecoration(labelText: 'Rôle'),
+          DropdownButtonFormField<String>(value: role, decoration: InputDecoration(labelText: l10n.adminUserRoleLabel),
             items: const [
               DropdownMenuItem(value: 'super_admin', child: Text('super_admin')),
               DropdownMenuItem(value: 'pastor', child: Text('pastor')),
@@ -111,8 +113,8 @@ class AdminUsersScreen extends ConsumerWidget {
           ),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Créer')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.actionCancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.actionCreate)),
         ],
       ));
     });
@@ -121,20 +123,21 @@ class AdminUsersScreen extends ConsumerWidget {
       final dio = ref.read(authedDioProvider);
       await dio.post('/admin/users', data: {'phone_number': phone.text.trim(), 'password': pass.text, 'role': role, 'is_active': true});
       ref.invalidate(adminUsersProvider);
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Utilisateur créé.')));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.adminUserCreated)));
     } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Échec: $e')));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.adminFailure('$e'))));
     }
   }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, Map<String, dynamic> u) async {
+    final l10n = AppLocalizations.of(context)!;
     String role = (u['role'] ?? 'member').toString();
     bool active = u['is_active'] == true;
     final ok = await showDialog<bool>(context: context, builder: (context) {
       return StatefulBuilder(builder: (context, setS) => AlertDialog(
-        title: Text('Modifier ${(u['phone_number'] ?? '').toString()}'),
+        title: Text(l10n.adminUserEditTitle((u['phone_number'] ?? '').toString())),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          DropdownButtonFormField<String>(value: role, decoration: const InputDecoration(labelText: 'Rôle'),
+          DropdownButtonFormField<String>(value: role, decoration: InputDecoration(labelText: l10n.adminUserRoleLabel),
             items: const [
               DropdownMenuItem(value: 'super_admin', child: Text('super_admin')),
               DropdownMenuItem(value: 'pastor', child: Text('pastor')),
@@ -145,11 +148,11 @@ class AdminUsersScreen extends ConsumerWidget {
             onChanged: (v) => setS(() => role = v ?? role),
           ),
           const SizedBox(height: 8),
-          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Actif'), value: active, onChanged: (v) => setS(() => active = v)),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.adminUserActiveLabel), value: active, onChanged: (v) => setS(() => active = v)),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Enregistrer')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.actionCancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.actionSave)),
         ],
       ));
     });
@@ -158,9 +161,9 @@ class AdminUsersScreen extends ConsumerWidget {
       final dio = ref.read(authedDioProvider);
       await dio.patch('/admin/users/${u['id']}', data: {'role': role, 'is_active': active});
       ref.invalidate(adminUsersProvider);
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Utilisateur mis à jour.')));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.adminUserUpdated)));
     } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Échec: $e')));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.adminFailure('$e'))));
     }
   }
 }

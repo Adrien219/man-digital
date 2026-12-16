@@ -114,15 +114,15 @@ class AdminFamiliesScreen extends ConsumerWidget {
     final familiesAsync = ref.watch(familiesProvider);
 
     if (user == null || !canViewDirectory(user.role)) {
-      return Scaffold(appBar: AppBar(title: const Text('Familles')), body: Center(child: Text(l10n.roleAccessDenied)));
+      return Scaffold(appBar: AppBar(title: Text(l10n.adminFamiliesTitle)), body: Center(child: Text(l10n.roleAccessDenied)));
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Familles'),
+        title: Text(l10n.adminFamiliesTitle),
         actions: [
           IconButton(
-            tooltip: 'Actualiser',
+            tooltip: l10n.adminFamiliesRefresh,
             onPressed: () => ref.invalidate(familiesProvider),
             icon: const Icon(Icons.refresh),
           ),
@@ -135,10 +135,10 @@ class AdminFamiliesScreen extends ConsumerWidget {
       body: familiesAsync.when(
         data: (items) {
           if (items.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text('Aucune famille enregistrée localement.\nAjoutez une famille : elle sera sauvegardée hors ligne.'),
+                padding: const EdgeInsets.all(24),
+                child: Text(l10n.adminFamiliesEmpty, textAlign: TextAlign.center),
               ),
             );
           }
@@ -153,8 +153,8 @@ class AdminFamiliesScreen extends ConsumerWidget {
               return Card(
                 child: ListTile(
                   leading: const Icon(Icons.family_restroom_outlined),
-                  title: Text(name.isEmpty ? '(Sans nom)' : name),
-                  subtitle: Text(address.isEmpty ? 'Adresse non renseignée' : address),
+                  title: Text(name.isEmpty ? l10n.adminFamilyUnnamed : name),
+                  subtitle: Text(address.isEmpty ? l10n.adminFamilyNoAddress : address),
                 ),
               );
             },
@@ -164,7 +164,7 @@ class AdminFamiliesScreen extends ConsumerWidget {
         error: (e, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Impossible de charger les familles locales.\n$e'),
+            child: Text(l10n.adminFamilyLoadError('$e'), textAlign: TextAlign.center),
           ),
         ),
       ),
@@ -172,23 +172,24 @@ class AdminFamiliesScreen extends ConsumerWidget {
   }
 
   Future<void> _showCreateDialog(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context)!;
     final nameCtrl = TextEditingController();
     final addressCtrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Nouvelle famille'),
+        title: Text(l10n.adminFamilyNewTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nom de la famille')),
+            TextField(controller: nameCtrl, decoration: InputDecoration(labelText: l10n.adminFamilyNameLabel)),
             const SizedBox(height: 12),
-            TextField(controller: addressCtrl, decoration: const InputDecoration(labelText: 'Adresse')),
+            TextField(controller: addressCtrl, decoration: InputDecoration(labelText: l10n.adminFamilyAddressLabel)),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Créer')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.actionCancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.actionCreate)),
         ],
       ),
     );
@@ -201,11 +202,11 @@ class AdminFamiliesScreen extends ConsumerWidget {
             address: addressCtrl.text.trim().isEmpty ? null : addressCtrl.text.trim(),
           );
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Famille enregistrée localement.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.adminFamilySaved)));
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Échec: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.adminFailure('$e'))));
       }
     }
   }

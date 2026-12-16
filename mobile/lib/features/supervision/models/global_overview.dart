@@ -9,6 +9,10 @@ class AggregatedValue {
   const AggregatedValue.value(num v) : this._(value: v, isSuppressed: false);
   const AggregatedValue.suppressed() : this._(value: null, isSuppressed: true);
 
+  /// Agrégat global (aucun identifiant ni champ nominatif) : affiché dès le
+  /// premier enregistrement afin que les indicateurs restent exploitables.
+  const AggregatedValue.global(num v) : this._(value: v, isSuppressed: false);
+
   static AggregatedValue fromCount(int count) {
     if (count < kAnonymityThreshold) return const AggregatedValue.suppressed();
     return AggregatedValue.value(count);

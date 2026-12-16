@@ -13,17 +13,15 @@ class DepartmentsRepository {
   final Dio? dio;
   final void Function()? onPendingSyncChanged;
 
+  /// Drift est la source de vérité : la liste, les compteurs et la file de
+  /// synchronisation lisent les mêmes lignes. Le réseau reste best-effort en
+  /// écriture et ne remplace jamais le cache local.
   Future<List<DepartmentModel>> fetchDepartments() async {
-    final local = await db.getActiveDepartments();
-    final client = dio;
-    if (client == null) return local;
-    try {
-      final res = await client.get<dynamic>('/api/v1/departments');
-      final rows = (res.data as List<dynamic>).whereType<Map<String, dynamic>>();
-      return rows.map(DepartmentModel.fromJson).where((d) => !d.isDeleted).toList();
-    } catch (_) {
-      return local;
-    }
+    return db.getActiveDepartments();
+  }
+
+  Future<List<DepartmentModel>> fetchArchivedDepartments() async {
+    return db.getArchivedDepartments();
   }
 
   Future<DepartmentModel> upsert(DepartmentModel department,
@@ -56,6 +54,14 @@ class DepartmentsRepository {
   }
 }
 
+/// Départements archivés (suppression logique), affichés sur demande.
+final archivedDepartmentsProvider =
+    FutureProvider<List<DepartmentModel>>((ref) async {
+  final user = ref.watch(authProvider).user;
+  if (!canConsultDepartments(user?.role)) return const <DepartmentModel>[];
+  return ref.watch(departmentRepositoryProvider).fetchArchivedDepartments();
+});
+
 final departmentRepositoryProvider = Provider<DepartmentsRepository>((ref) {
   return DepartmentsRepository(
     db: ref.watch(appDatabaseProvider),
@@ -73,6 +79,7 @@ class DepartmentsNotifier extends AsyncNotifier<List<DepartmentModel>> {
   Future<void> refresh() async {
     state = const AsyncLoading<List<DepartmentModel>>();
     state = await AsyncValue.guard(build);
+    ref.invalidate(archivedDepartmentsProvider);
   }
 
   Future<void> save({
@@ -89,12 +96,16 @@ class DepartmentsNotifier extends AsyncNotifier<List<DepartmentModel>> {
     if (trimmed.isEmpty) throw StateError('name_required');
     final now = DateTime.now().toUtc();
     final existing = id == null ? null : await ref.read(appDatabaseProvider).getDepartmentById(id);
+    final bool mayAssignLeader = canAssignDepartmentLeader(user?.role);
+    final String? requestedLeaderId = (leaderMemberId ?? '').trim().isEmpty ? null : leaderMemberId!.trim();
     final model = DepartmentModel(
       id: id ?? 'dep_${now.microsecondsSinceEpoch}',
       name: trimmed,
       description: (description ?? '').trim().isEmpty ? null : description!.trim(),
-      leaderMemberId: (leaderMemberId ?? '').trim().isEmpty ? null : leaderMemberId!.trim(),
-      leaderUserId: (leaderUserId ?? '').trim().isEmpty ? null : leaderUserId!.trim(),
+      leaderMemberId: mayAssignLeader ? requestedLeaderId : existing?.leaderMemberId,
+      leaderUserId: mayAssignLeader
+          ? ((leaderUserId ?? '').trim().isEmpty ? null : leaderUserId!.trim())
+          : existing?.leaderUserId,
       isActive: isActive,
       createdAt: existing?.createdAt ?? now,
       updatedAt: existing == null ? null : now,

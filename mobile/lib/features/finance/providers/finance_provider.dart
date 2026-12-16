@@ -79,47 +79,35 @@ class FinanceRepository {
 
   void _notifyPendingChanged() => onPendingSyncChanged?.call();
 
+  /// Drift est la source de vérité : la liste affichée et les totaux lisent
+  /// exactement les mêmes lignes actives. Le réseau reste best-effort en
+  /// écriture uniquement, il ne remplace jamais le cache local.
   Future<List<DonationModel>> fetchDonations({String? donorId}) async {
-    final List<DonationModel> local =
-        await db.getActiveDonations(donorId: donorId);
-    final Dio? client = dio;
-    if (client == null) return local;
-
-    try {
-      final Response<dynamic> response = await client.get<dynamic>(
-        '/api/v1/finance/donations',
-        queryParameters: <String, dynamic>{
-          if (donorId != null && donorId.isNotEmpty) 'donor_id': donorId,
-        },
-      );
-      final List<dynamic> rows = response.data as List<dynamic>;
-      final List<DonationModel> remote = rows
-          .whereType<Map<String, dynamic>>()
-          .map(DonationModel.fromJson)
-          .toList(growable: false);
-      return remote.where((DonationModel d) => !d.isDeleted).toList();
-    } catch (_) {
-      return local;
-    }
+    return db.getActiveDonations(donorId: donorId);
   }
 
   Future<List<FinancialTransactionModel>> fetchTransactions() async {
-    final List<FinancialTransactionModel> local = await db.getActiveTransactions();
-    final Dio? client = dio;
-    if (client == null) return local;
+    return db.getActiveTransactions();
+  }
 
-    try {
-      final Response<dynamic> response =
-          await client.get<dynamic>('/api/v1/finance/transactions');
-      final List<dynamic> rows = response.data as List<dynamic>;
-      final List<FinancialTransactionModel> remote = rows
-          .whereType<Map<String, dynamic>>()
-          .map(FinancialTransactionModel.fromJson)
-          .toList(growable: false);
-      return remote.where((FinancialTransactionModel t) => !t.isDeleted).toList();
-    } catch (_) {
-      return local;
-    }
+  /// Dons confirmés encore rattachables à une entrée de caisse (un seul
+  /// encaissement actif par don confirmé).
+  Future<List<DonationModel>> fetchLinkableDonations() async {
+    final List<DonationModel> donations = await db.getActiveDonations();
+    final List<FinancialTransactionModel> transactions =
+        await db.getActiveTransactions();
+    final Set<String> alreadyLinked = <String>{
+      for (final t in transactions)
+        if (t.direction == TransactionDirection.entree &&
+            t.sourceDonationId != null &&
+            t.sourceDonationId!.isNotEmpty)
+          t.sourceDonationId!,
+    };
+    return donations
+        .where((DonationModel d) =>
+            d.status == DonationStatus.confirme &&
+            !alreadyLinked.contains(d.id))
+        .toList(growable: false);
   }
 
   Future<TreasurySummary> computeTreasurySummary() async {
@@ -199,13 +187,29 @@ class FinanceRepository {
   Future<FinancialTransactionModel> recordTransaction(FinancialTransactionModel entry) =>
       createTransaction(entry);
 
-  Future<void> softDeleteDonation(String id) async {
-    await db.softDeleteDonation(id);
+  Future<void> softDeleteDonation(
+    String id, {
+    String? actorUserId,
+    String? actorRole,
+  }) async {
+    await db.softDeleteDonation(
+      id,
+      actorUserId: actorUserId,
+      actorRole: actorRole,
+    );
     _notifyPendingChanged();
   }
 
-  Future<void> softDeleteTransaction(String id) async {
-    await db.softDeleteTransaction(id);
+  Future<void> softDeleteTransaction(
+    String id, {
+    String? actorUserId,
+    String? actorRole,
+  }) async {
+    await db.softDeleteTransaction(
+      id,
+      actorUserId: actorUserId,
+      actorRole: actorRole,
+    );
     _notifyPendingChanged();
   }
 
@@ -371,6 +375,18 @@ class FinancialTransactionsNotifier
 
 final transactionsProvider = AsyncNotifierProvider<FinancialTransactionsNotifier,
     List<FinancialTransactionModel>>(FinancialTransactionsNotifier.new);
+
+/// Dons confirmés non encore encaissés, proposés dans le formulaire
+/// d'opération pour rattacher une entrée sans double comptage.
+final FutureProvider<List<DonationModel>> linkableDonationsProvider =
+    FutureProvider<List<DonationModel>>((ref) async {
+  final UserModel? user = ref.watch(authProvider).user;
+  if (!canRecordAccountingEntry(user?.role)) {
+    return const <DonationModel>[];
+  }
+  ref.watch(transactionsProvider);
+  return ref.watch(financeRepositoryProvider).fetchLinkableDonations();
+});
 
 final FutureProvider<TreasurySummary> treasurySummaryProvider = FutureProvider<TreasurySummary>((ref) async {
   final UserModel? user = ref.watch(authProvider).user;

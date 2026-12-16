@@ -3,25 +3,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:man_digital/core/database/app_database.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
+import 'package:man_digital/features/members/models/member_model.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
 /// Compteurs locaux (Drift) pour la vue d'ensemble admin — source locale, offline-first.
+///
+/// Les membres chargés depuis l'API sont d'abord mis en cache dans Drift par
+/// [membersListProvider], puis les compteurs sont calculés uniquement à partir
+/// des lignes actives (deleted_at IS NULL).
 final adminLocalStatsProvider = FutureProvider.autoDispose<({int total, int baptises, int convertis, int visiteurs, int pendingSync})>((ref) async {
   final db = ref.watch(appDatabaseProvider);
+  await ref.watch(membersListProvider.future);
   final rows = await db.getActiveMembers();
   int baptises = 0;
   int convertis = 0;
   int visiteurs = 0;
   for (final m in rows) {
-    switch (m.status) {
-      case 'membre_baptise':
+    switch (MemberStatus.fromValue(m.status)) {
+      case MemberStatus.membreBaptise:
         baptises++;
         break;
-      case 'converti':
+      case MemberStatus.converti:
         convertis++;
         break;
-      case 'visiteur':
+      case MemberStatus.visiteur:
         visiteurs++;
         break;
     }
@@ -42,7 +48,7 @@ class AdminDashboardScreen extends ConsumerWidget {
 
     if (user == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Administration')),
+        appBar: AppBar(title: Text(l10n.adminTitle)),
         body: Center(
           child: FilledButton(
             onPressed: () => context.go('/login'),
@@ -52,10 +58,9 @@ class AdminDashboardScreen extends ConsumerWidget {
       );
     }
 
-    final canAdmin = canViewDirectory(user.role);
-    if (!canAdmin) {
+    if (!canViewDirectory(user.role)) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Administration')),
+        appBar: AppBar(title: Text(l10n.adminTitle)),
         body: Center(child: Text(l10n.roleAccessDenied)),
       );
     }
@@ -69,7 +74,7 @@ class AdminDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Administration'),
+        title: Text(l10n.adminTitle),
         actions: [
           IconButton(
             tooltip: l10n.profileTitle,
@@ -80,6 +85,7 @@ class AdminDashboardScreen extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () async {
+          ref.invalidate(membersListProvider);
           ref.invalidate(adminLocalStatsProvider);
           ref.invalidate(pendingSyncCountProvider);
         },
@@ -88,92 +94,92 @@ class AdminDashboardScreen extends ConsumerWidget {
           children: [
             _HeaderCard(name: user.phoneNumber, role: user.role.value),
             const SizedBox(height: 16),
-            Text("Vue d'ensemble", style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.adminOverviewTitle, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
             Wrap(
               spacing: 12,
               runSpacing: 12,
               children: [
-                _StatCard(label: 'Membres (total)', value: '$total', icon: Icons.groups_outlined, color: scheme.primary),
-                _StatCard(label: 'Baptisés', value: '$baptises', icon: Icons.verified_outlined, color: Colors.teal),
-                _StatCard(label: 'Convertis', value: '$convertis', icon: Icons.volunteer_activism_outlined, color: Colors.orange),
-                _StatCard(label: 'Visiteurs', value: '$visiteurs', icon: Icons.person_outline, color: Colors.indigo),
+                _StatCard(label: l10n.adminStatMembersTotal, value: '$total', icon: Icons.groups_outlined, color: scheme.primary),
+                _StatCard(label: l10n.adminStatBaptised, value: '$baptises', icon: Icons.verified_outlined, color: Colors.teal),
+                _StatCard(label: l10n.adminStatConverts, value: '$convertis', icon: Icons.volunteer_activism_outlined, color: Colors.orange),
+                _StatCard(label: l10n.adminStatVisitors, value: '$visiteurs', icon: Icons.person_outline, color: Colors.indigo),
               ],
             ),
             const SizedBox(height: 20),
-            Text('Gestion administrative', style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.adminManagementTitle, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 10),
             Card(
               child: Column(
                 children: [
                   ListTile(
                     leading: const Icon(Icons.account_balance_wallet_outlined),
-                    title: const Text('Comptabilité / trésorerie'),
-                    subtitle: const Text('Entrées/sorties USD et CDF, dons, soldes'),
+                    title: Text(l10n.adminEntryFinanceTitle),
+                    subtitle: Text(l10n.adminEntryFinanceSubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/finance/treasury'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.apartment_outlined),
-                    title: const Text('Départements'),
-                    subtitle: const Text('Création, modification, archivage (sans données nominatives)'),
+                    title: Text(l10n.adminEntryDepartmentsTitle),
+                    subtitle: Text(l10n.adminEntryDepartmentsSubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/departments'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.insights_outlined),
-                    title: const Text('Supervision globale (Pasteur / Admin)'),
-                    subtitle: const Text("Indicateurs globaux de l'église, sans données personnelles"),
+                    title: Text(l10n.adminEntrySupervisionTitle),
+                    subtitle: Text(l10n.adminEntrySupervisionSubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/supervision'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.people_alt_outlined),
-                    title: const Text('Membres'),
-                    subtitle: const Text('Consulter, rechercher, modifier les fiches'),
+                    title: Text(l10n.adminEntryMembersTitle),
+                    subtitle: Text(l10n.adminEntryMembersSubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/members'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.person_add_alt_1_outlined),
-                    title: const Text('Nouveau membre'),
-                    subtitle: const Text('Créer une fiche membre'),
+                    title: Text(l10n.adminEntryNewMemberTitle),
+                    subtitle: Text(l10n.adminEntryNewMemberSubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/members/new'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.family_restroom_outlined),
-                    title: const Text('Familles'),
-                    subtitle: const Text('Créer et consulter les foyers (local, hors ligne)'),
+                    title: Text(l10n.adminEntryFamiliesTitle),
+                    subtitle: Text(l10n.adminEntryFamiliesSubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/admin/families'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.manage_accounts_outlined),
-                    title: const Text('Utilisateurs & rôles'),
-                    subtitle: const Text('Gestion des comptes (nécessite API backend)'),
+                    title: Text(l10n.adminEntryUsersTitle),
+                    subtitle: Text(l10n.adminEntryUsersSubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/admin/users'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.history_outlined),
-                    title: const Text("Journal d'audit (local)"),
-                    subtitle: const Text('Actions enregistrées sur cet appareil (hors ligne)'),
+                    title: Text(l10n.adminEntryLocalAuditTitle),
+                    subtitle: Text(l10n.adminEntryLocalAuditSubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/audit'),
                   ),
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.cloud_sync_outlined),
-                    title: const Text("Journal d'audit (serveur)"),
-                    subtitle: const Text('Nécessite la connexion API backend'),
+                    title: Text(l10n.adminEntryServerAuditTitle),
+                    subtitle: Text(l10n.adminEntryServerAuditSubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => context.push('/admin/audit'),
                   ),
@@ -184,22 +190,15 @@ class AdminDashboardScreen extends ConsumerWidget {
             Card(
               child: ListTile(
                 leading: Icon(Icons.sync_outlined, color: pending > 0 ? Colors.orange : Colors.green),
-                title: const Text('Synchronisation locale'),
-                subtitle: Text(pending > 0
-                    ? '$pending élément(s) en attente de synchronisation'
-                    : 'Aucune donnée en attente'),
+                title: Text(l10n.adminSyncTitle),
+                subtitle: Text(l10n.adminSyncPending(pending)),
               ),
             ),
             const SizedBox(height: 16),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(
-                  "Cette console admin couvre la comptabilité, les départements, la supervision globale, "
-                  "les membres, familles, utilisateurs/rôles et l'audit. "
-                  "Les compteurs et écritures utilisent la base locale (hors ligne) et se synchronisent quand l'API est disponible.",
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                child: Text(l10n.adminDescription, style: Theme.of(context).textTheme.bodySmall),
               ),
             ),
           ],
@@ -216,6 +215,7 @@ class _HeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(18),
@@ -236,7 +236,7 @@ class _HeaderCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Espace administrateur', style: Theme.of(context).textTheme.titleMedium),
+                Text(l10n.adminSpaceLabel, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 4),
                 Text('$name · $role', style: Theme.of(context).textTheme.bodyMedium),
               ],

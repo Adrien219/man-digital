@@ -1108,6 +1108,180 @@ abstract class AppLocalizations {
   /// **'Espace administration'**
   String get adminDashboardTitle;
 
+  /// Titre écran administration
+  ///
+  /// In fr, this message translates to:
+  /// **'Administration'**
+  String get adminTitle;
+
+  /// En-tête cartouche administrateur
+  ///
+  /// In fr, this message translates to:
+  /// **'Espace administrateur'**
+  String get adminSpaceLabel;
+
+  /// Section compteurs administration
+  ///
+  /// In fr, this message translates to:
+  /// **'Vue d\'ensemble'**
+  String get adminOverviewTitle;
+
+  /// Compteur membres actifs
+  ///
+  /// In fr, this message translates to:
+  /// **'Membres (total)'**
+  String get adminStatMembersTotal;
+
+  /// Compteur membres baptisés
+  ///
+  /// In fr, this message translates to:
+  /// **'Baptisés'**
+  String get adminStatBaptised;
+
+  /// Compteur convertis
+  ///
+  /// In fr, this message translates to:
+  /// **'Convertis'**
+  String get adminStatConverts;
+
+  /// Compteur visiteurs
+  ///
+  /// In fr, this message translates to:
+  /// **'Visiteurs'**
+  String get adminStatVisitors;
+
+  /// Section entrées administration
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestion administrative'**
+  String get adminManagementTitle;
+
+  /// Entrée comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptabilité / trésorerie'**
+  String get adminEntryFinanceTitle;
+
+  /// Description entrée comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrées/sorties USD et CDF, dons, soldes'**
+  String get adminEntryFinanceSubtitle;
+
+  /// Entrée départements
+  ///
+  /// In fr, this message translates to:
+  /// **'Départements'**
+  String get adminEntryDepartmentsTitle;
+
+  /// Description entrée départements
+  ///
+  /// In fr, this message translates to:
+  /// **'Création, modification, archivage (sans données nominatives)'**
+  String get adminEntryDepartmentsSubtitle;
+
+  /// Entrée supervision
+  ///
+  /// In fr, this message translates to:
+  /// **'Supervision globale (Pasteur / Admin)'**
+  String get adminEntrySupervisionTitle;
+
+  /// Description entrée supervision
+  ///
+  /// In fr, this message translates to:
+  /// **'Indicateurs globaux de l\'église, sans données personnelles'**
+  String get adminEntrySupervisionSubtitle;
+
+  /// Entrée annuaire
+  ///
+  /// In fr, this message translates to:
+  /// **'Membres'**
+  String get adminEntryMembersTitle;
+
+  /// Description entrée annuaire
+  ///
+  /// In fr, this message translates to:
+  /// **'Consulter, rechercher, modifier les fiches'**
+  String get adminEntryMembersSubtitle;
+
+  /// Entrée création membre
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau membre'**
+  String get adminEntryNewMemberTitle;
+
+  /// Description création membre
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer une fiche membre'**
+  String get adminEntryNewMemberSubtitle;
+
+  /// Entrée familles
+  ///
+  /// In fr, this message translates to:
+  /// **'Familles'**
+  String get adminEntryFamiliesTitle;
+
+  /// Description entrée familles
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer et consulter les foyers (local, hors ligne)'**
+  String get adminEntryFamiliesSubtitle;
+
+  /// Entrée utilisateurs
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateurs & rôles'**
+  String get adminEntryUsersTitle;
+
+  /// Description entrée utilisateurs
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestion des comptes (nécessite API backend)'**
+  String get adminEntryUsersSubtitle;
+
+  /// Entrée audit local
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal d\'audit (local)'**
+  String get adminEntryLocalAuditTitle;
+
+  /// Description audit local
+  ///
+  /// In fr, this message translates to:
+  /// **'Actions enregistrées sur cet appareil (hors ligne)'**
+  String get adminEntryLocalAuditSubtitle;
+
+  /// Entrée audit serveur
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal d\'audit (serveur)'**
+  String get adminEntryServerAuditTitle;
+
+  /// Description audit serveur
+  ///
+  /// In fr, this message translates to:
+  /// **'Nécessite la connexion API backend'**
+  String get adminEntryServerAuditSubtitle;
+
+  /// Carte synchronisation
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchronisation locale'**
+  String get adminSyncTitle;
+
+  /// Compteur file de synchronisation
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune donnée en attente} =1{1 élément en attente de synchronisation} other{{count} éléments en attente de synchronisation}}'**
+  String adminSyncPending(int count);
+
+  /// Note explicative console admin
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette console admin couvre la comptabilité, les départements, la supervision globale, les membres, familles, utilisateurs/rôles et l\'audit. Les compteurs et écritures utilisent la base locale (hors ligne) et se synchronisent quand l\'API est disponible.'**
+  String get adminDescription;
+
   /// Sélecteur de rôle pour la connexion hors ligne de démonstration
   ///
   /// In fr, this message translates to:
@@ -1179,6 +1353,264 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Déconnexion'**
   String get homeLogoutButton;
+
+  /// Bouton annuler
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get actionCancel;
+
+  /// Bouton créer
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get actionCreate;
+
+  /// Bouton enregistrer
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get actionSave;
+
+  /// Titre écran familles admin
+  ///
+  /// In fr, this message translates to:
+  /// **'Familles'**
+  String get adminFamiliesTitle;
+
+  /// Bouton actualiser familles
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser'**
+  String get adminFamiliesRefresh;
+
+  /// État vide familles
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune famille enregistrée localement.\nAjoutez une famille : elle sera sauvegardée hors ligne.'**
+  String get adminFamiliesEmpty;
+
+  /// Famille sans nom
+  ///
+  /// In fr, this message translates to:
+  /// **'(Sans nom)'**
+  String get adminFamilyUnnamed;
+
+  /// Adresse absente
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse non renseignée'**
+  String get adminFamilyNoAddress;
+
+  /// Erreur chargement familles
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les familles locales.\n{error}'**
+  String adminFamilyLoadError(String error);
+
+  /// Titre création famille
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle famille'**
+  String get adminFamilyNewTitle;
+
+  /// Champ nom famille
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la famille'**
+  String get adminFamilyNameLabel;
+
+  /// Champ adresse famille
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get adminFamilyAddressLabel;
+
+  /// Confirmation famille
+  ///
+  /// In fr, this message translates to:
+  /// **'Famille enregistrée localement.'**
+  String get adminFamilySaved;
+
+  /// Message échec générique
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec : {error}'**
+  String adminFailure(String error);
+
+  /// Titre gestion utilisateurs
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateurs & rôles'**
+  String get adminUsersTitle;
+
+  /// Titre court utilisateurs
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateurs'**
+  String get adminUsersShortTitle;
+
+  /// État hors ligne utilisateurs
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestion des utilisateurs/rôles indisponible hors ligne.\nConnectez-vous au backend pour gérer les comptes.'**
+  String get adminUsersOfflineEmpty;
+
+  /// État vide utilisateurs
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun utilisateur chargé depuis l\'API.'**
+  String get adminUsersApiEmpty;
+
+  /// Erreur utilisateurs
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateurs/rôles indisponibles (hors ligne ou API inaccessible).\nCette gestion nécessite le backend.\n\nDétail : {error}'**
+  String adminUsersUnavailable(String error);
+
+  /// Rôle et statut utilisateur
+  ///
+  /// In fr, this message translates to:
+  /// **'Rôle : {role} · {status}'**
+  String adminUserRoleStatus(String role, String status);
+
+  /// Statut actif
+  ///
+  /// In fr, this message translates to:
+  /// **'Actif'**
+  String get adminUserActive;
+
+  /// Statut inactif
+  ///
+  /// In fr, this message translates to:
+  /// **'Inactif'**
+  String get adminUserInactive;
+
+  /// Titre création utilisateur
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel utilisateur'**
+  String get adminUserNewTitle;
+
+  /// Champ téléphone
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone (+243...)'**
+  String get adminUserPhoneLabel;
+
+  /// Champ mot de passe
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe (min 8)'**
+  String get adminUserPasswordLabel;
+
+  /// Champ rôle
+  ///
+  /// In fr, this message translates to:
+  /// **'Rôle'**
+  String get adminUserRoleLabel;
+
+  /// Titre modification utilisateur
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier {phone}'**
+  String adminUserEditTitle(String phone);
+
+  /// Interrupteur actif
+  ///
+  /// In fr, this message translates to:
+  /// **'Actif'**
+  String get adminUserActiveLabel;
+
+  /// Confirmation création utilisateur
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateur créé.'**
+  String get adminUserCreated;
+
+  /// Confirmation mise à jour utilisateur
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateur mis à jour.'**
+  String get adminUserUpdated;
+
+  /// Titre journal audit serveur
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal d\'audit'**
+  String get adminAuditTitle;
+
+  /// État hors ligne audit serveur
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune connexion API active. Le journal d\'audit serveur n\'est pas disponible hors ligne.\nUtilisez le Journal d\'audit local pour les actions enregistrées sur cet appareil.'**
+  String get adminAuditOfflineEmpty;
+
+  /// État vide audit serveur
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune entrée d\'audit chargée depuis l\'API.'**
+  String get adminAuditApiEmpty;
+
+  /// Erreur audit serveur
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal d\'audit serveur indisponible (hors ligne ou API inaccessible).\nUtilisez le Journal d\'audit local.\n\nDétail : {error}'**
+  String adminAuditUnavailable(String error);
+
+  /// Détail ligne audit
+  ///
+  /// In fr, this message translates to:
+  /// **'Entité : {id}\n{created}'**
+  String adminAuditEntity(String id, String created);
+
+  /// Affectation optionnelle responsable par identifiant
+  ///
+  /// In fr, this message translates to:
+  /// **'Responsable (ID membre, optionnel)'**
+  String get departmentLeaderIdLabel;
+
+  /// Aide affectation responsable
+  ///
+  /// In fr, this message translates to:
+  /// **'Laisser vide pour ne pas affecter de responsable'**
+  String get departmentLeaderIdHint;
+
+  /// Filtre départements archivés
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivés'**
+  String get departmentShowArchived;
+
+  /// Filtre départements actifs
+  ///
+  /// In fr, this message translates to:
+  /// **'Actifs'**
+  String get departmentShowActive;
+
+  /// Explication règle anonymat
+  ///
+  /// In fr, this message translates to:
+  /// **'Les totaux globaux sont visibles dès le premier enregistrement. Les ventilations détaillées restent masquées en dessous de {threshold} personnes pour protéger l\'anonymat.'**
+  String supervisionAnonymityNotice(int threshold);
+
+  /// Section volumes dons et transactions
+  ///
+  /// In fr, this message translates to:
+  /// **'Volumes enregistrés'**
+  String get supervisionCountsTitle;
+
+  /// Aucun don à rattacher
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun don confirmé disponible'**
+  String get treasuryNoConfirmedDonations;
+
+  /// Don lié à l'opération
+  ///
+  /// In fr, this message translates to:
+  /// **'Rattachement : {donationId}'**
+  String treasuryLinkedDonationInfo(String donationId);
 }
 
 class _AppLocalizationsDelegate

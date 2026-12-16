@@ -395,6 +395,15 @@ class AppDatabase extends _$AppDatabase {
     return rows.map(_toDepartmentModel).toList(growable: false);
   }
 
+  /// Départements archivés (suppression logique), pour l'historique et la supervision.
+  Future<List<DepartmentModel>> getArchivedDepartments() async {
+    final rows = await (select(departmentsTable)
+          ..where((t) => t.deletedAt.isNotNull())
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .get();
+    return rows.map(_toDepartmentModel).toList(growable: false);
+  }
+
   Future<DepartmentModel?> getDepartmentById(String id) async {
     final row = await (select(departmentsTable)..where((t) => t.id.equals(id)))
         .getSingleOrNull();

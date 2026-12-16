@@ -568,6 +568,112 @@ class AppLocalizationsFr extends AppLocalizations {
   String get adminDashboardTitle => 'Espace administration';
 
   @override
+  String get adminTitle => 'Administration';
+
+  @override
+  String get adminSpaceLabel => 'Espace administrateur';
+
+  @override
+  String get adminOverviewTitle => 'Vue d\'ensemble';
+
+  @override
+  String get adminStatMembersTotal => 'Membres (total)';
+
+  @override
+  String get adminStatBaptised => 'Baptisés';
+
+  @override
+  String get adminStatConverts => 'Convertis';
+
+  @override
+  String get adminStatVisitors => 'Visiteurs';
+
+  @override
+  String get adminManagementTitle => 'Gestion administrative';
+
+  @override
+  String get adminEntryFinanceTitle => 'Comptabilité / trésorerie';
+
+  @override
+  String get adminEntryFinanceSubtitle =>
+      'Entrées/sorties USD et CDF, dons, soldes';
+
+  @override
+  String get adminEntryDepartmentsTitle => 'Départements';
+
+  @override
+  String get adminEntryDepartmentsSubtitle =>
+      'Création, modification, archivage (sans données nominatives)';
+
+  @override
+  String get adminEntrySupervisionTitle =>
+      'Supervision globale (Pasteur / Admin)';
+
+  @override
+  String get adminEntrySupervisionSubtitle =>
+      'Indicateurs globaux de l\'église, sans données personnelles';
+
+  @override
+  String get adminEntryMembersTitle => 'Membres';
+
+  @override
+  String get adminEntryMembersSubtitle =>
+      'Consulter, rechercher, modifier les fiches';
+
+  @override
+  String get adminEntryNewMemberTitle => 'Nouveau membre';
+
+  @override
+  String get adminEntryNewMemberSubtitle => 'Créer une fiche membre';
+
+  @override
+  String get adminEntryFamiliesTitle => 'Familles';
+
+  @override
+  String get adminEntryFamiliesSubtitle =>
+      'Créer et consulter les foyers (local, hors ligne)';
+
+  @override
+  String get adminEntryUsersTitle => 'Utilisateurs & rôles';
+
+  @override
+  String get adminEntryUsersSubtitle =>
+      'Gestion des comptes (nécessite API backend)';
+
+  @override
+  String get adminEntryLocalAuditTitle => 'Journal d\'audit (local)';
+
+  @override
+  String get adminEntryLocalAuditSubtitle =>
+      'Actions enregistrées sur cet appareil (hors ligne)';
+
+  @override
+  String get adminEntryServerAuditTitle => 'Journal d\'audit (serveur)';
+
+  @override
+  String get adminEntryServerAuditSubtitle =>
+      'Nécessite la connexion API backend';
+
+  @override
+  String get adminSyncTitle => 'Synchronisation locale';
+
+  @override
+  String adminSyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments en attente de synchronisation',
+      one: '1 élément en attente de synchronisation',
+      zero: 'Aucune donnée en attente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminDescription =>
+      'Cette console admin couvre la comptabilité, les départements, la supervision globale, les membres, familles, utilisateurs/rôles et l\'audit. Les compteurs et écritures utilisent la base locale (hors ligne) et se synchronisent quand l\'API est disponible.';
+
+  @override
   String get offlineLoginRoleLabel => 'Rôle (démo hors ligne)';
 
   @override
@@ -605,4 +711,156 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeLogoutButton => 'Déconnexion';
+
+  @override
+  String get actionCancel => 'Annuler';
+
+  @override
+  String get actionCreate => 'Créer';
+
+  @override
+  String get actionSave => 'Enregistrer';
+
+  @override
+  String get adminFamiliesTitle => 'Familles';
+
+  @override
+  String get adminFamiliesRefresh => 'Actualiser';
+
+  @override
+  String get adminFamiliesEmpty =>
+      'Aucune famille enregistrée localement.\nAjoutez une famille : elle sera sauvegardée hors ligne.';
+
+  @override
+  String get adminFamilyUnnamed => '(Sans nom)';
+
+  @override
+  String get adminFamilyNoAddress => 'Adresse non renseignée';
+
+  @override
+  String adminFamilyLoadError(String error) {
+    return 'Impossible de charger les familles locales.\n$error';
+  }
+
+  @override
+  String get adminFamilyNewTitle => 'Nouvelle famille';
+
+  @override
+  String get adminFamilyNameLabel => 'Nom de la famille';
+
+  @override
+  String get adminFamilyAddressLabel => 'Adresse';
+
+  @override
+  String get adminFamilySaved => 'Famille enregistrée localement.';
+
+  @override
+  String adminFailure(String error) {
+    return 'Échec : $error';
+  }
+
+  @override
+  String get adminUsersTitle => 'Utilisateurs & rôles';
+
+  @override
+  String get adminUsersShortTitle => 'Utilisateurs';
+
+  @override
+  String get adminUsersOfflineEmpty =>
+      'Gestion des utilisateurs/rôles indisponible hors ligne.\nConnectez-vous au backend pour gérer les comptes.';
+
+  @override
+  String get adminUsersApiEmpty => 'Aucun utilisateur chargé depuis l\'API.';
+
+  @override
+  String adminUsersUnavailable(String error) {
+    return 'Utilisateurs/rôles indisponibles (hors ligne ou API inaccessible).\nCette gestion nécessite le backend.\n\nDétail : $error';
+  }
+
+  @override
+  String adminUserRoleStatus(String role, String status) {
+    return 'Rôle : $role · $status';
+  }
+
+  @override
+  String get adminUserActive => 'Actif';
+
+  @override
+  String get adminUserInactive => 'Inactif';
+
+  @override
+  String get adminUserNewTitle => 'Nouvel utilisateur';
+
+  @override
+  String get adminUserPhoneLabel => 'Téléphone (+243...)';
+
+  @override
+  String get adminUserPasswordLabel => 'Mot de passe (min 8)';
+
+  @override
+  String get adminUserRoleLabel => 'Rôle';
+
+  @override
+  String adminUserEditTitle(String phone) {
+    return 'Modifier $phone';
+  }
+
+  @override
+  String get adminUserActiveLabel => 'Actif';
+
+  @override
+  String get adminUserCreated => 'Utilisateur créé.';
+
+  @override
+  String get adminUserUpdated => 'Utilisateur mis à jour.';
+
+  @override
+  String get adminAuditTitle => 'Journal d\'audit';
+
+  @override
+  String get adminAuditOfflineEmpty =>
+      'Aucune connexion API active. Le journal d\'audit serveur n\'est pas disponible hors ligne.\nUtilisez le Journal d\'audit local pour les actions enregistrées sur cet appareil.';
+
+  @override
+  String get adminAuditApiEmpty =>
+      'Aucune entrée d\'audit chargée depuis l\'API.';
+
+  @override
+  String adminAuditUnavailable(String error) {
+    return 'Journal d\'audit serveur indisponible (hors ligne ou API inaccessible).\nUtilisez le Journal d\'audit local.\n\nDétail : $error';
+  }
+
+  @override
+  String adminAuditEntity(String id, String created) {
+    return 'Entité : $id\n$created';
+  }
+
+  @override
+  String get departmentLeaderIdLabel => 'Responsable (ID membre, optionnel)';
+
+  @override
+  String get departmentLeaderIdHint =>
+      'Laisser vide pour ne pas affecter de responsable';
+
+  @override
+  String get departmentShowArchived => 'Archivés';
+
+  @override
+  String get departmentShowActive => 'Actifs';
+
+  @override
+  String supervisionAnonymityNotice(int threshold) {
+    return 'Les totaux globaux sont visibles dès le premier enregistrement. Les ventilations détaillées restent masquées en dessous de $threshold personnes pour protéger l\'anonymat.';
+  }
+
+  @override
+  String get supervisionCountsTitle => 'Volumes enregistrés';
+
+  @override
+  String get treasuryNoConfirmedDonations => 'Aucun don confirmé disponible';
+
+  @override
+  String treasuryLinkedDonationInfo(String donationId) {
+    return 'Rattachement : $donationId';
+  }
 }
