@@ -887,4 +887,323 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get actionCall => 'Appeler';
+
+  @override
+  String get actionSms => 'SMS';
+
+  @override
+  String get actionWhatsapp => 'WhatsApp';
+
+  @override
+  String get actionEmail => 'E-mail';
+
+  @override
+  String get actionClear => 'Effacer';
+
+  @override
+  String get actionClose => 'Fermer';
+
+  @override
+  String get actionCopy => 'Copier';
+
+  @override
+  String get actionDelete => 'Supprimer';
+
+  @override
+  String get actionDuplicate => 'Dupliquer';
+
+  @override
+  String get actionEdit => 'Modifier';
+
+  @override
+  String get actionExportCsv => 'Exporter en CSV';
+
+  @override
+  String get actionPrint => 'Imprimer';
+
+  @override
+  String get actionPrintAndShare => 'Imprimer, partager, exporter';
+
+  @override
+  String get actionRefresh => 'Actualiser';
+
+  @override
+  String get actionRemove => 'Retirer';
+
+  @override
+  String get actionRestore => 'Restaurer';
+
+  @override
+  String get actionSendPdf => 'Envoyer en PDF';
+
+  @override
+  String get actionShare => 'Partager';
+
+  @override
+  String get actionUnavailable => 'Action indisponible sur cet appareil.';
+
+  @override
+  String get copiedNotice => 'Copié dans le presse-papiers.';
+
+  @override
+  String get deletedNotice => 'Supprimé (restaurable depuis la corbeille).';
+
+  @override
+  String get restoredNotice => 'Restauré.';
+
+  @override
+  String get savedNotice => 'Enregistré.';
+
+  @override
+  String get notProvided => 'Non renseigné';
+
+  @override
+  String get optionNone => 'Aucun';
+
+  @override
+  String get phoneLabel => 'Téléphone';
+
+  @override
+  String get createdAtLabel => 'Créé le';
+
+  @override
+  String get recordNotFound => 'Élément introuvable.';
+
+  @override
+  String get serverUnavailable =>
+      'Serveur injoignable. Réessayez lorsque la connexion est rétablie.';
+
+  @override
+  String get churchName => 'Maison d\'Adoration pour les Nations';
+
+  @override
+  String reportGeneratedAt(String date) {
+    return 'Généré le $date';
+  }
+
+  @override
+  String get demoModeNotice =>
+      'Mode démo : les données restent sur cet appareil. Connectez-vous au serveur pour synchroniser et gérer les comptes.';
+
+  @override
+  String get filterDeleted => 'Corbeille';
+
+  @override
+  String get filterPeriod => 'Période';
+
+  @override
+  String get showAmounts => 'Afficher les montants';
+
+  @override
+  String get hideAmounts => 'Masquer les montants';
+
+  @override
+  String deleteConfirmTitle(String name) {
+    return 'Supprimer « $name » ?';
+  }
+
+  @override
+  String get deleteConfirmMessage =>
+      'La fiche sera retirée des listes. Elle reste dans la corbeille et peut être restaurée.';
+
+  @override
+  String get operationSearchHint =>
+      'Rechercher par catégorie, description, référence…';
+
+  @override
+  String get operationDateLabel => 'Date de l\'opération';
+
+  @override
+  String get operationDepartmentLabel => 'Département (optionnel)';
+
+  @override
+  String get operationProjectLabel => 'Projet (optionnel)';
+
+  @override
+  String get operationProjectShortLabel => 'Projet';
+
+  @override
+  String get operationReferenceLabel => 'Référence';
+
+  @override
+  String get operationLinkedDonationLabel => 'Don rattaché';
+
+  @override
+  String get operationDetailTitle => 'Détail de l\'opération';
+
+  @override
+  String get operationVoucherTitle => 'Bon d\'opération';
+
+  @override
+  String get treasuryEditTitle => 'Corriger l\'opération';
+
+  @override
+  String get syncStateLabel => 'État de synchronisation';
+
+  @override
+  String get syncDoneLabel => 'Synchronisé';
+
+  @override
+  String get restoreLinkedDonationError =>
+      'Impossible de restaurer : le don associé est déjà rattaché à une autre opération.';
+
+  @override
+  String get donationLocked =>
+      'Ce don est confirmé ou échoué : il ne peut plus être modifié.';
+
+  @override
+  String get donationEditTitle => 'Modifier le don';
+
+  @override
+  String get donationDateLabel => 'Date du don';
+
+  @override
+  String get donationDonorHelper => 'Nom du donateur, ou choisissez un membre';
+
+  @override
+  String get donationDonorLinked => 'Lié à la fiche membre';
+
+  @override
+  String get donationDonorRequired =>
+      'Indiquez le donateur ou cochez « Don anonyme »';
+
+  @override
+  String get donationNotesShortLabel => 'Note';
+
+  @override
+  String get donationSearchHint => 'Rechercher par donateur, note ou reçu';
+
+  @override
+  String get paymentMethodLabel => 'Moyen de paiement';
+
+  @override
+  String get paymentMethodCash => 'Espèces';
+
+  @override
+  String get receiptTitle => 'Reçu';
+
+  @override
+  String get receiptProvisionalTitle => 'Reçu provisoire';
+
+  @override
+  String get emailInvalid => 'Adresse e-mail invalide';
+
+  @override
+  String get memberAddButton => 'Ajouter un membre';
+
+  @override
+  String get memberPickTooltip => 'Choisir un membre';
+
+  @override
+  String get memberBirthDateLabel => 'Date de naissance';
+
+  @override
+  String get memberMarriageDateLabel => 'Date de mariage';
+
+  @override
+  String get memberStatusStaffOnly => 'Seul le personnel modifie le statut.';
+
+  @override
+  String get memberNoFamilyYet => 'Aucune famille enregistrée.';
+
+  @override
+  String get profileOpenMember => 'Ouvrir ma fiche';
+
+  @override
+  String get profileNoMember => 'Aucune fiche membre liée à ce compte';
+
+  @override
+  String get changePasswordTitle => 'Changer le mot de passe';
+
+  @override
+  String get currentPasswordLabel => 'Mot de passe actuel';
+
+  @override
+  String get newPasswordLabel => 'Nouveau mot de passe';
+
+  @override
+  String get confirmPasswordLabel => 'Confirmer le nouveau mot de passe';
+
+  @override
+  String get passwordTooShort => 'Au moins 8 caractères';
+
+  @override
+  String get passwordMismatch => 'Les mots de passe ne correspondent pas';
+
+  @override
+  String get changePasswordDone => 'Mot de passe modifié.';
+
+  @override
+  String get familyEditTitle => 'Modifier la famille';
+
+  @override
+  String get familyEmpty => 'Aucune famille. Ajoutez-en une avec le bouton +.';
+
+  @override
+  String get familyHeadLabel => 'Chef de famille';
+
+  @override
+  String familyReportTitle(String name) {
+    return 'Famille $name';
+  }
+
+  @override
+  String get familySearchHint => 'Rechercher une famille ou une adresse';
+
+  @override
+  String get adminUserMemberLabel => 'Fiche membre liée';
+
+  @override
+  String get adminUserResetPassword => 'Réinitialiser le mot de passe';
+
+  @override
+  String get adminUserSelfNotice =>
+      'Vous ne pouvez pas changer votre propre rôle ni vous désactiver.';
+
+  @override
+  String get departmentSearchHint => 'Rechercher un département';
+
+  @override
+  String get departmentInactiveLabel => 'Inactif';
+
+  @override
+  String get departmentLeaderAssigned => 'Responsable désigné';
+
+  @override
+  String get departmentLeaderPastorOnly =>
+      'Seul le pasteur désigne le responsable.';
+
+  @override
+  String departmentAsLeader(String name) {
+    return '$name (responsable)';
+  }
+
+  @override
+  String departmentMemberAdded(String name) {
+    return '$name ajouté au département.';
+  }
+
+  @override
+  String departmentMemberRemoveTitle(String name) {
+    return 'Retirer $name ?';
+  }
+
+  @override
+  String get departmentMemberRemoveMessage =>
+      'Le membre reste dans l\'annuaire ; seule son appartenance à ce département est retirée.';
+
+  @override
+  String departmentArchiveTitle(String name) {
+    return 'Archiver « $name » ?';
+  }
+
+  @override
+  String get departmentArchiveMessage =>
+      'Le département sera archivé. Il reste consultable et peut être restauré.';
+
+  @override
+  String get treasuryDirectionLabelShort => 'Sens';
 }

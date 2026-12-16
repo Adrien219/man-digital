@@ -24,6 +24,8 @@ bool canViewAllDonations(UserRole? role) => canViewTreasury(role);
 
 bool canSoftDeleteDonation(UserRole? role) => canViewTreasury(role);
 
+bool canEditDonation(UserRole? role) => canViewTreasury(role);
+
 bool canSoftDeleteTransaction(UserRole? role) => canViewTreasury(role);
 
 bool canManageDepartments(UserRole? role) =>
@@ -58,5 +60,11 @@ bool canEditMemberRecord({
   }
   return user.memberId == targetMemberId;
 }
+
+/// Création, suppression et restauration des fiches membres et familles.
+bool canManageMembers(UserRole? role) =>
+    role == UserRole.superAdmin ||
+    role == UserRole.pastor ||
+    role == UserRole.secretary;
 
 bool canManageUsersRoles(UserRole? role) => role == UserRole.superAdmin;

@@ -306,6 +306,10 @@ void main() {
       ),
     );
     // Revient au schéma de la version 3.
+    await old.customStatement('DROP TABLE memberships_table');
+    await old.customStatement(
+      'ALTER TABLE donations_table DROP COLUMN payment_method',
+    );
     await old.customStatement('DROP TABLE sync_state_table');
     await old.customStatement(
       'ALTER TABLE sync_queue_table DROP COLUMN last_error',

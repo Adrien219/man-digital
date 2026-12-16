@@ -18,7 +18,7 @@ class PendingEntity {
   /// Lignes de la file couvertes par cet envoi.
   final List<int> queueIds;
 
-  /// `create`, `update` et/ou `soft_delete`, dans l'ordre d'envoi.
+  /// `create`, `update`, `restore` et/ou `soft_delete`, dans l'ordre d'envoi.
   final List<String> operations;
   final Map<String, dynamic> payload;
 }
@@ -53,11 +53,14 @@ extension SyncStore on AppDatabase {
     for (final MapEntry<(String, String), List<SyncQueueTableData>> entry
         in grouped.entries) {
       final (String type, String id) = entry.key;
-      final Map<String, dynamic>? payload = await _payloadOf(type, id);
-      if (payload == null) continue;
+      final Map<String, dynamic>? row = await _payloadOf(type, id);
+      if (row == null) continue;
+      // L'état actuel fait foi : la file peut contenir suppression et retour.
+      final bool deleted = row['deleted_at'] != null;
+      final Map<String, dynamic> payload = <String, dynamic>{...row}
+        ..remove('deleted_at');
       final Set<String> queued =
           entry.value.map((SyncQueueTableData r) => r.operation).toSet();
-      final bool deleted = queued.contains('soft_delete');
       pending.add(
         PendingEntity(
           entityType: type,
@@ -67,7 +70,7 @@ extension SyncStore on AppDatabase {
             if (queued.contains('create'))
               'create'
             else if (!deleted)
-              'update',
+              queued.contains('restore') ? 'restore' : 'update',
             if (deleted) 'soft_delete',
           ],
           payload: payload,
@@ -178,6 +181,7 @@ extension SyncStore on AppDatabase {
           'status': row.status,
           'photo_url': row.photoUrl,
           'campus_id': row.campusId,
+          'deleted_at': row.deletedAt,
         };
       case 'family':
         final FamiliesTableData? row = await (select(familiesTable)
@@ -189,9 +193,20 @@ extension SyncStore on AppDatabase {
           'head_member_id': row.headMemberId,
           'address': row.address,
           'campus_id': row.campusId,
+          'deleted_at': row.deletedAt,
         };
       case 'department':
         return (await getDepartmentById(id))?.toJson();
+      case 'membership':
+        final MembershipsTableData? row = await (select(membershipsTable)
+              ..where((t) => t.id.equals(id)))
+            .getSingleOrNull();
+        if (row == null) return null;
+        return <String, dynamic>{
+          'group_id': row.departmentId,
+          'member_id': row.memberId,
+          'deleted_at': row.deletedAt,
+        };
       case 'donation':
         final DonationModel? donation = await getDonationById(id);
         if (donation == null) return null;
@@ -219,6 +234,7 @@ extension SyncStore on AppDatabase {
           'department_id': row.departmentId,
           'project_label': row.projectLabel,
           'created_at': row.createdAt.toUtc().toIso8601String(),
+          'deleted_at': row.deletedAt,
         };
     }
     return null;
@@ -282,6 +298,16 @@ extension SyncStore on AppDatabase {
             isSynced: const Value<bool>(true),
           ),
         );
+      case 'membership':
+        await into(membershipsTable).insertOnConflictUpdate(
+          MembershipsTableCompanion(
+            id: id,
+            departmentId: Value<String>(json['group_id'] as String),
+            memberId: Value<String>(json['member_id'] as String),
+            createdAt: Value<DateTime>(createdAt),
+            deletedAt: deletedAt,
+          ),
+        );
       case 'donation':
         await into(donationsTable).insertOnConflictUpdate(
           DonationsTableCompanion(
@@ -296,6 +322,7 @@ extension SyncStore on AppDatabase {
             status: Value<String>(json['status'] as String),
             notes: text('notes'),
             receiptNumber: text('receipt_number'),
+            paymentMethod: text('payment_method'),
             createdAt: Value<DateTime>(createdAt),
             deletedAt: deletedAt,
             isSynced: const Value<bool>(true),

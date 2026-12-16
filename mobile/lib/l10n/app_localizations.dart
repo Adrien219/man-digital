@@ -1641,6 +1641,594 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 enregistrement refusé par le serveur} other{{count} enregistrements refusés par le serveur}}'**
   String syncRejectedTitle(int count);
+
+  /// No description provided for @actionCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get actionCall;
+
+  /// No description provided for @actionSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS'**
+  String get actionSms;
+
+  /// No description provided for @actionWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get actionWhatsapp;
+
+  /// No description provided for @actionEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail'**
+  String get actionEmail;
+
+  /// No description provided for @actionClear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get actionClear;
+
+  /// No description provided for @actionClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get actionClose;
+
+  /// No description provided for @actionCopy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier'**
+  String get actionCopy;
+
+  /// No description provided for @actionDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get actionDelete;
+
+  /// No description provided for @actionDuplicate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dupliquer'**
+  String get actionDuplicate;
+
+  /// No description provided for @actionEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get actionEdit;
+
+  /// No description provided for @actionExportCsv.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter en CSV'**
+  String get actionExportCsv;
+
+  /// No description provided for @actionPrint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer'**
+  String get actionPrint;
+
+  /// No description provided for @actionPrintAndShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Imprimer, partager, exporter'**
+  String get actionPrintAndShare;
+
+  /// No description provided for @actionRefresh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualiser'**
+  String get actionRefresh;
+
+  /// No description provided for @actionRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get actionRemove;
+
+  /// No description provided for @actionRestore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restaurer'**
+  String get actionRestore;
+
+  /// No description provided for @actionSendPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer en PDF'**
+  String get actionSendPdf;
+
+  /// No description provided for @actionShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager'**
+  String get actionShare;
+
+  /// No description provided for @actionUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Action indisponible sur cet appareil.'**
+  String get actionUnavailable;
+
+  /// No description provided for @copiedNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copié dans le presse-papiers.'**
+  String get copiedNotice;
+
+  /// No description provided for @deletedNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimé (restaurable depuis la corbeille).'**
+  String get deletedNotice;
+
+  /// No description provided for @restoredNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Restauré.'**
+  String get restoredNotice;
+
+  /// No description provided for @savedNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré.'**
+  String get savedNotice;
+
+  /// No description provided for @notProvided.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non renseigné'**
+  String get notProvided;
+
+  /// No description provided for @optionNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun'**
+  String get optionNone;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get phoneLabel;
+
+  /// No description provided for @createdAtLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créé le'**
+  String get createdAtLabel;
+
+  /// No description provided for @recordNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Élément introuvable.'**
+  String get recordNotFound;
+
+  /// No description provided for @serverUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Serveur injoignable. Réessayez lorsque la connexion est rétablie.'**
+  String get serverUnavailable;
+
+  /// No description provided for @churchName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maison d\'Adoration pour les Nations'**
+  String get churchName;
+
+  /// No description provided for @reportGeneratedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Généré le {date}'**
+  String reportGeneratedAt(String date);
+
+  /// No description provided for @demoModeNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode démo : les données restent sur cet appareil. Connectez-vous au serveur pour synchroniser et gérer les comptes.'**
+  String get demoModeNotice;
+
+  /// No description provided for @filterDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corbeille'**
+  String get filterDeleted;
+
+  /// No description provided for @filterPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Période'**
+  String get filterPeriod;
+
+  /// No description provided for @showAmounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher les montants'**
+  String get showAmounts;
+
+  /// No description provided for @hideAmounts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer les montants'**
+  String get hideAmounts;
+
+  /// No description provided for @deleteConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer « {name} » ?'**
+  String deleteConfirmTitle(String name);
+
+  /// No description provided for @deleteConfirmMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'La fiche sera retirée des listes. Elle reste dans la corbeille et peut être restaurée.'**
+  String get deleteConfirmMessage;
+
+  /// No description provided for @operationSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher par catégorie, description, référence…'**
+  String get operationSearchHint;
+
+  /// No description provided for @operationDateLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de l\'opération'**
+  String get operationDateLabel;
+
+  /// No description provided for @operationDepartmentLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Département (optionnel)'**
+  String get operationDepartmentLabel;
+
+  /// No description provided for @operationProjectLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Projet (optionnel)'**
+  String get operationProjectLabel;
+
+  /// No description provided for @operationProjectShortLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Projet'**
+  String get operationProjectShortLabel;
+
+  /// No description provided for @operationReferenceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référence'**
+  String get operationReferenceLabel;
+
+  /// No description provided for @operationLinkedDonationLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Don rattaché'**
+  String get operationLinkedDonationLabel;
+
+  /// No description provided for @operationDetailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détail de l\'opération'**
+  String get operationDetailTitle;
+
+  /// No description provided for @operationVoucherTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon d\'opération'**
+  String get operationVoucherTitle;
+
+  /// No description provided for @treasuryEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger l\'opération'**
+  String get treasuryEditTitle;
+
+  /// No description provided for @syncStateLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'État de synchronisation'**
+  String get syncStateLabel;
+
+  /// No description provided for @syncDoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Synchronisé'**
+  String get syncDoneLabel;
+
+  /// No description provided for @restoreLinkedDonationError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de restaurer : le don associé est déjà rattaché à une autre opération.'**
+  String get restoreLinkedDonationError;
+
+  /// No description provided for @donationLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce don est confirmé ou échoué : il ne peut plus être modifié.'**
+  String get donationLocked;
+
+  /// No description provided for @donationEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le don'**
+  String get donationEditTitle;
+
+  /// No description provided for @donationDateLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date du don'**
+  String get donationDateLabel;
+
+  /// No description provided for @donationDonorHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du donateur, ou choisissez un membre'**
+  String get donationDonorHelper;
+
+  /// No description provided for @donationDonorLinked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lié à la fiche membre'**
+  String get donationDonorLinked;
+
+  /// No description provided for @donationDonorRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le donateur ou cochez « Don anonyme »'**
+  String get donationDonorRequired;
+
+  /// No description provided for @donationNotesShortLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note'**
+  String get donationNotesShortLabel;
+
+  /// No description provided for @donationSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher par donateur, note ou reçu'**
+  String get donationSearchHint;
+
+  /// No description provided for @paymentMethodLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyen de paiement'**
+  String get paymentMethodLabel;
+
+  /// No description provided for @paymentMethodCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces'**
+  String get paymentMethodCash;
+
+  /// No description provided for @receiptTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu'**
+  String get receiptTitle;
+
+  /// No description provided for @receiptProvisionalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu provisoire'**
+  String get receiptProvisionalTitle;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail invalide'**
+  String get emailInvalid;
+
+  /// No description provided for @memberAddButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un membre'**
+  String get memberAddButton;
+
+  /// No description provided for @memberPickTooltip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un membre'**
+  String get memberPickTooltip;
+
+  /// No description provided for @memberBirthDateLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de naissance'**
+  String get memberBirthDateLabel;
+
+  /// No description provided for @memberMarriageDateLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de mariage'**
+  String get memberMarriageDateLabel;
+
+  /// No description provided for @memberStatusStaffOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seul le personnel modifie le statut.'**
+  String get memberStatusStaffOnly;
+
+  /// No description provided for @memberNoFamilyYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune famille enregistrée.'**
+  String get memberNoFamilyYet;
+
+  /// No description provided for @profileOpenMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir ma fiche'**
+  String get profileOpenMember;
+
+  /// No description provided for @profileNoMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune fiche membre liée à ce compte'**
+  String get profileNoMember;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le mot de passe'**
+  String get changePasswordTitle;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe actuel'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get newPasswordLabel;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer le nouveau mot de passe'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au moins 8 caractères'**
+  String get passwordTooShort;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les mots de passe ne correspondent pas'**
+  String get passwordMismatch;
+
+  /// No description provided for @changePasswordDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe modifié.'**
+  String get changePasswordDone;
+
+  /// No description provided for @familyEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la famille'**
+  String get familyEditTitle;
+
+  /// No description provided for @familyEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune famille. Ajoutez-en une avec le bouton +.'**
+  String get familyEmpty;
+
+  /// No description provided for @familyHeadLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chef de famille'**
+  String get familyHeadLabel;
+
+  /// No description provided for @familyReportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Famille {name}'**
+  String familyReportTitle(String name);
+
+  /// No description provided for @familySearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher une famille ou une adresse'**
+  String get familySearchHint;
+
+  /// No description provided for @adminUserMemberLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche membre liée'**
+  String get adminUserMemberLabel;
+
+  /// No description provided for @adminUserResetPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser le mot de passe'**
+  String get adminUserResetPassword;
+
+  /// No description provided for @adminUserSelfNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne pouvez pas changer votre propre rôle ni vous désactiver.'**
+  String get adminUserSelfNotice;
+
+  /// No description provided for @departmentSearchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un département'**
+  String get departmentSearchHint;
+
+  /// No description provided for @departmentInactiveLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inactif'**
+  String get departmentInactiveLabel;
+
+  /// No description provided for @departmentLeaderAssigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Responsable désigné'**
+  String get departmentLeaderAssigned;
+
+  /// No description provided for @departmentLeaderPastorOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seul le pasteur désigne le responsable.'**
+  String get departmentLeaderPastorOnly;
+
+  /// No description provided for @departmentAsLeader.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} (responsable)'**
+  String departmentAsLeader(String name);
+
+  /// No description provided for @departmentMemberAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} ajouté au département.'**
+  String departmentMemberAdded(String name);
+
+  /// No description provided for @departmentMemberRemoveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer {name} ?'**
+  String departmentMemberRemoveTitle(String name);
+
+  /// No description provided for @departmentMemberRemoveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le membre reste dans l\'annuaire ; seule son appartenance à ce département est retirée.'**
+  String get departmentMemberRemoveMessage;
+
+  /// No description provided for @departmentArchiveTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver « {name} » ?'**
+  String departmentArchiveTitle(String name);
+
+  /// No description provided for @departmentArchiveMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le département sera archivé. Il reste consultable et peut être restauré.'**
+  String get departmentArchiveMessage;
+
+  /// No description provided for @treasuryDirectionLabelShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sens'**
+  String get treasuryDirectionLabelShort;
 }
 
 class _AppLocalizationsDelegate

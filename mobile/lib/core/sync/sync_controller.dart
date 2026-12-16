@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/database/app_database.dart';
-import 'package:man_digital/core/network/authed_dio_provider.dart';
+import 'package:man_digital/core/network/authed_api.dart';
 import 'package:man_digital/core/sync/sync_store.dart';
-import 'package:man_digital/features/admin/screens/admin_families_screen.dart';
+import 'package:man_digital/features/members/providers/families_provider.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/departments/providers/departments_provider.dart';
 import 'package:man_digital/features/finance/providers/finance_provider.dart';
@@ -195,21 +195,9 @@ class SyncController extends Notifier<SyncStatus> {
   }
 
   Future<Map<String, dynamic>> _post(Map<String, dynamic> body) async {
-    try {
-      return await _send(body);
-    } on DioException catch (e) {
-      if (e.response?.statusCode != 401) rethrow;
-      final bool renewed =
-          await ref.read(authProvider.notifier).refreshSession();
-      if (!renewed) rethrow;
-      return _send(body);
-    }
-  }
-
-  Future<Map<String, dynamic>> _send(Map<String, dynamic> body) async {
     final Response<Map<String, dynamic>> response = await ref
-        .read(authedDioProvider)
-        .post<Map<String, dynamic>>('/sync', data: body);
+        .read(authedApiProvider)
+        .send((Dio dio) => dio.post<Map<String, dynamic>>('/sync', data: body));
     return response.data!;
   }
 
