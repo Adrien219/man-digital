@@ -38,9 +38,8 @@ def register_user(
     *,
     phone_number: str,
     password: str,
-    role: UserRole,
-    member_id: str | None,
 ) -> dict:
+    """Crée un compte depuis l'inscription publique, toujours avec le rôle `member`."""
     existing = db.execute(
         select(User).where(User.phone_number == phone_number)
     ).scalar_one_or_none()
@@ -52,8 +51,31 @@ def register_user(
     user = User(
         phone_number=phone_number,
         password_hash=hash_password(password),
-        role=role.value,
-        member_id=uuid.UUID(member_id) if member_id else None,
+        role=UserRole.MEMBER.value,
+        is_active=True,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return _user_to_response(user)
+
+
+def create_first_super_admin(db: Session, *, phone_number: str, password: str) -> dict:
+    """Crée le premier super administrateur ; refuse s'il en existe déjà un."""
+    existing_admin = db.execute(
+        select(User.id).where(User.role == UserRole.SUPER_ADMIN.value).limit(1)
+    ).scalar_one_or_none()
+    if existing_admin:
+        raise ValueError("Un super administrateur existe déjà.")
+    existing_phone = db.execute(
+        select(User.id).where(User.phone_number == phone_number)
+    ).scalar_one_or_none()
+    if existing_phone:
+        raise ValueError("Ce numéro de téléphone est déjà utilisé.")
+    user = User(
+        phone_number=phone_number,
+        password_hash=hash_password(password),
+        role=UserRole.SUPER_ADMIN.value,
         is_active=True,
     )
     db.add(user)

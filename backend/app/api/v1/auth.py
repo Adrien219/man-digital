@@ -21,8 +21,6 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> dict:
         db,
         phone_number=payload.phone_number,
         password=payload.password,
-        role=payload.role,
-        member_id=payload.member_id,
     )
 
 

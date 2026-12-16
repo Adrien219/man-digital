@@ -103,7 +103,7 @@ class FakeAuthService:
     def __init__(self) -> None:
         self.users: dict[str, dict] = {}
 
-    def register_user(self, db, *, phone_number, password, role, member_id):
+    def register_user(self, db, *, phone_number, password):
         if phone_number in self.users:
             from fastapi import HTTPException
 
@@ -111,8 +111,8 @@ class FakeAuthService:
         user = {
             "id": "u1",
             "phone_number": phone_number,
-            "role": role.value if hasattr(role, "value") else role,
-            "member_id": member_id,
+            "role": UserRole.MEMBER.value,
+            "member_id": None,
             "is_active": True,
         }
         self.users[phone_number] = {"password": password, **user}

@@ -4,10 +4,10 @@ from app.models.user import UserRole
 
 
 class RegisterRequest(BaseModel):
+    """Inscription publique : ni rôle ni fiche membre, attribués ensuite par un administrateur."""
+
     phone_number: str = Field(pattern=r"^\+243[0-9]{9}$")
     password: str = Field(min_length=8, max_length=128)
-    role: UserRole = UserRole.MEMBER
-    member_id: str | None = None
 
 
 class LoginRequest(BaseModel):
