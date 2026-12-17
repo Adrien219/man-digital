@@ -42,7 +42,8 @@ class HomeScreen extends ConsumerWidget {
     final bool showAdmin = canViewDirectory(user?.role);
     final bool showSupervision = canViewSupervision(user?.role);
     final bool showDepartments = canConsultDepartments(user?.role);
-    final bool showAudit = canViewAuditLog(user?.role) || canViewFinancialAuditOnly(user?.role);
+    final bool showAudit =
+        canViewAuditLog(user?.role) || canViewFinancialAuditOnly(user?.role);
 
     final AppPalette palette = AppPalette.of(context);
     final List<Widget> shortcuts = <Widget>[
@@ -119,7 +120,11 @@ class HomeScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      const IconBadge(icon: Icons.local_fire_department_outlined, size: 48),
+                      Image.asset(
+                        'assets/images/logo_horizontal.png',
+                        height: 72,
+                        alignment: Alignment.centerLeft,
+                      ),
                       const SizedBox(height: 16),
                       Text(l10n.homeWelcome, style: textTheme.headlineSmall),
                       const SizedBox(height: 8),
@@ -134,7 +139,10 @@ class HomeScreen extends ConsumerWidget {
                       const Divider(height: 1),
                       const SizedBox(height: 12),
                       if (user == null) ...<Widget>[
-                        Text(l10n.homeNotConnected, style: textTheme.bodyMedium),
+                        Text(
+                          l10n.homeNotConnected,
+                          style: textTheme.bodyMedium,
+                        ),
                         const SizedBox(height: 14),
                         FilledButton.icon(
                           onPressed: () => context.push('/login'),
@@ -152,12 +160,15 @@ class HomeScreen extends ConsumerWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                l10n.homeConnectedAs(_roleLabel(l10n, user.role)),
+                                l10n.homeConnectedAs(
+                                  _roleLabel(l10n, user.role),
+                                ),
                                 style: textTheme.bodyMedium,
                               ),
                             ),
                             TextButton(
-                              onPressed: () => ref.read(authProvider.notifier).logout(),
+                              onPressed: () =>
+                                  ref.read(authProvider.notifier).logout(),
                               child: Text(l10n.homeLogoutButton),
                             ),
                           ],
@@ -202,7 +213,7 @@ class _TileGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 12,
       crossAxisSpacing: 12,
-      childAspectRatio: 1.3,
+      childAspectRatio: 1.0,
       children: children,
     );
   }

@@ -57,7 +57,10 @@ class AppTheme {
       color: AppColors.ivory,
       fontWeight: FontWeight.w700,
     );
-    const TextStyle body = TextStyle(fontFamily: _bodyFont, color: AppColors.ivory);
+    const TextStyle body = TextStyle(
+      fontFamily: _bodyFont,
+      color: AppColors.ivory,
+    );
     return TextTheme(
       displayLarge: display.copyWith(fontSize: 52, height: 1.1),
       displayMedium: display.copyWith(fontSize: 42, height: 1.1),
@@ -66,14 +69,38 @@ class AppTheme {
       headlineMedium: display.copyWith(fontSize: 26, height: 1.2),
       headlineSmall: display.copyWith(fontSize: 22, height: 1.25),
       titleLarge: display.copyWith(fontSize: 20, fontWeight: FontWeight.w600),
-      titleMedium: body.copyWith(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: 0.15),
-      titleSmall: body.copyWith(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.1),
+      titleMedium: body.copyWith(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.15,
+      ),
+      titleSmall: body.copyWith(
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.1,
+      ),
       bodyLarge: body.copyWith(fontSize: 16, height: 1.45),
       bodyMedium: body.copyWith(fontSize: 14, height: 1.45),
-      bodySmall: body.copyWith(fontSize: 12, height: 1.4, color: AppColors.muted),
-      labelLarge: body.copyWith(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.4),
-      labelMedium: body.copyWith(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.4),
-      labelSmall: body.copyWith(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6),
+      bodySmall: body.copyWith(
+        fontSize: 12,
+        height: 1.4,
+        color: AppColors.muted,
+      ),
+      labelLarge: body.copyWith(
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.4,
+      ),
+      labelMedium: body.copyWith(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.4,
+      ),
+      labelSmall: body.copyWith(
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.6,
+      ),
     );
   }
 
@@ -108,7 +135,10 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: text.titleLarge?.copyWith(color: AppColors.goldLight, fontSize: 22),
+        titleTextStyle: text.titleLarge?.copyWith(
+          color: AppColors.goldLight,
+          fontSize: 20,
+        ),
         iconTheme: const IconThemeData(color: AppColors.goldLight),
         actionsIconTheme: const IconThemeData(color: AppColors.goldLight),
       ),
@@ -132,7 +162,9 @@ class AppTheme {
         textColor: AppColors.ivory,
         subtitleTextStyle: text.bodySmall,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusMedium)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusMedium),
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -157,15 +189,18 @@ class AppTheme {
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.ivory,
-          backgroundColor: Colors.white.withValues(alpha: 0.02),
-          minimumSize: buttonSize,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: pill,
-          side: BorderSide(color: AppColors.gold.withValues(alpha: 0.45)),
-          textStyle: text.labelLarge,
-        ).copyWith(iconColor: const WidgetStatePropertyAll<Color>(AppColors.gold)),
+        style:
+            OutlinedButton.styleFrom(
+              foregroundColor: AppColors.ivory,
+              backgroundColor: Colors.white.withValues(alpha: 0.02),
+              minimumSize: buttonSize,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              shape: pill,
+              side: BorderSide(color: AppColors.gold.withValues(alpha: 0.45)),
+              textStyle: text.labelLarge,
+            ).copyWith(
+              iconColor: const WidgetStatePropertyAll<Color>(AppColors.gold),
+            ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
@@ -181,16 +216,25 @@ class AppTheme {
         backgroundColor: AppColors.gold,
         foregroundColor: AppColors.onGold,
         elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusLarge)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusLarge),
+        ),
         extendedTextStyle: text.labelLarge,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceLow,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 16,
+        ),
         labelStyle: text.bodyMedium?.copyWith(color: AppColors.muted),
-        floatingLabelStyle: text.bodyMedium?.copyWith(color: AppColors.goldLight),
-        hintStyle: text.bodyMedium?.copyWith(color: AppColors.muted.withValues(alpha: 0.7)),
+        floatingLabelStyle: text.bodyMedium?.copyWith(
+          color: AppColors.goldLight,
+        ),
+        hintStyle: text.bodyMedium?.copyWith(
+          color: AppColors.muted.withValues(alpha: 0.7),
+        ),
         helperStyle: text.bodySmall,
         prefixIconColor: AppColors.gold,
         suffixIconColor: AppColors.muted,
@@ -200,16 +244,22 @@ class AppTheme {
         focusedBorder: inputBorder.copyWith(
           borderSide: const BorderSide(color: AppColors.gold, width: 1.5),
         ),
-        errorBorder: inputBorder.copyWith(borderSide: const BorderSide(color: AppColors.ruby)),
+        errorBorder: inputBorder.copyWith(
+          borderSide: const BorderSide(color: AppColors.ruby),
+        ),
         focusedErrorBorder: inputBorder.copyWith(
           borderSide: const BorderSide(color: AppColors.ruby, width: 1.5),
         ),
       ),
       dropdownMenuTheme: DropdownMenuThemeData(
         menuStyle: MenuStyle(
-          backgroundColor: const WidgetStatePropertyAll<Color>(AppColors.surfaceHigh),
+          backgroundColor: const WidgetStatePropertyAll<Color>(
+            AppColors.surfaceHigh,
+          ),
           shape: WidgetStatePropertyAll<OutlinedBorder>(
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusMedium)),
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(radiusMedium),
+            ),
           ),
         ),
       ),
@@ -247,7 +297,9 @@ class AppTheme {
         backgroundColor: AppColors.surfaceHighest,
         contentTextStyle: text.bodyMedium,
         actionTextColor: AppColors.gold,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusMedium)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusMedium),
+        ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surfaceHigh,
@@ -255,7 +307,9 @@ class AppTheme {
         disabledColor: AppColors.surfaceLow,
         checkmarkColor: AppColors.goldLight,
         labelStyle: text.labelMedium?.copyWith(color: AppColors.ivory),
-        secondaryLabelStyle: text.labelMedium?.copyWith(color: AppColors.goldLight),
+        secondaryLabelStyle: text.labelMedium?.copyWith(
+          color: AppColors.goldLight,
+        ),
         side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -282,13 +336,17 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
           return IconThemeData(
-            color: states.contains(WidgetState.selected) ? AppColors.goldLight : AppColors.muted,
+            color: states.contains(WidgetState.selected)
+                ? AppColors.goldLight
+                : AppColors.muted,
           );
         }),
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
-          return states.contains(WidgetState.selected) ? AppColors.gold : Colors.transparent;
+          return states.contains(WidgetState.selected)
+              ? AppColors.gold
+              : Colors.transparent;
         }),
         checkColor: const WidgetStatePropertyAll<Color>(AppColors.onGold),
         side: const BorderSide(color: AppColors.outline, width: 1.5),
@@ -296,17 +354,25 @@ class AppTheme {
       ),
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
-          return states.contains(WidgetState.selected) ? AppColors.gold : AppColors.outline;
+          return states.contains(WidgetState.selected)
+              ? AppColors.gold
+              : AppColors.outline;
         }),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
-          return states.contains(WidgetState.selected) ? AppColors.onGold : AppColors.muted;
+          return states.contains(WidgetState.selected)
+              ? AppColors.onGold
+              : AppColors.muted;
         }),
         trackColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
-          return states.contains(WidgetState.selected) ? AppColors.gold : AppColors.surfaceHigh;
+          return states.contains(WidgetState.selected)
+              ? AppColors.gold
+              : AppColors.surfaceHigh;
         }),
-        trackOutlineColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
+        trackOutlineColor: const WidgetStatePropertyAll<Color>(
+          Colors.transparent,
+        ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.gold,

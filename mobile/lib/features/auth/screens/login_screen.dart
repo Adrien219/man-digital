@@ -51,10 +51,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _errorText = null);
     final ok = await ref
         .read(authProvider.notifier)
-        .login(phoneNumber: _phoneController.text, password: _passwordController.text);
+        .login(
+          phoneNumber: _phoneController.text,
+          password: _passwordController.text,
+        );
     if (!mounted) return;
     if (!ok) {
-      final msg = ref.read(authProvider).errorMessage ?? l10n.authInvalidPhoneError;
+      final msg =
+          ref.read(authProvider).errorMessage ?? l10n.authInvalidPhoneError;
       setState(() => _errorText = msg);
       return;
     }
@@ -115,7 +119,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Text(
                       l10n.authLoginSubtitle,
                       textAlign: TextAlign.center,
-                      style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.muted,
+                      ),
                     ),
                     const SizedBox(height: 28),
                     TextField(
@@ -139,6 +145,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 14),
                     DropdownButtonFormField<UserRole>(
+                      isExpanded: true,
                       initialValue: _offlineRole,
                       dropdownColor: AppColors.surfaceHigh,
                       borderRadius: BorderRadius.circular(16),
@@ -200,7 +207,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// Emblème de l'application : médaillon doré portant une flamme.
+/// Emblème de l'application : icône du CEDC Le Chandelier.
 class _BrandMark extends StatelessWidget {
   const _BrandMark();
 
@@ -221,9 +228,12 @@ class _BrandMark extends StatelessWidget {
           ),
         ],
       ),
-      child: ShaderMask(
-        shaderCallback: (Rect bounds) => AppColors.goldGradient.createShader(bounds),
-        child: const Icon(Icons.local_fire_department, size: 52, color: Colors.white),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
+        child: Image.asset(
+          'assets/images/logo_app_icon.png',
+          fit: BoxFit.cover,
+        ),
       ),
     );
   }
