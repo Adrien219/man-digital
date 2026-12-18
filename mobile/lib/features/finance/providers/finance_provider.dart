@@ -1,7 +1,7 @@
-﻿import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/core/database/app_database.dart';
+import 'package:man_digital/core/utils/uuid.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/finance/models/donation_model.dart';
@@ -71,55 +71,42 @@ class TreasurySummary {
 }
 
 class FinanceRepository {
-  FinanceRepository({required this.db, required this.dio, this.onPendingSyncChanged});
+  FinanceRepository({required this.db, this.onPendingSyncChanged});
 
   final AppDatabase db;
-  final Dio? dio;
   final void Function()? onPendingSyncChanged;
 
   void _notifyPendingChanged() => onPendingSyncChanged?.call();
 
+  /// Drift est la source de vérité : la liste affichée et les totaux lisent
+  /// exactement les mêmes lignes actives. Les échanges avec le serveur passent
+  /// uniquement par la synchronisation.
   Future<List<DonationModel>> fetchDonations({String? donorId}) async {
-    final List<DonationModel> local =
-        await db.getActiveDonations(donorId: donorId);
-    final Dio? client = dio;
-    if (client == null) return local;
-
-    try {
-      final Response<dynamic> response = await client.get<dynamic>(
-        '/api/v1/finance/donations',
-        queryParameters: <String, dynamic>{
-          if (donorId != null && donorId.isNotEmpty) 'donor_id': donorId,
-        },
-      );
-      final List<dynamic> rows = response.data as List<dynamic>;
-      final List<DonationModel> remote = rows
-          .whereType<Map<String, dynamic>>()
-          .map(DonationModel.fromJson)
-          .toList(growable: false);
-      return remote.where((DonationModel d) => !d.isDeleted).toList();
-    } catch (_) {
-      return local;
-    }
+    return db.getActiveDonations(donorId: donorId);
   }
 
   Future<List<FinancialTransactionModel>> fetchTransactions() async {
-    final List<FinancialTransactionModel> local = await db.getActiveTransactions();
-    final Dio? client = dio;
-    if (client == null) return local;
+    return db.getActiveTransactions();
+  }
 
-    try {
-      final Response<dynamic> response =
-          await client.get<dynamic>('/api/v1/finance/transactions');
-      final List<dynamic> rows = response.data as List<dynamic>;
-      final List<FinancialTransactionModel> remote = rows
-          .whereType<Map<String, dynamic>>()
-          .map(FinancialTransactionModel.fromJson)
-          .toList(growable: false);
-      return remote.where((FinancialTransactionModel t) => !t.isDeleted).toList();
-    } catch (_) {
-      return local;
-    }
+  /// Dons confirmés encore rattachables à une entrée de caisse (un seul
+  /// encaissement actif par don confirmé).
+  Future<List<DonationModel>> fetchLinkableDonations() async {
+    final List<DonationModel> donations = await db.getActiveDonations();
+    final List<FinancialTransactionModel> transactions =
+        await db.getActiveTransactions();
+    final Set<String> alreadyLinked = <String>{
+      for (final t in transactions)
+        if (t.direction == TransactionDirection.entree &&
+            t.sourceDonationId != null &&
+            t.sourceDonationId!.isNotEmpty)
+          t.sourceDonationId!,
+    };
+    return donations
+        .where((DonationModel d) =>
+            d.status == DonationStatus.confirme &&
+            !alreadyLinked.contains(d.id))
+        .toList(growable: false);
   }
 
   Future<TreasurySummary> computeTreasurySummary() async {
@@ -151,25 +138,6 @@ class FinanceRepository {
   Future<DonationModel> createDonation(DonationModel donation, {String? actorUserId, String? actorRole}) async {
     final DonationModel local = await db.saveDonationOffline(donation, actorUserId: actorUserId, actorRole: actorRole);
     _notifyPendingChanged();
-    final Dio? client = dio;
-    if (client != null) {
-      try {
-        final Response<dynamic> response =
-            await client.post<dynamic>('/api/v1/finance/donations', data: local.toJson());
-        final Map<String, dynamic> body = response.data as Map<String, dynamic>;
-        final DonationModel remote = DonationModel.fromJson(body);
-        final DonationModel safe = remote.copyWith(
-          status: DonationStatus.initie,
-          isSynced: true,
-          clearDeletedAt: true,
-        );
-        await db.markDonationSynced(donationId: safe.id, receiptNumber: safe.receiptNumber);
-        _notifyPendingChanged();
-        return safe;
-      } catch (_) {
-        // Reste en file de synchronisation.
-      }
-    }
     return local;
   }
 
@@ -178,20 +146,6 @@ class FinanceRepository {
   ) async {
     final FinancialTransactionModel local = await db.saveTransactionOffline(entry, actorUserId: actorUserId, actorRole: actorRole);
     _notifyPendingChanged();
-    final Dio? client = dio;
-    if (client != null) {
-      try {
-        final Response<dynamic> response =
-            await client.post<dynamic>('/api/v1/finance/transactions', data: local.toJson());
-        final Map<String, dynamic> body = response.data as Map<String, dynamic>;
-        final FinancialTransactionModel remote = FinancialTransactionModel.fromJson(body);
-        await db.markTransactionSynced(remote.id);
-        _notifyPendingChanged();
-        return remote.copyWith(isSynced: true, clearDeletedAt: true);
-      } catch (_) {
-        // Reste en file de synchronisation.
-      }
-    }
     return local;
   }
 
@@ -199,13 +153,29 @@ class FinanceRepository {
   Future<FinancialTransactionModel> recordTransaction(FinancialTransactionModel entry) =>
       createTransaction(entry);
 
-  Future<void> softDeleteDonation(String id) async {
-    await db.softDeleteDonation(id);
+  Future<void> softDeleteDonation(
+    String id, {
+    String? actorUserId,
+    String? actorRole,
+  }) async {
+    await db.softDeleteDonation(
+      id,
+      actorUserId: actorUserId,
+      actorRole: actorRole,
+    );
     _notifyPendingChanged();
   }
 
-  Future<void> softDeleteTransaction(String id) async {
-    await db.softDeleteTransaction(id);
+  Future<void> softDeleteTransaction(
+    String id, {
+    String? actorUserId,
+    String? actorRole,
+  }) async {
+    await db.softDeleteTransaction(
+      id,
+      actorUserId: actorUserId,
+      actorRole: actorRole,
+    );
     _notifyPendingChanged();
   }
 
@@ -229,12 +199,9 @@ class FinanceRepository {
   }
 }
 
-final financeDioProvider = Provider<Dio?>((ref) => null);
-
 final Provider<FinanceRepository> financeRepositoryProvider = Provider<FinanceRepository>((ref) {
   return FinanceRepository(
     db: ref.watch(appDatabaseProvider),
-    dio: ref.watch(financeDioProvider),
     onPendingSyncChanged: () => ref.invalidate(treasurySummaryProvider),
   );
 });
@@ -265,11 +232,34 @@ class DonationsNotifier extends AsyncNotifier<List<DonationModel>> {
     await refresh();
   }
 
+  Future<void> restoreDonation(String donationId) async {
+    final user = ref.read(authProvider).user;
+    if (!canSoftDeleteDonation(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).restoreEntity('donation', donationId,
+        actorUserId: user?.id, actorRole: user?.role.value);
+    ref.invalidate(treasurySummaryProvider);
+    await refresh();
+  }
+
+  Future<void> updateDonation(DonationModel donation) async {
+    final user = ref.read(authProvider).user;
+    if (!canEditDonation(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).updateDonationOffline(donation,
+        actorUserId: user?.id, actorRole: user?.role.value);
+    ref.invalidate(treasurySummaryProvider);
+    await refresh();
+  }
+
+  /// [donorId] et [donorName] désignent un autre donateur que l'utilisateur ;
+  /// seule la trésorerie peut les renseigner.
   Future<DonationModel> createDonation({
     required double amount,
     required CurrencyCode currency,
     required DonationType type,
     required bool isAnonymous,
+    String? donorId,
+    String? donorName,
+    PaymentMethod? paymentMethod,
     String? notes,
     DateTime? createdAt,
   }) async {
@@ -277,12 +267,16 @@ class DonationsNotifier extends AsyncNotifier<List<DonationModel>> {
     if (!canCreateDonation(user?.role)) {
       throw StateError('access_denied');
     }
+    final bool forOther = donorId != null || donorName != null;
+    if (forOther && !canEditDonation(user?.role)) {
+      throw StateError('access_denied');
+    }
     final DateTime now = (createdAt ?? DateTime.now()).toUtc();
-    final String generatedId = 'don_${now.microsecondsSinceEpoch}';
     final DonationModel donation = DonationModel(
-      id: generatedId,
-      donorId: isAnonymous ? null : user?.memberId,
-      donorName: null,
+      id: newUuid(),
+      donorId: isAnonymous ? null : (forOther ? donorId : user?.memberId),
+      donorName: isAnonymous ? null : donorName,
+      paymentMethod: paymentMethod,
       amount: amount,
       currency: currency,
       type: type,
@@ -329,6 +323,24 @@ class FinancialTransactionsNotifier
     await refresh();
   }
 
+  Future<void> restoreTransaction(String id) async {
+    final user = ref.read(authProvider).user;
+    if (!canSoftDeleteTransaction(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).restoreEntity('transaction', id,
+        actorUserId: user?.id, actorRole: user?.role.value);
+    ref.invalidate(treasurySummaryProvider);
+    await refresh();
+  }
+
+  Future<void> updateEntry(FinancialTransactionModel entry) async {
+    final user = ref.read(authProvider).user;
+    if (!canRecordAccountingEntry(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).updateTransactionOffline(entry,
+        actorUserId: user?.id, actorRole: user?.role.value);
+    ref.invalidate(treasurySummaryProvider);
+    await refresh();
+  }
+
   Future<FinancialTransactionModel> recordEntry({
     required TransactionDirection direction,
     required String category,
@@ -347,7 +359,7 @@ class FinancialTransactionsNotifier
     }
     final DateTime now = (createdAt ?? DateTime.now()).toUtc();
     final FinancialTransactionModel entry = FinancialTransactionModel(
-      id: 'tx_${now.microsecondsSinceEpoch}',
+      id: newUuid(),
       direction: direction,
       category: category.trim(),
       amount: amount,
@@ -371,6 +383,46 @@ class FinancialTransactionsNotifier
 
 final transactionsProvider = AsyncNotifierProvider<FinancialTransactionsNotifier,
     List<FinancialTransactionModel>>(FinancialTransactionsNotifier.new);
+
+final deletedDonationsProvider = FutureProvider<List<DonationModel>>((ref) async {
+  if (!canSoftDeleteDonation(ref.watch(authProvider).user?.role)) {
+    return const <DonationModel>[];
+  }
+  ref.watch(databaseChangesProvider);
+  return ref.watch(appDatabaseProvider).getDeletedDonations();
+});
+
+final deletedTransactionsProvider =
+    FutureProvider<List<FinancialTransactionModel>>((ref) async {
+  if (!canSoftDeleteTransaction(ref.watch(authProvider).user?.role)) {
+    return const <FinancialTransactionModel>[];
+  }
+  ref.watch(databaseChangesProvider);
+  return ref.watch(appDatabaseProvider).getDeletedTransactions();
+});
+
+/// Masque les montants à l'écran (discrétion en public).
+class AmountsHiddenNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+}
+
+final amountsHiddenProvider =
+    NotifierProvider<AmountsHiddenNotifier, bool>(AmountsHiddenNotifier.new);
+
+/// Dons confirmés non encore encaissés, proposés dans le formulaire
+/// d'opération pour rattacher une entrée sans double comptage.
+final FutureProvider<List<DonationModel>> linkableDonationsProvider =
+    FutureProvider<List<DonationModel>>((ref) async {
+  final UserModel? user = ref.watch(authProvider).user;
+  if (!canRecordAccountingEntry(user?.role)) {
+    return const <DonationModel>[];
+  }
+  ref.watch(transactionsProvider);
+  return ref.watch(financeRepositoryProvider).fetchLinkableDonations();
+});
 
 final FutureProvider<TreasurySummary> treasurySummaryProvider = FutureProvider<TreasurySummary>((ref) async {
   final UserModel? user = ref.watch(authProvider).user;

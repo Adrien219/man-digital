@@ -1,7 +1,8 @@
-﻿import 'package:drift/drift.dart';
+﻿import 'dart:convert';
+
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/database/app_database.dart';
-import 'package:man_digital/core/network/authed_dio_provider.dart';
 import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
@@ -24,44 +25,41 @@ final memberSearchQueryProvider =
   MemberSearchQueryNotifier.new,
 );
 
+/// Tous les membres actifs, sans le filtre de recherche de l'annuaire.
+final allMembersProvider = FutureProvider<List<MemberModel>>((ref) async {
+  ref.watch(databaseChangesProvider);
+  final rows = await ref.watch(appDatabaseProvider).getActiveMembers();
+  return rows.map(_fromRow).toList();
+});
+
+final deletedMembersProvider = FutureProvider<List<MemberModel>>((ref) async {
+  ref.watch(databaseChangesProvider);
+  final rows = await ref.watch(appDatabaseProvider).getDeletedMembers();
+  return rows.map(_fromRow).toList();
+});
+
 final membersListProvider = FutureProvider<List<MemberModel>>((ref) async {
+  ref.watch(databaseChangesProvider);
   final db = ref.watch(appDatabaseProvider);
   final search = ref.watch(memberSearchQueryProvider).trim().toLowerCase();
-  final auth = ref.watch(authProvider);
-
-  if (auth.accessToken != null) {
-    try {
-      final dio = ref.read(authedDioProvider);
-      final response = await dio.get<dynamic>('/api/v1/members/');
-      final data = (response.data as List<dynamic>)
-          .whereType<Map<String, dynamic>>()
-          .map(MemberModel.fromJson)
-          .toList();
-      for (final m in data) {
-        await db.into(db.membersTable).insertOnConflictUpdate(_toCompanion(m));
-      }
-    } catch (_) {
-      // Offline fallback: keep local cache.
-    }
-  }
-
   final rows = await db.getActiveMembers();
   final members = rows.map(_fromRow).toList();
   if (search.isEmpty) return members;
   return members
       .where((m) =>
-          m.firstName.toLowerCase().contains(search) ||
-          m.lastName.toLowerCase().contains(search) ||
+          m.fullName.toLowerCase().contains(search) ||
+          '${m.lastName} ${m.firstName}'.toLowerCase().contains(search) ||
           (m.phoneNumber ?? '').toLowerCase().contains(search))
       .toList();
 });
 
 final memberByIdProvider =
     FutureProvider.family<MemberModel?, String>((ref, memberId) async {
+  ref.watch(databaseChangesProvider);
   final db = ref.watch(appDatabaseProvider);
   final row = await db.getMemberById(memberId);
-  if (row == null || row.deletedAt != null) return null;
-  return _fromRow(row);
+  // Une fiche supprimée reste consultable pour pouvoir être restaurée.
+  return row == null ? null : _fromRow(row);
 });
 
 class MemberRepository {
@@ -86,24 +84,38 @@ class MemberRepository {
     await db.upsertMemberWithQueue(
       member: _toCompanion(toSave),
       operation: isCreate ? 'create' : 'update',
-      payloadJson: _toJsonString(toSave.toJson()),
+      payloadJson: jsonEncode(toSave.toJson()),
       actorUserId: user?.id,
       actorRole: user?.role.value,
     );
 
-    final auth = ref.read(authProvider);
-    if (auth.accessToken != null) {
-      try {
-        final dio = ref.read(authedDioProvider);
-        if (isCreate) {
-          await dio.post<dynamic>('/api/v1/members/', data: toSave.toJson());
-        } else {
-          await dio.put<dynamic>('/api/v1/members/${toSave.id}', data: toSave.toJson());
-        }
-      } catch (_) {
-        // Keep queued for sync.
-      }
+  }
+
+  Future<void> delete(String memberId) async {
+    final user = _requireManager();
+    await ref.read(appDatabaseProvider).softDeleteMember(
+          memberId,
+          actorUserId: user.id,
+          actorRole: user.role.value,
+        );
+  }
+
+  Future<void> restore(String memberId) async {
+    final user = _requireManager();
+    await ref.read(appDatabaseProvider).restoreEntity(
+          'member',
+          memberId,
+          actorUserId: user.id,
+          actorRole: user.role.value,
+        );
+  }
+
+  UserModel _requireManager() {
+    final user = ref.read(authProvider).user;
+    if (user == null || !canManageMembers(user.role)) {
+      throw StateError('access_denied');
     }
+    return user;
   }
 }
 
@@ -112,6 +124,7 @@ final memberRepositoryProvider = Provider<MemberRepository>((ref) {
 });
 
 final pendingSyncCountProvider = FutureProvider<int>((ref) async {
+  ref.watch(databaseChangesProvider);
   final db = ref.watch(appDatabaseProvider);
   return db.pendingSyncCount();
 });
@@ -154,10 +167,6 @@ MembersTableCompanion _toCompanion(MemberModel member) {
     updatedAt: Value<DateTime?>(member.updatedAt),
     deletedAt: Value<DateTime?>(member.deletedAt),
   );
-}
-
-String _toJsonString(Map<String, dynamic> json) {
-  return json.toString();
 }
 
 final canCurrentUserViewDirectoryProvider = Provider<bool>((ref) {

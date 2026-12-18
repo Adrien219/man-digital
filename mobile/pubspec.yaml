@@ -17,6 +17,10 @@ dependencies:
   drift_flutter: ^0.3.1
   go_router: ^17.5.0
   intl: any
+  url_launcher: ^6.3.3
+  share_plus: ^13.3.1
+  printing: ^5.15.1
+  pdf: ^3.13.1
 
 dev_dependencies:
   flutter_test:
@@ -28,3 +32,20 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/images/
+
+  # Police embarquée : affichage et impression PDF sans réseau, accents compris.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
+    # Titres : serif élégante, accordée à la charte noir et or (licence OFL).
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlayfairDisplay-Bold.ttf
+          weight: 700

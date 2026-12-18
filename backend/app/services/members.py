@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import HTTPException, status
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -69,8 +70,9 @@ def _audit(
             action=action,
             table_name=table_name,
             entity_id=entity_id,
-            before=before,
-            after=after,
+            # Les dates ne sont pas sérialisables telles quelles en JSONB.
+            before=jsonable_encoder(before),
+            after=jsonable_encoder(after),
         )
     )
 

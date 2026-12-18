@@ -1,6 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:man_digital/core/theme/app_colors.dart';
+import 'package:man_digital/core/widgets/brand.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
@@ -47,13 +49,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _submit(AppLocalizations l10n) async {
     setState(() => _errorText = null);
-    final ok = await ref.read(authProvider.notifier).login(
+    final ok = await ref
+        .read(authProvider.notifier)
+        .login(
           phoneNumber: _phoneController.text,
           password: _passwordController.text,
         );
     if (!mounted) return;
     if (!ok) {
-      final msg = ref.read(authProvider).errorMessage ?? l10n.authInvalidPhoneError;
+      final msg =
+          ref.read(authProvider).errorMessage ?? l10n.authInvalidPhoneError;
       setState(() => _errorText = msg);
       return;
     }
@@ -66,7 +71,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _submitOffline(AppLocalizations l10n) {
-    final ok = ref.read(authProvider.notifier).loginOffline(
+    final ok = ref
+        .read(authProvider.notifier)
+        .loginOffline(
           phoneNumber: _phoneController.text,
           password: _passwordController.text,
           role: _offlineRole,
@@ -87,60 +94,145 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isLoading = ref.watch(authProvider).isLoading;
+    final TextTheme textTheme = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.authLoginTitle)),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                labelText: l10n.authPhoneLabel,
-                hintText: l10n.authPhoneHint,
-                errorText: _errorText,
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _passwordController,
-              obscureText: true,
-              decoration: InputDecoration(labelText: l10n.authPasswordLabel),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<UserRole>(
-              initialValue: _offlineRole,
-              decoration: InputDecoration(
-                labelText: l10n.offlineLoginRoleLabel,
-                border: const OutlineInputBorder(),
-              ),
-              items: UserRole.values
-                  .map(
-                    (UserRole role) => DropdownMenuItem<UserRole>(
-                      value: role,
-                      child: Text(_roleLabel(l10n, role)),
+      appBar: AppBar(backgroundColor: Colors.transparent),
+      extendBodyBehindAppBar: true,
+      body: GoldHaloBackground(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Center(child: _BrandMark()),
+                    const SizedBox(height: 24),
+                    Text(
+                      l10n.authLoginTitle,
+                      textAlign: TextAlign.center,
+                      style: textTheme.headlineMedium,
                     ),
-                  )
-                  .toList(growable: false),
-              onChanged: (UserRole? value) {
-                if (value != null) setState(() => _offlineRole = value);
-              },
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.authLoginSubtitle,
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    TextField(
+                      controller: _phoneController,
+                      keyboardType: TextInputType.phone,
+                      decoration: InputDecoration(
+                        labelText: l10n.authPhoneLabel,
+                        hintText: l10n.authPhoneHint,
+                        errorText: _errorText,
+                        prefixIcon: const Icon(Icons.phone_iphone_outlined),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: _passwordController,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: l10n.authPasswordLabel,
+                        prefixIcon: const Icon(Icons.lock_outline),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    DropdownButtonFormField<UserRole>(
+                      isExpanded: true,
+                      initialValue: _offlineRole,
+                      dropdownColor: AppColors.surfaceHigh,
+                      borderRadius: BorderRadius.circular(16),
+                      decoration: InputDecoration(
+                        labelText: l10n.offlineLoginRoleLabel,
+                        prefixIcon: const Icon(Icons.badge_outlined),
+                      ),
+                      items: UserRole.values
+                          .map(
+                            (UserRole role) => DropdownMenuItem<UserRole>(
+                              value: role,
+                              child: Text(_roleLabel(l10n, role)),
+                            ),
+                          )
+                          .toList(growable: false),
+                      onChanged: (UserRole? value) {
+                        if (value != null) setState(() => _offlineRole = value);
+                      },
+                    ),
+                    const SizedBox(height: 28),
+                    if (isLoading)
+                      const Center(
+                        child: SizedBox(
+                          height: 52,
+                          child: Padding(
+                            padding: EdgeInsets.all(14),
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      )
+                    else
+                      GoldGradientButton(
+                        label: l10n.authLoginButton,
+                        icon: Icons.arrow_forward,
+                        onPressed: () => _submit(l10n),
+                      ),
+                    const SizedBox(height: 14),
+                    OutlinedButton(
+                      onPressed: isLoading ? null : () => _submitOffline(l10n),
+                      child: Text(l10n.offlineLoginDemoButton),
+                    ),
+                    const SizedBox(height: 32),
+                    Text(
+                      l10n.homeMotto.toUpperCase(),
+                      textAlign: TextAlign.center,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppColors.gold.withValues(alpha: 0.7),
+                        letterSpacing: 3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: isLoading ? null : () => _submit(l10n),
-              child: isLoading
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(l10n.authLoginButton),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: isLoading ? null : () => _submitOffline(l10n),
-              child: Text(l10n.offlineLoginDemoButton),
-            ),
-          ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Emblème de l'application : icône du CEDC Le Chandelier.
+class _BrandMark extends StatelessWidget {
+  const _BrandMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 96,
+      height: 96,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(30),
+        gradient: AppColors.glassGradient,
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.45)),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.gold.withValues(alpha: 0.25),
+            blurRadius: 36,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
+        child: Image.asset(
+          'assets/images/logo_app_icon.png',
+          fit: BoxFit.cover,
         ),
       ),
     );

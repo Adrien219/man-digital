@@ -10,11 +10,13 @@ final globalOverviewProvider = FutureProvider<GlobalOverview>((ref) async {
   if (!canViewSupervision(user?.role)) {
     throw StateError('access_denied');
   }
+  ref.watch(databaseChangesProvider);
   final db = ref.watch(appDatabaseProvider);
   final members = await db.getActiveMembers();
   final donations = await db.getActiveDonations();
   final transactions = await db.getActiveTransactions();
   final departments = await db.getActiveDepartments();
+  final archivedDepartments = await db.getArchivedDepartments();
   final pending = await db.pendingSyncCount();
 
   final byStatus = <String, int>{};
@@ -26,23 +28,19 @@ final globalOverviewProvider = FutureProvider<GlobalOverview>((ref) async {
   };
 
   final depActive = departments.where((d) => d.isActive && d.deletedAt == null).length;
-  final depArchived = departments.where((d) => d.deletedAt != null).length;
+  final depArchived = archivedDepartments.length;
   final depNoLeader = departments
       .where((d) => d.deletedAt == null && d.leaderUserId == null && d.leaderMemberId == null)
       .length;
 
   final s = TreasuryCalculator.compute(donations: donations, transactions: transactions);
 
-  AggregatedValue moneyAgg(double amount, int sample) =>
-      AggregatedValue.fromAmount(amount, sampleSize: sample);
-
-  final usdSample = donations.where((d) => d.currency.name == 'usd' || d.currency.code == 'USD').length +
-      transactions.where((t) => t.currency.code == 'USD').length;
-  final cdfSample = donations.where((d) => d.currency.code == 'CDF').length +
-      transactions.where((t) => t.currency.code == 'CDF').length;
+  // Montants globaux : aucun identifiant de fidèle, affichés dès la première
+  // écriture. Le seuil d'anonymat ne s'applique qu'aux ventilations détaillées.
+  AggregatedValue moneyAgg(double amount) => AggregatedValue.global(amount);
 
   return GlobalOverview(
-    totalMembers: AggregatedValue.fromCount(members.length),
+    totalMembers: AggregatedValue.global(members.length),
     membersByStatus: statusAgg,
     departments: DepartmentAggregate(
       activeCount: depActive,
@@ -50,19 +48,19 @@ final globalOverviewProvider = FutureProvider<GlobalOverview>((ref) async {
       withoutLeaderCount: depNoLeader,
     ),
     usd: CurrencyAggregates(
-      entries: moneyAgg(s.usd.entries, usdSample),
-      exits: moneyAgg(s.usd.exits, usdSample),
-      balance: moneyAgg(s.usd.balance, usdSample),
-      confirmedNotCashed: moneyAgg(s.usd.confirmedNotCashed, usdSample),
+      entries: moneyAgg(s.usd.entries),
+      exits: moneyAgg(s.usd.exits),
+      balance: moneyAgg(s.usd.balance),
+      confirmedNotCashed: moneyAgg(s.usd.confirmedNotCashed),
     ),
     cdf: CurrencyAggregates(
-      entries: moneyAgg(s.cdf.entries, cdfSample),
-      exits: moneyAgg(s.cdf.exits, cdfSample),
-      balance: moneyAgg(s.cdf.balance, cdfSample),
-      confirmedNotCashed: moneyAgg(s.cdf.confirmedNotCashed, cdfSample),
+      entries: moneyAgg(s.cdf.entries),
+      exits: moneyAgg(s.cdf.exits),
+      balance: moneyAgg(s.cdf.balance),
+      confirmedNotCashed: moneyAgg(s.cdf.confirmedNotCashed),
     ),
-    donationsCount: AggregatedValue.fromCount(donations.length),
-    transactionsCount: AggregatedValue.fromCount(transactions.length),
+    donationsCount: AggregatedValue.global(donations.length),
+    transactionsCount: AggregatedValue.global(transactions.length),
     pendingSyncCount: pending,
   );
 });

@@ -1,29 +1,25 @@
-﻿import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/core/database/app_database.dart';
+import 'package:man_digital/core/utils/uuid.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/departments/models/department_model.dart';
-
-final departmentsDioProvider = Provider<Dio?>((ref) => null);
+import 'package:man_digital/features/departments/models/membership_model.dart';
 
 class DepartmentsRepository {
-  DepartmentsRepository({required this.db, required this.dio, this.onPendingSyncChanged});
+  DepartmentsRepository({required this.db, this.onPendingSyncChanged});
   final AppDatabase db;
-  final Dio? dio;
   final void Function()? onPendingSyncChanged;
 
+  /// Drift est la source de vérité : la liste, les compteurs et la file de
+  /// synchronisation lisent les mêmes lignes. Les échanges avec le serveur
+  /// passent uniquement par la synchronisation.
   Future<List<DepartmentModel>> fetchDepartments() async {
-    final local = await db.getActiveDepartments();
-    final client = dio;
-    if (client == null) return local;
-    try {
-      final res = await client.get<dynamic>('/api/v1/departments');
-      final rows = (res.data as List<dynamic>).whereType<Map<String, dynamic>>();
-      return rows.map(DepartmentModel.fromJson).where((d) => !d.isDeleted).toList();
-    } catch (_) {
-      return local;
-    }
+    return db.getActiveDepartments();
+  }
+
+  Future<List<DepartmentModel>> fetchArchivedDepartments() async {
+    return db.getArchivedDepartments();
   }
 
   Future<DepartmentModel> upsert(DepartmentModel department,
@@ -31,35 +27,38 @@ class DepartmentsRepository {
     final saved = await db.upsertDepartmentOffline(department,
         operation: operation, actorUserId: actorUserId, actorRole: actorRole);
     onPendingSyncChanged?.call();
-    final client = dio;
-    if (client != null) {
-      try {
-        if (operation == 'create') {
-          await client.post<dynamic>('/api/v1/departments', data: saved.toJson());
-        } else {
-          await client.put<dynamic>('/api/v1/departments/${saved.id}', data: saved.toJson());
-        }
-      } catch (_) {}
-    }
     return saved;
   }
 
   Future<void> archive(String id, {String? actorUserId, String? actorRole}) async {
     await db.softDeleteDepartment(id, actorUserId: actorUserId, actorRole: actorRole);
     onPendingSyncChanged?.call();
-    final client = dio;
-    if (client != null) {
-      try {
-        await client.delete<dynamic>('/api/v1/departments/$id');
-      } catch (_) {}
-    }
   }
 }
+
+/// Département actif ou archivé, à jour après chaque écriture.
+final departmentByIdProvider =
+    FutureProvider.family<DepartmentModel?, String>((ref, id) {
+  ref.watch(databaseChangesProvider);
+  return ref.watch(appDatabaseProvider).getDepartmentById(id);
+});
+
+final membershipsProvider = FutureProvider<List<MembershipModel>>((ref) {
+  ref.watch(databaseChangesProvider);
+  return ref.watch(appDatabaseProvider).getActiveMemberships();
+});
+
+/// Départements archivés (suppression logique), affichés sur demande.
+final archivedDepartmentsProvider =
+    FutureProvider<List<DepartmentModel>>((ref) async {
+  final user = ref.watch(authProvider).user;
+  if (!canConsultDepartments(user?.role)) return const <DepartmentModel>[];
+  return ref.watch(departmentRepositoryProvider).fetchArchivedDepartments();
+});
 
 final departmentRepositoryProvider = Provider<DepartmentsRepository>((ref) {
   return DepartmentsRepository(
     db: ref.watch(appDatabaseProvider),
-    dio: ref.watch(departmentsDioProvider),
     onPendingSyncChanged: () {},
   );
 });
@@ -73,6 +72,7 @@ class DepartmentsNotifier extends AsyncNotifier<List<DepartmentModel>> {
   Future<void> refresh() async {
     state = const AsyncLoading<List<DepartmentModel>>();
     state = await AsyncValue.guard(build);
+    ref.invalidate(archivedDepartmentsProvider);
   }
 
   Future<void> save({
@@ -89,12 +89,16 @@ class DepartmentsNotifier extends AsyncNotifier<List<DepartmentModel>> {
     if (trimmed.isEmpty) throw StateError('name_required');
     final now = DateTime.now().toUtc();
     final existing = id == null ? null : await ref.read(appDatabaseProvider).getDepartmentById(id);
+    final bool mayAssignLeader = canAssignDepartmentLeader(user?.role);
+    final String? requestedLeaderId = (leaderMemberId ?? '').trim().isEmpty ? null : leaderMemberId!.trim();
     final model = DepartmentModel(
-      id: id ?? 'dep_${now.microsecondsSinceEpoch}',
+      id: id ?? newUuid(),
       name: trimmed,
       description: (description ?? '').trim().isEmpty ? null : description!.trim(),
-      leaderMemberId: (leaderMemberId ?? '').trim().isEmpty ? null : leaderMemberId!.trim(),
-      leaderUserId: (leaderUserId ?? '').trim().isEmpty ? null : leaderUserId!.trim(),
+      leaderMemberId: mayAssignLeader ? requestedLeaderId : existing?.leaderMemberId,
+      leaderUserId: mayAssignLeader
+          ? ((leaderUserId ?? '').trim().isEmpty ? null : leaderUserId!.trim())
+          : existing?.leaderUserId,
       isActive: isActive,
       createdAt: existing?.createdAt ?? now,
       updatedAt: existing == null ? null : now,
@@ -106,6 +110,32 @@ class DepartmentsNotifier extends AsyncNotifier<List<DepartmentModel>> {
           actorRole: user?.role.value,
         );
     await refresh();
+  }
+
+  Future<void> restore(String id) async {
+    final user = ref.read(authProvider).user;
+    if (!canManageDepartments(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).restoreEntity('department', id,
+        actorUserId: user?.id, actorRole: user?.role.value);
+    await refresh();
+  }
+
+  Future<void> addMember(String departmentId, String memberId) async {
+    final user = ref.read(authProvider).user;
+    if (!canManageDepartments(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).addMembership(
+          departmentId: departmentId,
+          memberId: memberId,
+          actorUserId: user?.id,
+          actorRole: user?.role.value,
+        );
+  }
+
+  Future<void> removeMember(String membershipId) async {
+    final user = ref.read(authProvider).user;
+    if (!canManageDepartments(user?.role)) throw StateError('access_denied');
+    await ref.read(appDatabaseProvider).removeMembership(membershipId,
+        actorUserId: user?.id, actorRole: user?.role.value);
   }
 
   Future<void> archive(String id) async {

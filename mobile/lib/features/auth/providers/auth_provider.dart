@@ -22,6 +22,11 @@ class AuthState {
 
   bool get isAuthenticated => user != null && accessToken != null;
 
+  /// Connecté au serveur (exclut la connexion locale de démonstration).
+  bool get isOnline => isAuthenticated && accessToken != offlineToken;
+
+  static const String offlineToken = 'offline-token';
+
   AuthState copyWith({
     UserModel? user,
     String? accessToken,
@@ -91,6 +96,28 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
+  /// Renouvelle le jeton d'accès expiré. Renvoie `false` si une reconnexion est
+  /// nécessaire ou si le serveur est injoignable.
+  Future<bool> refreshSession() async {
+    final String? refreshToken = state.refreshToken;
+    if (refreshToken == null) return false;
+    try {
+      final response = await ref.read(dioProvider).post<Map<String, dynamic>>(
+        '/auth/refresh',
+        data: <String, dynamic>{'refresh_token': refreshToken},
+      );
+      // L'utilisateur a pu se déconnecter pendant l'appel.
+      if (state.refreshToken != refreshToken) return false;
+      state = state.copyWith(
+        accessToken: response.data!['access_token'] as String,
+        refreshToken: response.data!['refresh_token'] as String,
+      );
+      return true;
+    } on DioException {
+      return false;
+    }
+  }
+
   /// Connexion locale / hors ligne (fallback démo).
   bool loginOffline({
     required String phoneNumber,
@@ -111,7 +138,7 @@ class AuthNotifier extends Notifier<AuthState> {
         isActive: true,
         createdAt: DateTime.now(),
       ),
-      accessToken: 'offline-token',
+      accessToken: AuthState.offlineToken,
       refreshToken: null,
     );
     return true;

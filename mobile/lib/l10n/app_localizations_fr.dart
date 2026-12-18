@@ -9,11 +9,21 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'MAN Digital';
+  String get appTitle =>
+      'Centre d\'Évangélisation et de Discipolat Le Chandelier';
+
+  @override
+  String get appShortName => 'C.E.D.C Le Chandelier';
 
   @override
   String get homeWelcome =>
-      'Bienvenue à la Maison d\'Adoration pour les Nations';
+      'Bienvenue au Centre d\'Évangélisation et de Discipolat Le Chandelier';
+
+  @override
+  String get homeQuickAccessSection => 'Accès rapide';
+
+  @override
+  String get authLoginSubtitle => 'Connectez-vous pour continuer';
 
   @override
   String get homeMotto => 'Ramener les nations à genoux';
@@ -568,6 +578,112 @@ class AppLocalizationsFr extends AppLocalizations {
   String get adminDashboardTitle => 'Espace administration';
 
   @override
+  String get adminTitle => 'Administration';
+
+  @override
+  String get adminSpaceLabel => 'Espace administrateur';
+
+  @override
+  String get adminOverviewTitle => 'Vue d\'ensemble';
+
+  @override
+  String get adminStatMembersTotal => 'Membres (total)';
+
+  @override
+  String get adminStatBaptised => 'Baptisés';
+
+  @override
+  String get adminStatConverts => 'Convertis';
+
+  @override
+  String get adminStatVisitors => 'Visiteurs';
+
+  @override
+  String get adminManagementTitle => 'Gestion administrative';
+
+  @override
+  String get adminEntryFinanceTitle => 'Comptabilité / trésorerie';
+
+  @override
+  String get adminEntryFinanceSubtitle =>
+      'Entrées/sorties USD et CDF, dons, soldes';
+
+  @override
+  String get adminEntryDepartmentsTitle => 'Départements';
+
+  @override
+  String get adminEntryDepartmentsSubtitle =>
+      'Création, modification, archivage (sans données nominatives)';
+
+  @override
+  String get adminEntrySupervisionTitle =>
+      'Supervision globale (Pasteur / Admin)';
+
+  @override
+  String get adminEntrySupervisionSubtitle =>
+      'Indicateurs globaux de l\'église, sans données personnelles';
+
+  @override
+  String get adminEntryMembersTitle => 'Membres';
+
+  @override
+  String get adminEntryMembersSubtitle =>
+      'Consulter, rechercher, modifier les fiches';
+
+  @override
+  String get adminEntryNewMemberTitle => 'Nouveau membre';
+
+  @override
+  String get adminEntryNewMemberSubtitle => 'Créer une fiche membre';
+
+  @override
+  String get adminEntryFamiliesTitle => 'Familles';
+
+  @override
+  String get adminEntryFamiliesSubtitle =>
+      'Créer et consulter les foyers (local, hors ligne)';
+
+  @override
+  String get adminEntryUsersTitle => 'Utilisateurs & rôles';
+
+  @override
+  String get adminEntryUsersSubtitle =>
+      'Gestion des comptes (nécessite API backend)';
+
+  @override
+  String get adminEntryLocalAuditTitle => 'Journal d\'audit (local)';
+
+  @override
+  String get adminEntryLocalAuditSubtitle =>
+      'Actions enregistrées sur cet appareil (hors ligne)';
+
+  @override
+  String get adminEntryServerAuditTitle => 'Journal d\'audit (serveur)';
+
+  @override
+  String get adminEntryServerAuditSubtitle =>
+      'Nécessite la connexion API backend';
+
+  @override
+  String get adminSyncTitle => 'Synchronisation locale';
+
+  @override
+  String adminSyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments en attente de synchronisation',
+      one: '1 élément en attente de synchronisation',
+      zero: 'Aucune donnée en attente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminDescription =>
+      'Cette console admin couvre la comptabilité, les départements, la supervision globale, les membres, familles, utilisateurs/rôles et l\'audit. Les compteurs et écritures utilisent la base locale (hors ligne) et se synchronisent quand l\'API est disponible.';
+
+  @override
   String get offlineLoginRoleLabel => 'Rôle (démo hors ligne)';
 
   @override
@@ -605,4 +721,500 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeLogoutButton => 'Déconnexion';
+
+  @override
+  String get actionCancel => 'Annuler';
+
+  @override
+  String get actionCreate => 'Créer';
+
+  @override
+  String get actionSave => 'Enregistrer';
+
+  @override
+  String get adminFamiliesTitle => 'Familles';
+
+  @override
+  String get adminFamiliesRefresh => 'Actualiser';
+
+  @override
+  String get adminFamiliesEmpty =>
+      'Aucune famille enregistrée localement.\nAjoutez une famille : elle sera sauvegardée hors ligne.';
+
+  @override
+  String get adminFamilyUnnamed => '(Sans nom)';
+
+  @override
+  String get adminFamilyNoAddress => 'Adresse non renseignée';
+
+  @override
+  String adminFamilyLoadError(String error) {
+    return 'Impossible de charger les familles locales.\n$error';
+  }
+
+  @override
+  String get adminFamilyNewTitle => 'Nouvelle famille';
+
+  @override
+  String get adminFamilyNameLabel => 'Nom de la famille';
+
+  @override
+  String get adminFamilyAddressLabel => 'Adresse';
+
+  @override
+  String get adminFamilySaved => 'Famille enregistrée localement.';
+
+  @override
+  String adminFailure(String error) {
+    return 'Échec : $error';
+  }
+
+  @override
+  String get adminUsersTitle => 'Utilisateurs & rôles';
+
+  @override
+  String get adminUsersShortTitle => 'Utilisateurs';
+
+  @override
+  String get adminUsersOfflineEmpty =>
+      'Gestion des utilisateurs/rôles indisponible hors ligne.\nConnectez-vous au backend pour gérer les comptes.';
+
+  @override
+  String get adminUsersApiEmpty => 'Aucun utilisateur chargé depuis l\'API.';
+
+  @override
+  String adminUsersUnavailable(String error) {
+    return 'Utilisateurs/rôles indisponibles (hors ligne ou API inaccessible).\nCette gestion nécessite le backend.\n\nDétail : $error';
+  }
+
+  @override
+  String adminUserRoleStatus(String role, String status) {
+    return 'Rôle : $role · $status';
+  }
+
+  @override
+  String get adminUserActive => 'Actif';
+
+  @override
+  String get adminUserInactive => 'Inactif';
+
+  @override
+  String get adminUserNewTitle => 'Nouvel utilisateur';
+
+  @override
+  String get adminUserPhoneLabel => 'Téléphone (+243...)';
+
+  @override
+  String get adminUserPasswordLabel => 'Mot de passe (min 8)';
+
+  @override
+  String get adminUserRoleLabel => 'Rôle';
+
+  @override
+  String adminUserEditTitle(String phone) {
+    return 'Modifier $phone';
+  }
+
+  @override
+  String get adminUserActiveLabel => 'Actif';
+
+  @override
+  String get adminUserCreated => 'Utilisateur créé.';
+
+  @override
+  String get adminUserUpdated => 'Utilisateur mis à jour.';
+
+  @override
+  String get adminAuditTitle => 'Journal d\'audit';
+
+  @override
+  String get adminAuditOfflineEmpty =>
+      'Aucune connexion API active. Le journal d\'audit serveur n\'est pas disponible hors ligne.\nUtilisez le Journal d\'audit local pour les actions enregistrées sur cet appareil.';
+
+  @override
+  String get adminAuditApiEmpty =>
+      'Aucune entrée d\'audit chargée depuis l\'API.';
+
+  @override
+  String adminAuditUnavailable(String error) {
+    return 'Journal d\'audit serveur indisponible (hors ligne ou API inaccessible).\nUtilisez le Journal d\'audit local.\n\nDétail : $error';
+  }
+
+  @override
+  String adminAuditEntity(String id, String created) {
+    return 'Entité : $id\n$created';
+  }
+
+  @override
+  String get departmentLeaderIdLabel => 'Responsable (ID membre, optionnel)';
+
+  @override
+  String get departmentLeaderIdHint =>
+      'Laisser vide pour ne pas affecter de responsable';
+
+  @override
+  String get departmentShowArchived => 'Archivés';
+
+  @override
+  String get departmentShowActive => 'Actifs';
+
+  @override
+  String supervisionAnonymityNotice(int threshold) {
+    return 'Les totaux globaux sont visibles dès le premier enregistrement. Les ventilations détaillées restent masquées en dessous de $threshold personnes pour protéger l\'anonymat.';
+  }
+
+  @override
+  String get supervisionCountsTitle => 'Volumes enregistrés';
+
+  @override
+  String get treasuryNoConfirmedDonations => 'Aucun don confirmé disponible';
+
+  @override
+  String treasuryLinkedDonationInfo(String donationId) {
+    return 'Rattachement : $donationId';
+  }
+
+  @override
+  String get syncNowButton => 'Synchroniser';
+
+  @override
+  String get syncUpToDate => 'Données synchronisées';
+
+  @override
+  String get syncInProgress => 'Synchronisation en cours…';
+
+  @override
+  String get syncServerUnreachable =>
+      'Serveur injoignable. Vos données restent enregistrées sur l\'appareil.';
+
+  @override
+  String syncRejectedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enregistrements refusés par le serveur',
+      one: '1 enregistrement refusé par le serveur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get actionCall => 'Appeler';
+
+  @override
+  String get actionSms => 'SMS';
+
+  @override
+  String get actionWhatsapp => 'WhatsApp';
+
+  @override
+  String get actionEmail => 'E-mail';
+
+  @override
+  String get actionClear => 'Effacer';
+
+  @override
+  String get actionClose => 'Fermer';
+
+  @override
+  String get actionCopy => 'Copier';
+
+  @override
+  String get actionDelete => 'Supprimer';
+
+  @override
+  String get actionDuplicate => 'Dupliquer';
+
+  @override
+  String get actionEdit => 'Modifier';
+
+  @override
+  String get actionExportCsv => 'Exporter en CSV';
+
+  @override
+  String get actionPrint => 'Imprimer';
+
+  @override
+  String get actionPrintAndShare => 'Imprimer, partager, exporter';
+
+  @override
+  String get actionRefresh => 'Actualiser';
+
+  @override
+  String get actionRemove => 'Retirer';
+
+  @override
+  String get actionRestore => 'Restaurer';
+
+  @override
+  String get actionSendPdf => 'Envoyer en PDF';
+
+  @override
+  String get actionShare => 'Partager';
+
+  @override
+  String get actionUnavailable => 'Action indisponible sur cet appareil.';
+
+  @override
+  String get copiedNotice => 'Copié dans le presse-papiers.';
+
+  @override
+  String get deletedNotice => 'Supprimé (restaurable depuis la corbeille).';
+
+  @override
+  String get restoredNotice => 'Restauré.';
+
+  @override
+  String get savedNotice => 'Enregistré.';
+
+  @override
+  String get notProvided => 'Non renseigné';
+
+  @override
+  String get optionNone => 'Aucun';
+
+  @override
+  String get phoneLabel => 'Téléphone';
+
+  @override
+  String get createdAtLabel => 'Créé le';
+
+  @override
+  String get recordNotFound => 'Élément introuvable.';
+
+  @override
+  String get serverUnavailable =>
+      'Serveur injoignable. Réessayez lorsque la connexion est rétablie.';
+
+  @override
+  String get churchName =>
+      'Centre d\'Évangélisation et de Discipolat Le Chandelier';
+
+  @override
+  String reportGeneratedAt(String date) {
+    return 'Généré le $date';
+  }
+
+  @override
+  String get demoModeNotice =>
+      'Mode démo : les données restent sur cet appareil. Connectez-vous au serveur pour synchroniser et gérer les comptes.';
+
+  @override
+  String get filterDeleted => 'Corbeille';
+
+  @override
+  String get filterPeriod => 'Période';
+
+  @override
+  String get showAmounts => 'Afficher les montants';
+
+  @override
+  String get hideAmounts => 'Masquer les montants';
+
+  @override
+  String deleteConfirmTitle(String name) {
+    return 'Supprimer « $name » ?';
+  }
+
+  @override
+  String get deleteConfirmMessage =>
+      'La fiche sera retirée des listes. Elle reste dans la corbeille et peut être restaurée.';
+
+  @override
+  String get operationSearchHint =>
+      'Rechercher par catégorie, description, référence…';
+
+  @override
+  String get operationDateLabel => 'Date de l\'opération';
+
+  @override
+  String get operationDepartmentLabel => 'Département (optionnel)';
+
+  @override
+  String get operationProjectLabel => 'Projet (optionnel)';
+
+  @override
+  String get operationProjectShortLabel => 'Projet';
+
+  @override
+  String get operationReferenceLabel => 'Référence';
+
+  @override
+  String get operationLinkedDonationLabel => 'Don rattaché';
+
+  @override
+  String get operationDetailTitle => 'Détail de l\'opération';
+
+  @override
+  String get operationVoucherTitle => 'Bon d\'opération';
+
+  @override
+  String get treasuryEditTitle => 'Corriger l\'opération';
+
+  @override
+  String get syncStateLabel => 'État de synchronisation';
+
+  @override
+  String get syncDoneLabel => 'Synchronisé';
+
+  @override
+  String get restoreLinkedDonationError =>
+      'Impossible de restaurer : le don associé est déjà rattaché à une autre opération.';
+
+  @override
+  String get donationLocked =>
+      'Ce don est confirmé ou échoué : il ne peut plus être modifié.';
+
+  @override
+  String get donationEditTitle => 'Modifier le don';
+
+  @override
+  String get donationDateLabel => 'Date du don';
+
+  @override
+  String get donationDonorHelper => 'Nom du donateur, ou choisissez un membre';
+
+  @override
+  String get donationDonorLinked => 'Lié à la fiche membre';
+
+  @override
+  String get donationDonorRequired =>
+      'Indiquez le donateur ou cochez « Don anonyme »';
+
+  @override
+  String get donationNotesShortLabel => 'Note';
+
+  @override
+  String get donationSearchHint => 'Rechercher par donateur, note ou reçu';
+
+  @override
+  String get paymentMethodLabel => 'Moyen de paiement';
+
+  @override
+  String get paymentMethodCash => 'Espèces';
+
+  @override
+  String get receiptTitle => 'Reçu';
+
+  @override
+  String get receiptProvisionalTitle => 'Reçu provisoire';
+
+  @override
+  String get emailInvalid => 'Adresse e-mail invalide';
+
+  @override
+  String get memberAddButton => 'Ajouter un membre';
+
+  @override
+  String get memberPickTooltip => 'Choisir un membre';
+
+  @override
+  String get memberBirthDateLabel => 'Date de naissance';
+
+  @override
+  String get memberMarriageDateLabel => 'Date de mariage';
+
+  @override
+  String get memberStatusStaffOnly => 'Seul le personnel modifie le statut.';
+
+  @override
+  String get memberNoFamilyYet => 'Aucune famille enregistrée.';
+
+  @override
+  String get profileOpenMember => 'Ouvrir ma fiche';
+
+  @override
+  String get profileNoMember => 'Aucune fiche membre liée à ce compte';
+
+  @override
+  String get changePasswordTitle => 'Changer le mot de passe';
+
+  @override
+  String get currentPasswordLabel => 'Mot de passe actuel';
+
+  @override
+  String get newPasswordLabel => 'Nouveau mot de passe';
+
+  @override
+  String get confirmPasswordLabel => 'Confirmer le nouveau mot de passe';
+
+  @override
+  String get passwordTooShort => 'Au moins 8 caractères';
+
+  @override
+  String get passwordMismatch => 'Les mots de passe ne correspondent pas';
+
+  @override
+  String get changePasswordDone => 'Mot de passe modifié.';
+
+  @override
+  String get familyEditTitle => 'Modifier la famille';
+
+  @override
+  String get familyEmpty => 'Aucune famille. Ajoutez-en une avec le bouton +.';
+
+  @override
+  String get familyHeadLabel => 'Chef de famille';
+
+  @override
+  String familyReportTitle(String name) {
+    return 'Famille $name';
+  }
+
+  @override
+  String get familySearchHint => 'Rechercher une famille ou une adresse';
+
+  @override
+  String get adminUserMemberLabel => 'Fiche membre liée';
+
+  @override
+  String get adminUserResetPassword => 'Réinitialiser le mot de passe';
+
+  @override
+  String get adminUserSelfNotice =>
+      'Vous ne pouvez pas changer votre propre rôle ni vous désactiver.';
+
+  @override
+  String get departmentSearchHint => 'Rechercher un département';
+
+  @override
+  String get departmentInactiveLabel => 'Inactif';
+
+  @override
+  String get departmentLeaderAssigned => 'Responsable désigné';
+
+  @override
+  String get departmentLeaderPastorOnly =>
+      'Seul le pasteur désigne le responsable.';
+
+  @override
+  String departmentAsLeader(String name) {
+    return '$name (responsable)';
+  }
+
+  @override
+  String departmentMemberAdded(String name) {
+    return '$name ajouté au département.';
+  }
+
+  @override
+  String departmentMemberRemoveTitle(String name) {
+    return 'Retirer $name ?';
+  }
+
+  @override
+  String get departmentMemberRemoveMessage =>
+      'Le membre reste dans l\'annuaire ; seule son appartenance à ce département est retirée.';
+
+  @override
+  String departmentArchiveTitle(String name) {
+    return 'Archiver « $name » ?';
+  }
+
+  @override
+  String get departmentArchiveMessage =>
+      'Le département sera archivé. Il reste consultable et peut être restauré.';
+
+  @override
+  String get treasuryDirectionLabelShort => 'Sens';
 }

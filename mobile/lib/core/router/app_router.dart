@@ -6,8 +6,10 @@ import 'package:man_digital/features/auth/screens/login_screen.dart';
 import 'package:man_digital/features/admin/screens/admin_dashboard_screen.dart';
 import 'package:man_digital/features/admin/screens/admin_families_screen.dart';
 import 'package:man_digital/features/admin/screens/admin_users_screen.dart';
+import 'package:man_digital/features/admin/screens/family_detail_screen.dart';
 import 'package:man_digital/features/admin/screens/admin_audit_screen.dart';
 import 'package:man_digital/features/audit/screens/audit_log_screen.dart';
+import 'package:man_digital/features/departments/screens/department_detail_screen.dart';
 import 'package:man_digital/features/departments/screens/department_form_screen.dart';
 import 'package:man_digital/features/departments/screens/departments_list_screen.dart';
 import 'package:man_digital/features/finance/screens/donation_form_screen.dart';
@@ -29,7 +31,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final loc = state.matchedLocation;
       if (loc == '/finance/treasury' && !canViewTreasury(user?.role)) return '/';
       if (loc == '/supervision' && !canViewSupervision(user?.role)) return '/';
-      if (loc == '/audit' && !canViewAuditLog(user?.role)) return '/';
+      if (loc == '/audit' &&
+          !canViewAuditLog(user?.role) &&
+          !canViewFinancialAuditOnly(user?.role)) {
+        return '/';
+      }
+      if (loc.startsWith('/finance/donations/') && !canEditDonation(user?.role)) return '/';
+      if (loc == '/members/new' && !canManageMembers(user?.role)) return '/members';
       if ((loc == '/departments/new' || loc.endsWith('/edit') && loc.startsWith('/departments/')) && !canManageDepartments(user?.role)) return '/departments';
       if (loc.startsWith('/departments') && !canConsultDepartments(user?.role)) return '/';
       if (loc.startsWith('/admin') && !canViewMemberDirectory(user?.role)) return '/';
@@ -39,7 +47,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
-      GoRoute(path: '/members', builder: (context, state) => const DirectoryScreen()),
+      GoRoute(path: '/members', builder: (context, state) => DirectoryScreen(
+              initialStatus: state.uri.queryParameters['status'],
+            )),
       GoRoute(
         path: '/members/new',
         builder: (context, state) => const MemberEditScreen(memberId: null),
@@ -53,15 +63,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => MemberEditScreen(memberId: state.pathParameters['id']!),
       ),
       GoRoute(path: '/finance/donate', builder: (context, state) => const DonationFormScreen()),
+      GoRoute(path: '/finance/donations/:id/edit', builder: (context, state) => DonationFormScreen(donationId: state.pathParameters['id'])),
       GoRoute(path: '/finance/history', builder: (context, state) => const DonationsHistoryScreen()),
       GoRoute(path: '/finance/treasury', builder: (context, state) => const TreasurerDashboardScreen()),
       GoRoute(path: '/departments', builder: (context, state) => const DepartmentsListScreen()),
       GoRoute(path: '/departments/new', builder: (context, state) => const DepartmentFormScreen()),
+      GoRoute(path: '/departments/:id', builder: (context, state) => DepartmentDetailScreen(departmentId: state.pathParameters['id']!)),
       GoRoute(path: '/departments/:id/edit', builder: (context, state) => DepartmentFormScreen(departmentId: state.pathParameters['id'])),
       GoRoute(path: '/supervision', builder: (context, state) => const SupervisionScreen()),
       GoRoute(path: '/audit', builder: (context, state) => const AuditLogScreen()),
       GoRoute(path: '/admin', builder: (context, state) => const AdminDashboardScreen()),
       GoRoute(path: '/admin/families', builder: (context, state) => const AdminFamiliesScreen()),
+      GoRoute(path: '/admin/families/:id', builder: (context, state) => FamilyDetailScreen(familyId: state.pathParameters['id']!)),
       GoRoute(path: '/admin/users', builder: (context, state) => const AdminUsersScreen()),
       GoRoute(path: '/admin/audit', builder: (context, state) => const AdminAuditScreen()),
     ],

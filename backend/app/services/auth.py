@@ -14,6 +14,7 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
+from app.models.audit import AuditLog
 from app.models.user import User, UserRole
 
 
@@ -38,9 +39,8 @@ def register_user(
     *,
     phone_number: str,
     password: str,
-    role: UserRole,
-    member_id: str | None,
 ) -> dict:
+    """Crée un compte depuis l'inscription publique, toujours avec le rôle `member`."""
     existing = db.execute(
         select(User).where(User.phone_number == phone_number)
     ).scalar_one_or_none()
@@ -52,8 +52,31 @@ def register_user(
     user = User(
         phone_number=phone_number,
         password_hash=hash_password(password),
-        role=role.value,
-        member_id=uuid.UUID(member_id) if member_id else None,
+        role=UserRole.MEMBER.value,
+        is_active=True,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return _user_to_response(user)
+
+
+def create_first_super_admin(db: Session, *, phone_number: str, password: str) -> dict:
+    """Crée le premier super administrateur ; refuse s'il en existe déjà un."""
+    existing_admin = db.execute(
+        select(User.id).where(User.role == UserRole.SUPER_ADMIN.value).limit(1)
+    ).scalar_one_or_none()
+    if existing_admin:
+        raise ValueError("Un super administrateur existe déjà.")
+    existing_phone = db.execute(
+        select(User.id).where(User.phone_number == phone_number)
+    ).scalar_one_or_none()
+    if existing_phone:
+        raise ValueError("Ce numéro de téléphone est déjà utilisé.")
+    user = User(
+        phone_number=phone_number,
+        password_hash=hash_password(password),
+        role=UserRole.SUPER_ADMIN.value,
         is_active=True,
     )
     db.add(user)
@@ -96,3 +119,21 @@ def refresh_tokens(db: Session, *, refresh_token: str) -> AuthTokens:
         access_token=create_access_token(subject=str(user.id), role=user.role),
         refresh_token=create_refresh_token(subject=str(user.id), role=user.role),
     )
+
+
+def change_password(db: Session, *, user: User, current_password: str, new_password: str) -> None:
+    if not verify_password(current_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Le mot de passe actuel est incorrect.",
+        )
+    user.password_hash = hash_password(new_password)
+    db.add(
+        AuditLog(
+            user_id=user.id,
+            action="change_password",
+            table_name=User.__tablename__,
+            entity_id=user.id,
+        )
+    )
+    db.commit()

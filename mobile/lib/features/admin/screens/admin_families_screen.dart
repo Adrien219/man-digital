@@ -1,212 +1,148 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:man_digital/core/database/app_database.dart';
-import 'package:man_digital/core/network/authed_dio_provider.dart';
+import 'package:go_router/go_router.dart';
+import 'package:man_digital/core/access/access_control.dart';
+import 'package:man_digital/core/export/report.dart';
+import 'package:man_digital/core/widgets/report_menu.dart';
+import 'package:man_digital/features/admin/widgets/family_form_sheet.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
+import 'package:man_digital/features/members/models/family_model.dart';
+import 'package:man_digital/features/members/models/member_model.dart';
+import 'package:man_digital/features/members/providers/families_provider.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
+import 'package:man_digital/features/members/widgets/member_picker.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
-class FamilyItem {
-  const FamilyItem({required this.id, required this.name, this.address});
-  final String id;
-  final String name;
-  final String? address;
-}
-
-class FamiliesNotifier extends AsyncNotifier<List<FamilyItem>> {
-  @override
-  Future<List<FamilyItem>> build() async {
-    final db = ref.watch(appDatabaseProvider);
-    final rows = await db.getActiveFamilies();
-    final local = rows
-        .map((r) => FamilyItem(id: r.id, name: r.name, address: r.address))
-        .toList();
-
-    // Best-effort sync from API; local stays source of truth for offline use.
-    final auth = ref.watch(authProvider);
-    if (auth.accessToken != null && auth.accessToken != 'offline-token') {
-      try {
-        final dio = ref.read(authedDioProvider);
-        final resp = await dio.get<Map<String, dynamic>>(
-          '/families',
-          queryParameters: const <String, dynamic>{'page': 1, 'size': 100},
-        );
-        final data = resp.data ?? <String, dynamic>{};
-        final items = (data['items'] as List<dynamic>? ?? <dynamic>[])
-            .whereType<Map>()
-            .map((e) => Map<String, dynamic>.from(e))
-            .toList();
-        for (final f in items) {
-          final id = (f['id'] ?? '').toString();
-          final name = (f['name'] ?? '').toString().trim();
-          if (id.isEmpty || name.isEmpty) continue;
-          final exists = local.any((x) => x.id == id);
-          if (!exists) {
-            await db.upsertFamilyOffline(
-              id: id,
-              name: name,
-              address: (f['address'] as String?)?.trim(),
-              headMemberId: f['head_member_id']?.toString(),
-              campusId: f['campus_id']?.toString(),
-              operation: 'create',
-              actorUserId: auth.user?.id,
-              actorRole: auth.user?.role.value,
-            );
-          }
-        }
-        final refreshed = await db.getActiveFamilies();
-        return refreshed
-            .map((r) => FamilyItem(id: r.id, name: r.name, address: r.address))
-            .toList();
-      } catch (_) {
-        // Offline / CORS / API down: keep local data.
-      }
-    }
-    return local;
-  }
-
-  Future<void> refresh() async {
-    state = const AsyncLoading<List<FamilyItem>>();
-    state = await AsyncValue.guard(build);
-  }
-
-  Future<void> createFamily({required String name, String? address}) async {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) return;
-    final db = ref.read(appDatabaseProvider);
-    final user = ref.read(authProvider).user;
-    final id = 'fam_${DateTime.now().microsecondsSinceEpoch}';
-    await db.upsertFamilyOffline(
-      id: id,
-      name: trimmed,
-      address: address,
-      operation: 'create',
-      actorUserId: user?.id,
-      actorRole: user?.role.value,
-    );
-
-    final auth = ref.read(authProvider);
-    if (auth.accessToken != null && auth.accessToken != 'offline-token') {
-      try {
-        final dio = ref.read(authedDioProvider);
-        await dio.post<dynamic>('/families', data: <String, dynamic>{
-          'name': trimmed,
-          'address': (address ?? '').trim().isEmpty ? null : address?.trim(),
-        });
-      } catch (_) {
-        // Reste en file de synchronisation locale.
-      }
-    }
-    await refresh();
-  }
-}
-
-final familiesProvider =
-    AsyncNotifierProvider<FamiliesNotifier, List<FamilyItem>>(FamiliesNotifier.new);
-
-class AdminFamiliesScreen extends ConsumerWidget {
+class AdminFamiliesScreen extends ConsumerStatefulWidget {
   const AdminFamiliesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final user = ref.watch(authProvider).user;
-    final familiesAsync = ref.watch(familiesProvider);
+  ConsumerState<AdminFamiliesScreen> createState() =>
+      _AdminFamiliesScreenState();
+}
 
-    if (user == null || !canViewDirectory(user.role)) {
-      return Scaffold(appBar: AppBar(title: const Text('Familles')), body: Center(child: Text(l10n.roleAccessDenied)));
+class _AdminFamiliesScreenState extends ConsumerState<AdminFamiliesScreen> {
+  String _query = '';
+  bool _showDeleted = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final role = ref.watch(authProvider).user?.role;
+    if (!canViewMemberDirectory(role)) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.adminFamiliesTitle)),
+        body: Center(child: Text(l10n.roleAccessDenied)),
+      );
     }
+    final AsyncValue<List<FamilyModel>> async =
+        ref.watch(_showDeleted ? deletedFamiliesProvider : familiesProvider);
+    final String query = _query.trim().toLowerCase();
+    final List<FamilyModel> items = <FamilyModel>[
+      for (final FamilyModel family in async.value ?? const <FamilyModel>[])
+        if ('${family.name} ${family.address ?? ''}'
+            .toLowerCase()
+            .contains(query))
+          family,
+    ];
+    final Map<String, int> sizes = <String, int>{};
+    for (final MemberModel member
+        in ref.watch(allMembersProvider).value ?? const <MemberModel>[]) {
+      final String? familyId = member.familyId;
+      if (familyId != null) sizes[familyId] = (sizes[familyId] ?? 0) + 1;
+    }
+    String? head(FamilyModel family) => family.headMemberId == null
+        ? null
+        : ref.watch(memberNameProvider(family.headMemberId!));
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Familles'),
-        actions: [
-          IconButton(
-            tooltip: 'Actualiser',
-            onPressed: () => ref.invalidate(familiesProvider),
-            icon: const Icon(Icons.refresh),
+        title: Text(l10n.adminFamiliesTitle),
+        actions: <Widget>[
+          ReportMenu(
+            report: () => Report(
+              title: l10n.adminFamiliesTitle,
+              fileName: 'familles',
+              subtitle: _showDeleted ? l10n.filterDeleted : null,
+              sections: <ReportSection>[
+                ReportSection(
+                  columns: <String>[
+                    l10n.adminFamilyNameLabel,
+                    l10n.familyHeadLabel,
+                    l10n.adminFamilyAddressLabel,
+                    l10n.adminEntryMembersTitle,
+                  ],
+                  rows: <List<String>>[
+                    for (final FamilyModel family in items)
+                      <String>[
+                        family.name,
+                        head(family) ?? '',
+                        family.address ?? '',
+                        '${sizes[family.id] ?? 0}',
+                      ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showCreateDialog(context, ref),
-        child: const Icon(Icons.add),
-      ),
-      body: familiesAsync.when(
-        data: (items) {
-          if (items.isEmpty) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text('Aucune famille enregistrée localement.\nAjoutez une famille : elle sera sauvegardée hors ligne.'),
+      floatingActionButton: canManageMembers(role)
+          ? FloatingActionButton.extended(
+              onPressed: () => showFamilyForm(context),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.adminFamilyNewTitle),
+            )
+          : null,
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+        children: <Widget>[
+          TextField(
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search),
+              hintText: l10n.familySearchHint,
+            ),
+            onChanged: (String value) => setState(() => _query = value),
+          ),
+          if (canManageMembers(role)) ...<Widget>[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilterChip(
+                label: Text(l10n.filterDeleted),
+                selected: _showDeleted,
+                onSelected: (bool on) => setState(() => _showDeleted = on),
               ),
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final f = items[index];
-              final name = f.name;
-              final address = (f.address ?? '').trim();
-              return Card(
+            ),
+          ],
+          const SizedBox(height: 12),
+          if (async.hasError)
+            Text(l10n.financeGenericError)
+          else if (items.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(l10n.familyEmpty, textAlign: TextAlign.center),
+            )
+          else
+            for (final FamilyModel family in items)
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                clipBehavior: Clip.antiAlias,
                 child: ListTile(
                   leading: const Icon(Icons.family_restroom_outlined),
-                  title: Text(name.isEmpty ? '(Sans nom)' : name),
-                  subtitle: Text(address.isEmpty ? 'Adresse non renseignée' : address),
+                  title: Text(family.name),
+                  subtitle: Text(
+                    <String>[
+                      l10n.supervisionMembersCount(sizes[family.id] ?? 0),
+                      family.address ?? l10n.adminFamilyNoAddress,
+                    ].join(' • '),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/admin/families/${family.id}'),
                 ),
-              );
-            },
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text('Impossible de charger les familles locales.\n$e'),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showCreateDialog(BuildContext context, WidgetRef ref) async {
-    final nameCtrl = TextEditingController();
-    final addressCtrl = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Nouvelle famille'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nom de la famille')),
-            const SizedBox(height: 12),
-            TextField(controller: addressCtrl, decoration: const InputDecoration(labelText: 'Adresse')),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Créer')),
+              ),
         ],
       ),
     );
-    if (ok != true) return;
-    final name = nameCtrl.text.trim();
-    if (name.isEmpty) return;
-    try {
-      await ref.read(familiesProvider.notifier).createFamily(
-            name: name,
-            address: addressCtrl.text.trim().isEmpty ? null : addressCtrl.text.trim(),
-          );
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Famille enregistrée localement.')));
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Échec: $e')));
-      }
-    }
   }
 }

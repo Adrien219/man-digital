@@ -7,10 +7,15 @@
   final String value;
 
   static MemberStatus fromValue(String raw) {
-    return MemberStatus.values.firstWhere(
-      (status) => status.value == raw,
-      orElse: () => MemberStatus.visiteur,
-    );
+    final String normalized = raw.trim().toLowerCase();
+    for (final MemberStatus status in MemberStatus.values) {
+      // Accepte la valeur persistée (snake_case) et l'ancien nom d'enum pour
+      // les enregistrements historiques.
+      if (status.value == normalized || status.name.toLowerCase() == normalized) {
+        return status;
+      }
+    }
+    return MemberStatus.visiteur;
   }
 }
 
@@ -69,13 +74,14 @@ class MemberModel {
     DateTime? updatedAt,
     DateTime? deletedAt,
     bool clearDeletedAt = false,
+    bool clearFamilyId = false,
   }) {
     return MemberModel(
       id: id ?? this.id,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       status: status ?? this.status,
-      familyId: familyId ?? this.familyId,
+      familyId: clearFamilyId ? null : (familyId ?? this.familyId),
       phoneNumber: phoneNumber ?? this.phoneNumber,
       email: email ?? this.email,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,

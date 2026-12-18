@@ -1,12 +1,24 @@
 {
   "@@locale": "fr",
-  "appTitle": "MAN Digital",
+  "appTitle": "Centre d'Évangélisation et de Discipolat Le Chandelier",
   "@appTitle": {
-    "description": "Nom de l'application"
+    "description": "Nom complet de l'église et de l'application"
   },
-  "homeWelcome": "Bienvenue à la Maison d'Adoration pour les Nations",
+  "appShortName": "C.E.D.C Le Chandelier",
+  "@appShortName": {
+    "description": "Nom court pour l'en-tête"
+  },
+  "homeWelcome": "Bienvenue au Centre d'Évangélisation et de Discipolat Le Chandelier",
   "@homeWelcome": {
     "description": "Message de bienvenue de l'écran d'accueil"
+  },
+  "homeQuickAccessSection": "Accès rapide",
+  "@homeQuickAccessSection": {
+    "description": "Titre de la section des raccourcis sur l'écran d'accueil"
+  },
+  "authLoginSubtitle": "Connectez-vous pour continuer",
+  "@authLoginSubtitle": {
+    "description": "Sous-titre de l'écran de connexion"
   },
   "homeMotto": "Ramener les nations à genoux",
   "@homeMotto": {
@@ -38,7 +50,6 @@
   "roleAccessDenied": "Accès réservé aux responsables autorisés",
   "offlineQueuedNotice": "Enregistré hors ligne — synchronisation prévue au retour du réseau",
   "pendingSyncBadge": "En attente de synchronisation",
-
   "homeFinanceSection": "Finances",
   "@homeFinanceSection": {
     "description": "Titre de la section finance sur l'écran d'accueil"
@@ -59,7 +70,6 @@
   "@offlineBadge": {
     "description": "Badge indiquant qu'un enregistrement n'est pas encore synchronisé"
   },
-
   "donationFormTitle": "Nouveau don",
   "@donationFormTitle": {
     "description": "Titre de l'écran de saisie d'un don"
@@ -92,7 +102,6 @@
   "@financeGenericError": {
     "description": "Message d'erreur générique du module finance"
   },
-
   "donationAmountLabel": "Montant",
   "@donationAmountLabel": {
     "description": "Libellé du champ montant"
@@ -153,7 +162,6 @@
   "@donationSavedOffline": {
     "description": "Confirmation après enregistrement hors ligne d'un don"
   },
-
   "currencyUsd": "USD",
   "@currencyUsd": {
     "description": "Code de la devise dollar américain"
@@ -162,7 +170,6 @@
   "@currencyCdf": {
     "description": "Code de la devise franc congolais"
   },
-
   "donationStatusInitie": "Initié",
   "@donationStatusInitie": {
     "description": "Statut d'un don créé côté mobile"
@@ -183,7 +190,6 @@
   "@donationStatusAnnule": {
     "description": "Statut d'un don annulé"
   },
-
   "donationFilterAll": "Toutes les devises",
   "@donationFilterAll": {
     "description": "Filtre d'historique sans restriction de devise"
@@ -257,7 +263,6 @@
   "@donationDetailClose": {
     "description": "Bouton de fermeture de la feuille de détail"
   },
-
   "treasurySummaryTitle": "Synthèse par devise",
   "@treasurySummaryTitle": {
     "description": "Titre des cartes de synthèse du tableau de bord"
@@ -282,7 +287,7 @@
   "@treasuryJournalEmpty": {
     "description": "État vide du journal des opérations"
   },
-  "treasuryAddOperation": "Ajouter une opération",
+  "treasuryAddOperation": "Nouvelle opération",
   "@treasuryAddOperation": {
     "description": "Bouton d'ajout d'une opération comptable"
   },
@@ -310,7 +315,7 @@
   "@treasuryCategoryHint": {
     "description": "Exemple de catégorie comptable"
   },
-  "treasuryDescriptionLabel": "Description",
+  "treasuryDescriptionLabel": "Description / motif",
   "@treasuryDescriptionLabel": {
     "description": "Libellé du champ description"
   },
@@ -334,172 +339,831 @@
   "@treasurySavingLabel": {
     "description": "Libellé pendant l'enregistrement d'une opération"
   },
-  "treasurySavedOffline": "Opération enregistrée localement — synchronisation prévue",
+  "treasurySavedOffline": "Opération enregistrée localement (hors ligne)",
   "@treasurySavedOffline": {
     "description": "Confirmation après enregistrement hors ligne d'une opération"
   },
   "treasuryFieldRequired": "Ce champ est obligatoire",
   "@treasuryFieldRequired": {
     "description": "Erreur générique de champ requis"
-  }
-,
+  },
   "departmentsTitle": "Départements",
-  "@departmentsTitle": {"description": "Titre ecran departements"},
+  "@departmentsTitle": {
+    "description": "Titre ecran departements"
+  },
   "departmentCreateTitle": "Nouveau département",
-  "@departmentCreateTitle": {"description": "Titre creation departement"},
+  "@departmentCreateTitle": {
+    "description": "Titre creation departement"
+  },
   "departmentEditTitle": "Modifier le département",
-  "@departmentEditTitle": {"description": "Titre edition departement"},
+  "@departmentEditTitle": {
+    "description": "Titre edition departement"
+  },
   "departmentNameLabel": "Nom du département",
-  "@departmentNameLabel": {"description": "Libelle nom departement"},
+  "@departmentNameLabel": {
+    "description": "Libelle nom departement"
+  },
   "departmentDescriptionLabel": "Description",
-  "@departmentDescriptionLabel": {"description": "Libelle description departement"},
+  "@departmentDescriptionLabel": {
+    "description": "Libelle description departement"
+  },
   "departmentLeaderLabel": "Responsable (fonction)",
-  "@departmentLeaderLabel": {"description": "Libelle responsable departement"},
+  "@departmentLeaderLabel": {
+    "description": "Libelle responsable departement"
+  },
   "departmentActiveLabel": "Département actif",
-  "@departmentActiveLabel": {"description": "Libelle statut actif"},
+  "@departmentActiveLabel": {
+    "description": "Libelle statut actif"
+  },
   "departmentSaveButton": "Enregistrer",
-  "@departmentSaveButton": {"description": "Bouton enregistrer departement"},
+  "@departmentSaveButton": {
+    "description": "Bouton enregistrer departement"
+  },
   "departmentArchiveButton": "Archiver",
-  "@departmentArchiveButton": {"description": "Bouton archiver departement"},
+  "@departmentArchiveButton": {
+    "description": "Bouton archiver departement"
+  },
   "departmentArchivedLabel": "Département archivé",
-  "@departmentArchivedLabel": {"description": "Badge archive"},
+  "@departmentArchivedLabel": {
+    "description": "Badge archive"
+  },
   "departmentEmpty": "Aucun département",
-  "@departmentEmpty": {"description": "Etat vide departements"},
+  "@departmentEmpty": {
+    "description": "Etat vide departements"
+  },
   "departmentNameRequired": "Nom obligatoire",
-  "@departmentNameRequired": {"description": "Erreur nom vide"},
+  "@departmentNameRequired": {
+    "description": "Erreur nom vide"
+  },
   "departmentNameDuplicate": "Ce département existe déjà",
-  "@departmentNameDuplicate": {"description": "Erreur doublon nom"},
+  "@departmentNameDuplicate": {
+    "description": "Erreur doublon nom"
+  },
   "departmentSaved": "Département enregistré",
-  "@departmentSaved": {"description": "Confirmation sauvegarde"},
+  "@departmentSaved": {
+    "description": "Confirmation sauvegarde"
+  },
   "departmentArchived": "Département archivé",
-  "@departmentArchived": {"description": "Confirmation archivage"},
+  "@departmentArchived": {
+    "description": "Confirmation archivage"
+  },
   "supervisionTitle": "Supervision",
-  "@supervisionTitle": {"description": "Titre vue globale"},
+  "@supervisionTitle": {
+    "description": "Titre vue globale"
+  },
   "supervisionKpiMembers": "Effectifs",
-  "@supervisionKpiMembers": {"description": "KPI effectifs"},
+  "@supervisionKpiMembers": {
+    "description": "KPI effectifs"
+  },
   "supervisionKpiDepartments": "Départements actifs",
-  "@supervisionKpiDepartments": {"description": "KPI departements actifs"},
+  "@supervisionKpiDepartments": {
+    "description": "KPI departements actifs"
+  },
   "supervisionKpiDepartmentsArchived": "Départements archivés",
-  "@supervisionKpiDepartmentsArchived": {"description": "KPI departements archives"},
+  "@supervisionKpiDepartmentsArchived": {
+    "description": "KPI departements archives"
+  },
   "supervisionKpiDepartmentsNoLeader": "Sans responsable",
-  "@supervisionKpiDepartmentsNoLeader": {"description": "KPI departements sans responsable"},
+  "@supervisionKpiDepartmentsNoLeader": {
+    "description": "KPI departements sans responsable"
+  },
   "supervisionKpiPendingSync": "En attente de synchronisation",
-  "@supervisionKpiPendingSync": {"description": "KPI sync"},
+  "@supervisionKpiPendingSync": {
+    "description": "KPI sync"
+  },
   "supervisionFinancialTitle": "Indicateurs financiers (agrégés)",
-  "@supervisionFinancialTitle": {"description": "Section finance supervision"},
+  "@supervisionFinancialTitle": {
+    "description": "Section finance supervision"
+  },
   "supervisionEntries": "Entrées",
-  "@supervisionEntries": {"description": "Libelle entrees"},
+  "@supervisionEntries": {
+    "description": "Libelle entrees"
+  },
   "supervisionExits": "Sorties",
-  "@supervisionExits": {"description": "Libelle sorties"},
+  "@supervisionExits": {
+    "description": "Libelle sorties"
+  },
   "supervisionBalance": "Solde",
-  "@supervisionBalance": {"description": "Libelle solde"},
+  "@supervisionBalance": {
+    "description": "Libelle solde"
+  },
   "supervisionConfirmedNotCashed": "Dons confirmés non encaissés",
-  "@supervisionConfirmedNotCashed": {"description": "Libelle dons confirmes non encaisses"},
+  "@supervisionConfirmedNotCashed": {
+    "description": "Libelle dons confirmes non encaisses"
+  },
   "supervisionDonationsCount": "Nombre de dons",
-  "@supervisionDonationsCount": {"description": "Nombre dons"},
+  "@supervisionDonationsCount": {
+    "description": "Nombre dons"
+  },
   "supervisionTransactionsCount": "Nombre de transactions",
-  "@supervisionTransactionsCount": {"description": "Nombre transactions"},
+  "@supervisionTransactionsCount": {
+    "description": "Nombre transactions"
+  },
   "supervisionByDepartment": "Activité des départements",
-  "@supervisionByDepartment": {"description": "Section departements"},
+  "@supervisionByDepartment": {
+    "description": "Section departements"
+  },
   "supervisionByStatus": "Répartition des effectifs",
-  "@supervisionByStatus": {"description": "Section statuts"},
+  "@supervisionByStatus": {
+    "description": "Section statuts"
+  },
   "supervisionInsufficientData": "Données insuffisantes pour préserver l'anonymat",
-  "@supervisionInsufficientData": {"description": "Seuil anonymat"},
+  "@supervisionInsufficientData": {
+    "description": "Seuil anonymat"
+  },
   "supervisionNoAccess": "Accès réservé au pasteur et à l'administrateur",
-  "@supervisionNoAccess": {"description": "Refus acces supervision"},
+  "@supervisionNoAccess": {
+    "description": "Refus acces supervision"
+  },
   "auditTitle": "Journal d'audit",
-  "@auditTitle": {"description": "Titre audit"},
+  "@auditTitle": {
+    "description": "Titre audit"
+  },
   "auditEmpty": "Aucune opération",
-  "@auditEmpty": {"description": "Etat vide audit"},
+  "@auditEmpty": {
+    "description": "Etat vide audit"
+  },
   "auditFilterAll": "Tous",
-  "@auditFilterAll": {"description": "Filtre tous"},
+  "@auditFilterAll": {
+    "description": "Filtre tous"
+  },
   "auditFilterEntity": "Type d'entité",
-  "@auditFilterEntity": {"description": "Filtre entite"},
+  "@auditFilterEntity": {
+    "description": "Filtre entite"
+  },
   "auditFilterAction": "Action",
-  "@auditFilterAction": {"description": "Filtre action"},
+  "@auditFilterAction": {
+    "description": "Filtre action"
+  },
   "auditActionCreate": "Créé",
-  "@auditActionCreate": {"description": "Action creation"},
+  "@auditActionCreate": {
+    "description": "Action creation"
+  },
   "auditActionUpdate": "Modifié",
-  "@auditActionUpdate": {"description": "Action modification"},
+  "@auditActionUpdate": {
+    "description": "Action modification"
+  },
   "auditActionSoftDelete": "Archivé",
-  "@auditActionSoftDelete": {"description": "Action suppression logique"},
+  "@auditActionSoftDelete": {
+    "description": "Action suppression logique"
+  },
   "auditEntityMember": "Membre",
-  "@auditEntityMember": {"description": "Entite membre"},
+  "@auditEntityMember": {
+    "description": "Entite membre"
+  },
   "auditEntityDonation": "Don",
-  "@auditEntityDonation": {"description": "Entite don"},
+  "@auditEntityDonation": {
+    "description": "Entite don"
+  },
   "auditEntityTransaction": "Transaction",
-  "@auditEntityTransaction": {"description": "Entite transaction"},
+  "@auditEntityTransaction": {
+    "description": "Entite transaction"
+  },
   "auditEntityDepartment": "Département",
-  "@auditEntityDepartment": {"description": "Entite departement"},
-
+  "@auditEntityDepartment": {
+    "description": "Entite departement"
+  },
   "auditEntityFamily": "Famille",
-  "@auditEntityFamily": {"description": "Entite famille"},
+  "@auditEntityFamily": {
+    "description": "Entite famille"
+  },
   "auditActorRole": "Rôle",
-  "@auditActorRole": {"description": "Libelle role acteur"},
+  "@auditActorRole": {
+    "description": "Libelle role acteur"
+  },
   "accessDeniedTitle": "Accès refusé",
-  "@accessDeniedTitle": {"description": "Titre acces refuse"},
+  "@accessDeniedTitle": {
+    "description": "Titre acces refuse"
+  },
   "accessDeniedBody": "Vous n'avez pas les droits nécessaires pour accéder à cette section.",
-  "@accessDeniedBody": {"description": "Message acces refuse"},
+  "@accessDeniedBody": {
+    "description": "Message acces refuse"
+  },
   "treasuryConfirmedNotCashed": "Dons confirmés non encaissés",
-  "@treasuryConfirmedNotCashed": {"description": "Part dons confirmes non encaisses"},
+  "@treasuryConfirmedNotCashed": {
+    "description": "Part dons confirmes non encaisses"
+  },
   "treasuryManualEntries": "Encaissements / entrées manuelles",
-  "@treasuryManualEntries": {"description": "Part entrees manuelles"},
+  "@treasuryManualEntries": {
+    "description": "Part entrees manuelles"
+  },
   "treasuryLinkDonationLabel": "Rattacher à un don confirmé (optionnel)",
-  "@treasuryLinkDonationLabel": {"description": "Champ rattachement don"},
+  "@treasuryLinkDonationLabel": {
+    "description": "Champ rattachement don"
+  },
   "treasurySourceDonationInvalid": "Seul un don confirmé peut être encaissé",
-  "@treasurySourceDonationInvalid": {"description": "Erreur rattachement don"},
+  "@treasurySourceDonationInvalid": {
+    "description": "Erreur rattachement don"
+  },
   "departmentLeaderRoleLabel": "Responsable de département",
-  "@departmentLeaderRoleLabel": {"description": "Libelle role responsable"},
+  "@departmentLeaderRoleLabel": {
+    "description": "Libelle role responsable"
+  },
   "supervisionMembersCount": "{count, plural, =0{Aucun membre} =1{1 membre} other{{count} membres}}",
-  "@supervisionMembersCount": {"description": "Compteur membres", "placeholders": {"count": {"type": "int"}}},
+  "@supervisionMembersCount": {
+    "description": "Compteur membres",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "supervisionDepartmentsCount": "{count, plural, =0{Aucun département} =1{1 département} other{{count} départements}}",
-  "@supervisionDepartmentsCount": {"description": "Compteur departements", "placeholders": {"count": {"type": "int"}}}
-,
+  "@supervisionDepartmentsCount": {
+    "description": "Compteur departements",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "treasuryTitle": "Tableau de bord trésorier",
   "treasurySubtitle": "Suivi des entrées, sorties et soldes par devise.",
-  "treasuryAddOperation": "Nouvelle opération",
-  "treasuryEntries": "Entrées",
-  "treasuryExits": "Sorties",
-  "treasuryBalance": "Solde",
   "treasuryPendingSync": "{count, plural, =0{Aucune opération en attente de synchronisation} =1{1 opération en attente de synchronisation} other{{count} opérations en attente de synchronisation}}",
-  "@treasuryPendingSync": {"description": "Compteur sync tresorerie", "placeholders": {"count": {"type": "int"}}},
+  "@treasuryPendingSync": {
+    "description": "Compteur sync tresorerie",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "treasuryTransactionsTitle": "Opérations récentes",
   "treasuryNoTransactions": "Aucune opération enregistrée.",
   "treasuryFormTitle": "Enregistrer une opération",
   "treasuryDirectionIn": "Entrée",
   "treasuryDirectionOut": "Sortie",
-  "treasuryCategoryLabel": "Catégorie",
   "treasuryCategoryRequired": "Catégorie obligatoire",
-  "treasuryDescriptionLabel": "Description / motif",
   "treasuryDescriptionRequired": "Description obligatoire",
-  "treasuryReferenceLabel": "Référence (optionnel)",
-  "treasurySaveButton": "Enregistrer l'opération",
-  "treasurySavedOffline": "Opération enregistrée localement (hors ligne)",
-  "syncPendingLabel": "En attente de synchronisation"
-,
+  "syncPendingLabel": "En attente de synchronisation",
   "adminDashboardTitle": "Espace administration",
+  "adminTitle": "Administration",
+  "@adminTitle": {
+    "description": "Titre écran administration"
+  },
+  "adminSpaceLabel": "Espace administrateur",
+  "@adminSpaceLabel": {
+    "description": "En-tête cartouche administrateur"
+  },
+  "adminOverviewTitle": "Vue d'ensemble",
+  "@adminOverviewTitle": {
+    "description": "Section compteurs administration"
+  },
+  "adminStatMembersTotal": "Membres (total)",
+  "@adminStatMembersTotal": {
+    "description": "Compteur membres actifs"
+  },
+  "adminStatBaptised": "Baptisés",
+  "@adminStatBaptised": {
+    "description": "Compteur membres baptisés"
+  },
+  "adminStatConverts": "Convertis",
+  "@adminStatConverts": {
+    "description": "Compteur convertis"
+  },
+  "adminStatVisitors": "Visiteurs",
+  "@adminStatVisitors": {
+    "description": "Compteur visiteurs"
+  },
+  "adminManagementTitle": "Gestion administrative",
+  "@adminManagementTitle": {
+    "description": "Section entrées administration"
+  },
+  "adminEntryFinanceTitle": "Comptabilité / trésorerie",
+  "@adminEntryFinanceTitle": {
+    "description": "Entrée comptabilité"
+  },
+  "adminEntryFinanceSubtitle": "Entrées/sorties USD et CDF, dons, soldes",
+  "@adminEntryFinanceSubtitle": {
+    "description": "Description entrée comptabilité"
+  },
+  "adminEntryDepartmentsTitle": "Départements",
+  "@adminEntryDepartmentsTitle": {
+    "description": "Entrée départements"
+  },
+  "adminEntryDepartmentsSubtitle": "Création, modification, archivage (sans données nominatives)",
+  "@adminEntryDepartmentsSubtitle": {
+    "description": "Description entrée départements"
+  },
+  "adminEntrySupervisionTitle": "Supervision globale (Pasteur / Admin)",
+  "@adminEntrySupervisionTitle": {
+    "description": "Entrée supervision"
+  },
+  "adminEntrySupervisionSubtitle": "Indicateurs globaux de l'église, sans données personnelles",
+  "@adminEntrySupervisionSubtitle": {
+    "description": "Description entrée supervision"
+  },
+  "adminEntryMembersTitle": "Membres",
+  "@adminEntryMembersTitle": {
+    "description": "Entrée annuaire"
+  },
+  "adminEntryMembersSubtitle": "Consulter, rechercher, modifier les fiches",
+  "@adminEntryMembersSubtitle": {
+    "description": "Description entrée annuaire"
+  },
+  "adminEntryNewMemberTitle": "Nouveau membre",
+  "@adminEntryNewMemberTitle": {
+    "description": "Entrée création membre"
+  },
+  "adminEntryNewMemberSubtitle": "Créer une fiche membre",
+  "@adminEntryNewMemberSubtitle": {
+    "description": "Description création membre"
+  },
+  "adminEntryFamiliesTitle": "Familles",
+  "@adminEntryFamiliesTitle": {
+    "description": "Entrée familles"
+  },
+  "adminEntryFamiliesSubtitle": "Créer et consulter les foyers (local, hors ligne)",
+  "@adminEntryFamiliesSubtitle": {
+    "description": "Description entrée familles"
+  },
+  "adminEntryUsersTitle": "Utilisateurs & rôles",
+  "@adminEntryUsersTitle": {
+    "description": "Entrée utilisateurs"
+  },
+  "adminEntryUsersSubtitle": "Gestion des comptes (nécessite API backend)",
+  "@adminEntryUsersSubtitle": {
+    "description": "Description entrée utilisateurs"
+  },
+  "adminEntryLocalAuditTitle": "Journal d'audit (local)",
+  "@adminEntryLocalAuditTitle": {
+    "description": "Entrée audit local"
+  },
+  "adminEntryLocalAuditSubtitle": "Actions enregistrées sur cet appareil (hors ligne)",
+  "@adminEntryLocalAuditSubtitle": {
+    "description": "Description audit local"
+  },
+  "adminEntryServerAuditTitle": "Journal d'audit (serveur)",
+  "@adminEntryServerAuditTitle": {
+    "description": "Entrée audit serveur"
+  },
+  "adminEntryServerAuditSubtitle": "Nécessite la connexion API backend",
+  "@adminEntryServerAuditSubtitle": {
+    "description": "Description audit serveur"
+  },
+  "adminSyncTitle": "Synchronisation locale",
+  "@adminSyncTitle": {
+    "description": "Carte synchronisation"
+  },
+  "adminSyncPending": "{count, plural, =0{Aucune donnée en attente} =1{1 élément en attente de synchronisation} other{{count} éléments en attente de synchronisation}}",
+  "@adminSyncPending": {
+    "description": "Compteur file de synchronisation",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminDescription": "Cette console admin couvre la comptabilité, les départements, la supervision globale, les membres, familles, utilisateurs/rôles et l'audit. Les compteurs et écritures utilisent la base locale (hors ligne) et se synchronisent quand l'API est disponible.",
+  "@adminDescription": {
+    "description": "Note explicative console admin"
+  },
   "offlineLoginRoleLabel": "Rôle (démo hors ligne)",
-  "@offlineLoginRoleLabel": {"description": "Sélecteur de rôle pour la connexion hors ligne de démonstration"},
+  "@offlineLoginRoleLabel": {
+    "description": "Sélecteur de rôle pour la connexion hors ligne de démonstration"
+  },
   "offlineLoginRoleSuperAdmin": "Super administrateur",
-  "@offlineLoginRoleSuperAdmin": {"description": "Rôle super administrateur"},
+  "@offlineLoginRoleSuperAdmin": {
+    "description": "Rôle super administrateur"
+  },
   "offlineLoginRolePastor": "Pasteur",
-  "@offlineLoginRolePastor": {"description": "Rôle pasteur"},
+  "@offlineLoginRolePastor": {
+    "description": "Rôle pasteur"
+  },
   "offlineLoginRoleTreasurer": "Trésorier",
-  "@offlineLoginRoleTreasurer": {"description": "Rôle trésorier"},
+  "@offlineLoginRoleTreasurer": {
+    "description": "Rôle trésorier"
+  },
   "offlineLoginRoleSecretary": "Secrétaire",
-  "@offlineLoginRoleSecretary": {"description": "Rôle secrétaire"},
+  "@offlineLoginRoleSecretary": {
+    "description": "Rôle secrétaire"
+  },
   "offlineLoginRoleDepartmentLeader": "Responsable de département",
-  "@offlineLoginRoleDepartmentLeader": {"description": "Rôle responsable de département"},
+  "@offlineLoginRoleDepartmentLeader": {
+    "description": "Rôle responsable de département"
+  },
   "offlineLoginRoleMember": "Membre",
-  "@offlineLoginRoleMember": {"description": "Rôle membre"},
+  "@offlineLoginRoleMember": {
+    "description": "Rôle membre"
+  },
   "offlineLoginRoleVisitor": "Visiteur",
-  "@offlineLoginRoleVisitor": {"description": "Rôle visiteur"},
+  "@offlineLoginRoleVisitor": {
+    "description": "Rôle visiteur"
+  },
   "offlineLoginDemoButton": "Connexion hors ligne (démo)",
-  "@offlineLoginDemoButton": {"description": "Bouton connexion hors ligne de démonstration"},
+  "@offlineLoginDemoButton": {
+    "description": "Bouton connexion hors ligne de démonstration"
+  },
   "homeNotConnected": "Vous n'êtes pas connecté. Connectez-vous pour voir les modules autorisés.",
-  "@homeNotConnected": {"description": "Bandeau accueil non connecte"},
+  "@homeNotConnected": {
+    "description": "Bandeau accueil non connecte"
+  },
   "homeConnectedAs": "Connecté en tant que : {role}",
-  "@homeConnectedAs": {"description": "Bandeau accueil connecte", "placeholders": {"role": {"type": "String"}}},
+  "@homeConnectedAs": {
+    "description": "Bandeau accueil connecte",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "homeLogoutButton": "Déconnexion",
-  "@homeLogoutButton": {"description": "Bouton deconnexion"}
+  "@homeLogoutButton": {
+    "description": "Bouton deconnexion"
+  },
+  "actionCancel": "Annuler",
+  "@actionCancel": {
+    "description": "Bouton annuler"
+  },
+  "actionCreate": "Créer",
+  "@actionCreate": {
+    "description": "Bouton créer"
+  },
+  "actionSave": "Enregistrer",
+  "@actionSave": {
+    "description": "Bouton enregistrer"
+  },
+  "adminFamiliesTitle": "Familles",
+  "@adminFamiliesTitle": {
+    "description": "Titre écran familles admin"
+  },
+  "adminFamiliesRefresh": "Actualiser",
+  "@adminFamiliesRefresh": {
+    "description": "Bouton actualiser familles"
+  },
+  "adminFamiliesEmpty": "Aucune famille enregistrée localement.\nAjoutez une famille : elle sera sauvegardée hors ligne.",
+  "@adminFamiliesEmpty": {
+    "description": "État vide familles"
+  },
+  "adminFamilyUnnamed": "(Sans nom)",
+  "@adminFamilyUnnamed": {
+    "description": "Famille sans nom"
+  },
+  "adminFamilyNoAddress": "Adresse non renseignée",
+  "@adminFamilyNoAddress": {
+    "description": "Adresse absente"
+  },
+  "adminFamilyLoadError": "Impossible de charger les familles locales.\n{error}",
+  "@adminFamilyLoadError": {
+    "description": "Erreur chargement familles",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminFamilyNewTitle": "Nouvelle famille",
+  "@adminFamilyNewTitle": {
+    "description": "Titre création famille"
+  },
+  "adminFamilyNameLabel": "Nom de la famille",
+  "@adminFamilyNameLabel": {
+    "description": "Champ nom famille"
+  },
+  "adminFamilyAddressLabel": "Adresse",
+  "@adminFamilyAddressLabel": {
+    "description": "Champ adresse famille"
+  },
+  "adminFamilySaved": "Famille enregistrée localement.",
+  "@adminFamilySaved": {
+    "description": "Confirmation famille"
+  },
+  "adminFailure": "Échec : {error}",
+  "@adminFailure": {
+    "description": "Message échec générique",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUsersTitle": "Utilisateurs & rôles",
+  "@adminUsersTitle": {
+    "description": "Titre gestion utilisateurs"
+  },
+  "adminUsersShortTitle": "Utilisateurs",
+  "@adminUsersShortTitle": {
+    "description": "Titre court utilisateurs"
+  },
+  "adminUsersOfflineEmpty": "Gestion des utilisateurs/rôles indisponible hors ligne.\nConnectez-vous au backend pour gérer les comptes.",
+  "@adminUsersOfflineEmpty": {
+    "description": "État hors ligne utilisateurs"
+  },
+  "adminUsersApiEmpty": "Aucun utilisateur chargé depuis l'API.",
+  "@adminUsersApiEmpty": {
+    "description": "État vide utilisateurs"
+  },
+  "adminUsersUnavailable": "Utilisateurs/rôles indisponibles (hors ligne ou API inaccessible).\nCette gestion nécessite le backend.\n\nDétail : {error}",
+  "@adminUsersUnavailable": {
+    "description": "Erreur utilisateurs",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserRoleStatus": "Rôle : {role} · {status}",
+  "@adminUserRoleStatus": {
+    "description": "Rôle et statut utilisateur",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserActive": "Actif",
+  "@adminUserActive": {
+    "description": "Statut actif"
+  },
+  "adminUserInactive": "Inactif",
+  "@adminUserInactive": {
+    "description": "Statut inactif"
+  },
+  "adminUserNewTitle": "Nouvel utilisateur",
+  "@adminUserNewTitle": {
+    "description": "Titre création utilisateur"
+  },
+  "adminUserPhoneLabel": "Téléphone (+243...)",
+  "@adminUserPhoneLabel": {
+    "description": "Champ téléphone"
+  },
+  "adminUserPasswordLabel": "Mot de passe (min 8)",
+  "@adminUserPasswordLabel": {
+    "description": "Champ mot de passe"
+  },
+  "adminUserRoleLabel": "Rôle",
+  "@adminUserRoleLabel": {
+    "description": "Champ rôle"
+  },
+  "adminUserEditTitle": "Modifier {phone}",
+  "@adminUserEditTitle": {
+    "description": "Titre modification utilisateur",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "adminUserActiveLabel": "Actif",
+  "@adminUserActiveLabel": {
+    "description": "Interrupteur actif"
+  },
+  "adminUserCreated": "Utilisateur créé.",
+  "@adminUserCreated": {
+    "description": "Confirmation création utilisateur"
+  },
+  "adminUserUpdated": "Utilisateur mis à jour.",
+  "@adminUserUpdated": {
+    "description": "Confirmation mise à jour utilisateur"
+  },
+  "adminAuditTitle": "Journal d'audit",
+  "@adminAuditTitle": {
+    "description": "Titre journal audit serveur"
+  },
+  "adminAuditOfflineEmpty": "Aucune connexion API active. Le journal d'audit serveur n'est pas disponible hors ligne.\nUtilisez le Journal d'audit local pour les actions enregistrées sur cet appareil.",
+  "@adminAuditOfflineEmpty": {
+    "description": "État hors ligne audit serveur"
+  },
+  "adminAuditApiEmpty": "Aucune entrée d'audit chargée depuis l'API.",
+  "@adminAuditApiEmpty": {
+    "description": "État vide audit serveur"
+  },
+  "adminAuditUnavailable": "Journal d'audit serveur indisponible (hors ligne ou API inaccessible).\nUtilisez le Journal d'audit local.\n\nDétail : {error}",
+  "@adminAuditUnavailable": {
+    "description": "Erreur audit serveur",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adminAuditEntity": "Entité : {id}\n{created}",
+  "@adminAuditEntity": {
+    "description": "Détail ligne audit",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "created": {
+        "type": "String"
+      }
+    }
+  },
+  "departmentLeaderIdLabel": "Responsable (ID membre, optionnel)",
+  "@departmentLeaderIdLabel": {
+    "description": "Affectation optionnelle responsable par identifiant"
+  },
+  "departmentLeaderIdHint": "Laisser vide pour ne pas affecter de responsable",
+  "@departmentLeaderIdHint": {
+    "description": "Aide affectation responsable"
+  },
+  "departmentShowArchived": "Archivés",
+  "@departmentShowArchived": {
+    "description": "Filtre départements archivés"
+  },
+  "departmentShowActive": "Actifs",
+  "@departmentShowActive": {
+    "description": "Filtre départements actifs"
+  },
+  "supervisionAnonymityNotice": "Les totaux globaux sont visibles dès le premier enregistrement. Les ventilations détaillées restent masquées en dessous de {threshold} personnes pour protéger l'anonymat.",
+  "@supervisionAnonymityNotice": {
+    "description": "Explication règle anonymat",
+    "placeholders": {
+      "threshold": {
+        "type": "int"
+      }
+    }
+  },
+  "supervisionCountsTitle": "Volumes enregistrés",
+  "@supervisionCountsTitle": {
+    "description": "Section volumes dons et transactions"
+  },
+  "treasuryNoConfirmedDonations": "Aucun don confirmé disponible",
+  "@treasuryNoConfirmedDonations": {
+    "description": "Aucun don à rattacher"
+  },
+  "treasuryLinkedDonationInfo": "Rattachement : {donationId}",
+  "@treasuryLinkedDonationInfo": {
+    "description": "Don lié à l'opération",
+    "placeholders": {
+      "donationId": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNowButton": "Synchroniser",
+  "@syncNowButton": {
+    "description": "Lance la synchronisation avec le serveur"
+  },
+  "syncUpToDate": "Données synchronisées",
+  "@syncUpToDate": {
+    "description": "Aucune écriture en attente"
+  },
+  "syncInProgress": "Synchronisation en cours…",
+  "@syncInProgress": {
+    "description": "Envoi ou réception en cours"
+  },
+  "syncServerUnreachable": "Serveur injoignable. Vos données restent enregistrées sur l'appareil.",
+  "@syncServerUnreachable": {
+    "description": "Dernière synchronisation échouée"
+  },
+  "syncRejectedTitle": "{count, plural, =1{1 enregistrement refusé par le serveur} other{{count} enregistrements refusés par le serveur}}",
+  "@syncRejectedTitle": {
+    "description": "Écritures refusées à corriger",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "actionCall": "Appeler",
+  "actionSms": "SMS",
+  "actionWhatsapp": "WhatsApp",
+  "actionEmail": "E-mail",
+  "actionClear": "Effacer",
+  "actionClose": "Fermer",
+  "actionCopy": "Copier",
+  "actionDelete": "Supprimer",
+  "actionDuplicate": "Dupliquer",
+  "actionEdit": "Modifier",
+  "actionExportCsv": "Exporter en CSV",
+  "actionPrint": "Imprimer",
+  "actionPrintAndShare": "Imprimer, partager, exporter",
+  "actionRefresh": "Actualiser",
+  "actionRemove": "Retirer",
+  "actionRestore": "Restaurer",
+  "actionSendPdf": "Envoyer en PDF",
+  "actionShare": "Partager",
+  "actionUnavailable": "Action indisponible sur cet appareil.",
+  "copiedNotice": "Copié dans le presse-papiers.",
+  "deletedNotice": "Supprimé (restaurable depuis la corbeille).",
+  "restoredNotice": "Restauré.",
+  "savedNotice": "Enregistré.",
+  "notProvided": "Non renseigné",
+  "optionNone": "Aucun",
+  "phoneLabel": "Téléphone",
+  "createdAtLabel": "Créé le",
+  "recordNotFound": "Élément introuvable.",
+  "serverUnavailable": "Serveur injoignable. Réessayez lorsque la connexion est rétablie.",
+  "churchName": "Centre d'Évangélisation et de Discipolat Le Chandelier",
+  "reportGeneratedAt": "Généré le {date}",
+  "@reportGeneratedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "demoModeNotice": "Mode démo : les données restent sur cet appareil. Connectez-vous au serveur pour synchroniser et gérer les comptes.",
+  "filterDeleted": "Corbeille",
+  "filterPeriod": "Période",
+  "showAmounts": "Afficher les montants",
+  "hideAmounts": "Masquer les montants",
+  "deleteConfirmTitle": "Supprimer « {name} » ?",
+  "@deleteConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteConfirmMessage": "La fiche sera retirée des listes. Elle reste dans la corbeille et peut être restaurée.",
+  "operationSearchHint": "Rechercher par catégorie, description, référence…",
+  "operationDateLabel": "Date de l'opération",
+  "operationDepartmentLabel": "Département (optionnel)",
+  "operationProjectLabel": "Projet (optionnel)",
+  "operationProjectShortLabel": "Projet",
+  "operationReferenceLabel": "Référence",
+  "operationLinkedDonationLabel": "Don rattaché",
+  "operationDetailTitle": "Détail de l'opération",
+  "operationVoucherTitle": "Bon d'opération",
+  "treasuryEditTitle": "Corriger l'opération",
+  "syncStateLabel": "État de synchronisation",
+  "syncDoneLabel": "Synchronisé",
+  "restoreLinkedDonationError": "Impossible de restaurer : le don associé est déjà rattaché à une autre opération.",
+  "donationLocked": "Ce don est confirmé ou échoué : il ne peut plus être modifié.",
+  "donationEditTitle": "Modifier le don",
+  "donationDateLabel": "Date du don",
+  "donationDonorHelper": "Nom du donateur, ou choisissez un membre",
+  "donationDonorLinked": "Lié à la fiche membre",
+  "donationDonorRequired": "Indiquez le donateur ou cochez « Don anonyme »",
+  "donationNotesShortLabel": "Note",
+  "donationSearchHint": "Rechercher par donateur, note ou reçu",
+  "paymentMethodLabel": "Moyen de paiement",
+  "paymentMethodCash": "Espèces",
+  "receiptTitle": "Reçu",
+  "receiptProvisionalTitle": "Reçu provisoire",
+  "emailInvalid": "Adresse e-mail invalide",
+  "memberAddButton": "Ajouter un membre",
+  "memberPickTooltip": "Choisir un membre",
+  "memberBirthDateLabel": "Date de naissance",
+  "memberMarriageDateLabel": "Date de mariage",
+  "memberStatusStaffOnly": "Seul le personnel modifie le statut.",
+  "memberNoFamilyYet": "Aucune famille enregistrée.",
+  "profileOpenMember": "Ouvrir ma fiche",
+  "profileNoMember": "Aucune fiche membre liée à ce compte",
+  "changePasswordTitle": "Changer le mot de passe",
+  "currentPasswordLabel": "Mot de passe actuel",
+  "newPasswordLabel": "Nouveau mot de passe",
+  "confirmPasswordLabel": "Confirmer le nouveau mot de passe",
+  "passwordTooShort": "Au moins 8 caractères",
+  "passwordMismatch": "Les mots de passe ne correspondent pas",
+  "changePasswordDone": "Mot de passe modifié.",
+  "familyEditTitle": "Modifier la famille",
+  "familyEmpty": "Aucune famille. Ajoutez-en une avec le bouton +.",
+  "familyHeadLabel": "Chef de famille",
+  "familyReportTitle": "Famille {name}",
+  "@familyReportTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familySearchHint": "Rechercher une famille ou une adresse",
+  "adminUserMemberLabel": "Fiche membre liée",
+  "adminUserResetPassword": "Réinitialiser le mot de passe",
+  "adminUserSelfNotice": "Vous ne pouvez pas changer votre propre rôle ni vous désactiver.",
+  "departmentSearchHint": "Rechercher un département",
+  "departmentInactiveLabel": "Inactif",
+  "departmentLeaderAssigned": "Responsable désigné",
+  "departmentLeaderPastorOnly": "Seul le pasteur désigne le responsable.",
+  "departmentAsLeader": "{name} (responsable)",
+  "@departmentAsLeader": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "departmentMemberAdded": "{name} ajouté au département.",
+  "@departmentMemberAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "departmentMemberRemoveTitle": "Retirer {name} ?",
+  "@departmentMemberRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "departmentMemberRemoveMessage": "Le membre reste dans l'annuaire ; seule son appartenance à ce département est retirée.",
+  "departmentArchiveTitle": "Archiver « {name} » ?",
+  "@departmentArchiveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "departmentArchiveMessage": "Le département sera archivé. Il reste consultable et peut être restauré.",
+  "treasuryDirectionLabelShort": "Sens"
 }

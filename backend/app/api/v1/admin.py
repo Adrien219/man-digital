@@ -62,8 +62,7 @@ def update_user(
         db,
         current_user=current_user,
         user_id=user_id,
-        role=payload.role,
-        is_active=payload.is_active,
+        changes=payload.model_dump(exclude_unset=True),
     )
 
 

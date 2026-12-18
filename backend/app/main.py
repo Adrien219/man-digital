@@ -1,7 +1,7 @@
 ﻿from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import admin, auth, health, members
+from app.api.v1 import admin, auth, health, members, sync
 from app.core.config import get_settings
 
 API_V1_PREFIX = "/api/v1"
@@ -22,3 +22,4 @@ app.include_router(health.router, prefix=API_V1_PREFIX)
 app.include_router(auth.router, prefix=API_V1_PREFIX)
 app.include_router(admin.router, prefix=API_V1_PREFIX)
 app.include_router(members.router, prefix=API_V1_PREFIX)
+app.include_router(sync.router, prefix=API_V1_PREFIX)
