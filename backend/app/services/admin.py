@@ -96,10 +96,13 @@ def create_user(
     password: str,
     role: str,
     is_active: bool = True,
+    member_id: uuid.UUID | None = None,
 ) -> dict[str, Any]:
     _ensure_account_manager(current_user)
     if role not in {r.value for r in UserRole}:
         raise HTTPException(status_code=400, detail="Rôle invalide.")
+    if member_id is not None:
+        _ensure_free_member(db, member_id)
     existing = db.execute(
         select(User).where(User.phone_number == phone_number)
     ).scalar_one_or_none()
@@ -110,6 +113,7 @@ def create_user(
         password_hash=hash_password(password),
         role=role,
         is_active=is_active,
+        member_id=member_id,
     )
     db.add(user)
     db.flush()
@@ -117,6 +121,19 @@ def create_user(
     _audit_user(db, author=current_user, action="create", user=user, before=None)
     db.commit()
     return _user_to_dict(user)
+
+
+def _ensure_free_member(db: Session, member_id: uuid.UUID) -> None:
+    """La fiche membre existe, n'est pas archivée et n'a pas déjà de compte."""
+    member = db.get(Member, member_id)
+    if member is None or member.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="Membre introuvable.")
+    linked = db.execute(select(User.id).where(User.member_id == member_id)).first()
+    if linked is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Cette fiche membre est déjà liée à un autre compte.",
+        )
 
 
 def update_user(
@@ -181,16 +198,22 @@ def list_audit_logs(
     current_user: User,
     page: int = 1,
     size: int = 50,
+    table_name: str | None = None,
 ) -> dict[str, Any]:
     _ensure_admin(current_user)
-    stmt = select(AuditLog).order_by(AuditLog.created_at.desc())
+    stmt = select(AuditLog, User.phone_number).outerjoin(User, User.id == AuditLog.user_id)
+    if table_name:
+        stmt = stmt.where(AuditLog.table_name == table_name)
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
-    items = db.execute(stmt.offset((page - 1) * size).limit(size)).scalars().all()
+    rows = db.execute(
+        stmt.order_by(AuditLog.created_at.desc()).offset((page - 1) * size).limit(size)
+    ).all()
     return {
         "items": [
             {
                 "id": str(a.id),
                 "user_id": str(a.user_id) if a.user_id else None,
+                "user_phone_number": phone,
                 "action": a.action,
                 "table_name": a.table_name,
                 "entity_id": str(a.entity_id) if a.entity_id else None,
@@ -198,7 +221,7 @@ def list_audit_logs(
                 "after": a.after,
                 "created_at": a.created_at.isoformat() if a.created_at else None,
             }
-            for a in items
+            for a, phone in rows
         ],
         "page": page,
         "size": size,

@@ -48,6 +48,7 @@ def create_user(
         password=payload.password,
         role=payload.role,
         is_active=payload.is_active,
+        member_id=payload.member_id,
     )
 
 
@@ -70,7 +71,10 @@ def update_user(
 def list_audit_logs(
     page: int = Query(1, ge=1),
     size: int = Query(50, ge=1, le=100),
+    table_name: str | None = Query(None, max_length=64),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return admin_service.list_audit_logs(db, current_user=current_user, page=page, size=size)
+    return admin_service.list_audit_logs(
+        db, current_user=current_user, page=page, size=size, table_name=table_name
+    )
