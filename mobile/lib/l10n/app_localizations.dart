@@ -2247,6 +2247,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Sens'**
   String get treasuryDirectionLabelShort;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get auditEntityUser;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affectation'**
+  String get auditEntityMembership;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe changé'**
+  String get auditActionPasswordChange;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get adminAuditFilterAll;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par {author} · {date}'**
+  String adminAuditBy(String author, String date);
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Système'**
+  String get adminAuditSystemAuthor;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher plus'**
+  String get adminAuditLoadMore;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'{shown} sur {total} entrées'**
+  String adminAuditCount(int shown, int total);
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun champ modifié à afficher.'**
+  String get adminAuditNoDetail;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Champs modifiés'**
+  String get adminAuditFieldsTitle;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'(vide)'**
+  String get adminAuditEmptyValue;
+
+  /// Valeur booléenne du journal d'audit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui'**
+  String get adminAuditYes;
+
+  /// Valeur booléenne du journal d'audit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non'**
+  String get adminAuditNo;
 }
 
 class _AppLocalizationsDelegate

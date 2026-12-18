@@ -1217,4 +1217,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get treasuryDirectionLabelShort => 'Sens';
+
+  @override
+  String get auditEntityUser => 'Compte';
+
+  @override
+  String get auditEntityMembership => 'Affectation';
+
+  @override
+  String get auditActionPasswordChange => 'Mot de passe changé';
+
+  @override
+  String get adminAuditFilterAll => 'Tout';
+
+  @override
+  String adminAuditBy(String author, String date) {
+    return 'Par $author · $date';
+  }
+
+  @override
+  String get adminAuditSystemAuthor => 'Système';
+
+  @override
+  String get adminAuditLoadMore => 'Afficher plus';
+
+  @override
+  String adminAuditCount(int shown, int total) {
+    return '$shown sur $total entrées';
+  }
+
+  @override
+  String get adminAuditNoDetail => 'Aucun champ modifié à afficher.';
+
+  @override
+  String get adminAuditFieldsTitle => 'Champs modifiés';
+
+  @override
+  String get adminAuditEmptyValue => '(vide)';
+
+  @override
+  String get adminAuditYes => 'Oui';
+
+  @override
+  String get adminAuditNo => 'Non';
 }

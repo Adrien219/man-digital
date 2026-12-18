@@ -1165,5 +1165,73 @@
     }
   },
   "departmentArchiveMessage": "Le département sera archivé. Il reste consultable et peut être restauré.",
-  "treasuryDirectionLabelShort": "Sens"
+  "treasuryDirectionLabelShort": "Sens",
+  "auditEntityUser": "Compte",
+  "@auditEntityUser": {
+    "description": "Journal d'audit serveur."
+  },
+  "auditEntityMembership": "Affectation",
+  "@auditEntityMembership": {
+    "description": "Journal d'audit serveur."
+  },
+  "auditActionPasswordChange": "Mot de passe changé",
+  "@auditActionPasswordChange": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditFilterAll": "Tout",
+  "@adminAuditFilterAll": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditBy": "Par {author} · {date}",
+  "@adminAuditBy": {
+    "description": "Journal d'audit serveur.",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminAuditSystemAuthor": "Système",
+  "@adminAuditSystemAuthor": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditLoadMore": "Afficher plus",
+  "@adminAuditLoadMore": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditCount": "{shown} sur {total} entrées",
+  "@adminAuditCount": {
+    "description": "Journal d'audit serveur.",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminAuditNoDetail": "Aucun champ modifié à afficher.",
+  "@adminAuditNoDetail": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditFieldsTitle": "Champs modifiés",
+  "@adminAuditFieldsTitle": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditEmptyValue": "(vide)",
+  "@adminAuditEmptyValue": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditYes": "Oui",
+  "@adminAuditYes": {
+    "description": "Valeur booléenne du journal d'audit."
+  },
+  "adminAuditNo": "Non",
+  "@adminAuditNo": {
+    "description": "Valeur booléenne du journal d'audit."
+  }
 }

@@ -192,6 +192,7 @@ class _UserDialogState extends ConsumerState<_UserDialog> {
               'password': _password.text,
               'role': _role.value,
               'is_active': _active,
+              'member_id': ?_memberId,
             },
           ),
         );
