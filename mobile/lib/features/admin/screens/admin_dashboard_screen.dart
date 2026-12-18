@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:man_digital/core/router/app_shell.dart';
 import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/core/widgets/sync_status_card.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
@@ -59,7 +60,7 @@ class AdminDashboardScreen extends ConsumerWidget {
       );
     }
 
-    void stat(String members) => context.push('/members?status=$members');
+    void stat(String members) => context.go('/members?status=$members');
 
     return Scaffold(
       appBar: AppBar(
@@ -67,7 +68,7 @@ class AdminDashboardScreen extends ConsumerWidget {
         actions: <Widget>[
           IconButton(
             tooltip: l10n.profileTitle,
-            onPressed: () => context.push('/profile'),
+            onPressed: () => context.go('/profile'),
             icon: const Icon(Icons.account_circle_outlined),
           ),
         ],
@@ -98,7 +99,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                 value: '${stats?.total ?? 0}',
                 icon: Icons.groups_outlined,
                 color: AppColors.gold,
-                onTap: () => context.push('/members'),
+                onTap: () => context.go('/members'),
               ),
               _StatCard(
                 label: l10n.adminStatBaptised,
@@ -212,7 +213,7 @@ class _EntryTile extends StatelessWidget {
           title: Text(title),
           subtitle: Text(subtitle),
           trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
-          onTap: () => context.push(route),
+          onTap: () => openRoute(context, route),
         ),
         const Divider(height: 1, indent: 72),
       ],

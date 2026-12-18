@@ -8,6 +8,7 @@ import 'package:man_digital/features/supervision/models/global_overview.dart';
 import 'package:man_digital/features/supervision/providers/supervision_provider.dart';
 import 'package:man_digital/features/supervision/widgets/aggregate_card.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 class SupervisionScreen extends ConsumerWidget {
   const SupervisionScreen({super.key});
@@ -26,7 +27,7 @@ class SupervisionScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.supervisionTitle)),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(withHeader: true),
         error: (e, _) => Center(child: Text(l10n.financeGenericError)),
         data: (o) {
           return ListView(
@@ -195,7 +196,7 @@ class SupervisionScreen extends ConsumerWidget {
                 spacing: 8,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: () => context.push('/departments'),
+                    onPressed: () => context.go('/departments'),
                     icon: const Icon(Icons.apartment_outlined),
                     label: Text(l10n.departmentsTitle),
                   ),
