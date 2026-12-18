@@ -7,6 +7,7 @@ import 'package:man_digital/core/utils/format.dart';
 import 'package:man_digital/core/widgets/access_denied_view.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 /// Tables suivies par le journal serveur, dans l'ordre des filtres.
 const List<String> _auditTables = <String>[
@@ -191,7 +192,7 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
   Widget _body(AppLocalizations l10n, AuthState auth) {
     if (!auth.isOnline) return _message(l10n.adminAuditOfflineEmpty);
     if (_items.isEmpty) {
-      if (_loading) return const Center(child: CircularProgressIndicator());
+      if (_loading) return const SkeletonList();
       if (_error != null) {
         return _message(l10n.adminAuditUnavailable(serverMessage(_error!) ?? '$_error'));
       }

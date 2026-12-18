@@ -15,6 +15,7 @@ import 'package:man_digital/features/members/providers/families_provider.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/features/members/widgets/member_labels.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 class MemberEditScreen extends ConsumerStatefulWidget {
   const MemberEditScreen({super.key, this.memberId});
@@ -112,7 +113,7 @@ class _MemberEditScreenState extends ConsumerState<MemberEditScreen> {
           appBar: AppBar(title: Text(title)),
           body: Center(
             child: async.isLoading
-                ? const CircularProgressIndicator()
+                ? const GoldLoader()
                 : Text(l10n.memberNotFound),
           ),
         );

@@ -16,6 +16,7 @@ import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/features/members/widgets/member_labels.dart';
 import 'package:man_digital/features/members/widgets/member_picker.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 class FamilyDetailScreen extends ConsumerWidget {
   const FamilyDetailScreen({super.key, required this.familyId});
@@ -37,7 +38,7 @@ class FamilyDetailScreen extends ConsumerWidget {
         appBar: AppBar(title: Text(l10n.auditEntityFamily)),
         body: Center(
           child: active.isLoading || deleted.isLoading
-              ? const CircularProgressIndicator()
+              ? const GoldLoader()
               : Text(l10n.recordNotFound),
         ),
       );

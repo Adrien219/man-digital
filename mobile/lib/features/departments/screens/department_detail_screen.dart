@@ -16,6 +16,7 @@ import 'package:man_digital/features/members/models/member_model.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/features/members/widgets/member_picker.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 class DepartmentDetailScreen extends ConsumerWidget {
   const DepartmentDetailScreen({super.key, required this.departmentId});
@@ -33,7 +34,7 @@ class DepartmentDetailScreen extends ConsumerWidget {
         appBar: AppBar(title: Text(l10n.auditEntityDepartment)),
         body: Center(
           child: async.isLoading
-              ? const CircularProgressIndicator()
+              ? const GoldLoader()
               : Text(l10n.recordNotFound),
         ),
       );

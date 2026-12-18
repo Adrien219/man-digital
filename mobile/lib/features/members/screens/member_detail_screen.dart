@@ -18,6 +18,7 @@ import 'package:man_digital/features/members/providers/families_provider.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/features/members/widgets/member_labels.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 class MemberDetailScreen extends ConsumerWidget {
   const MemberDetailScreen({super.key, required this.memberId});
@@ -43,7 +44,7 @@ class MemberDetailScreen extends ConsumerWidget {
         appBar: AppBar(title: Text(l10n.memberDetailTitle)),
         body: Center(
           child: async.isLoading
-              ? const CircularProgressIndicator()
+              ? const GoldLoader()
               : Text(l10n.memberNotFound),
         ),
       );

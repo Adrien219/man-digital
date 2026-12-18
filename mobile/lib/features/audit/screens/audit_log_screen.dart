@@ -6,6 +6,7 @@ import 'package:man_digital/core/database/app_database.dart';
 import 'package:man_digital/core/widgets/access_denied_view.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 final auditLogsProvider = FutureProvider.autoDispose((ref) async {
   final db = ref.watch(appDatabaseProvider);
@@ -58,7 +59,7 @@ class AuditLogScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.auditTitle)),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (e, _) => Center(child: Text(l10n.financeGenericError)),
         data: (rows) {
           final filtered = canAll
