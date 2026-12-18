@@ -1260,4 +1260,147 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get adminAuditNo => 'Non';
+
+  @override
+  String get navHome => 'Accueil';
+
+  @override
+  String get navDirectory => 'Annuaire';
+
+  @override
+  String get navDepartments => 'Départements';
+
+  @override
+  String get navGiving => 'Dons';
+
+  @override
+  String get navProfile => 'Profil';
+
+  @override
+  String get homeGreetingMorning => 'Bonjour';
+
+  @override
+  String get homeGreetingEvening => 'Bonsoir';
+
+  @override
+  String get homeHighlightsSection => 'À la une';
+
+  @override
+  String get homeSpacesSection => 'Mes espaces';
+
+  @override
+  String get carouselSundayTitle => 'Culte dominical';
+
+  @override
+  String get carouselSundayBody =>
+      'Chaque dimanche, toute la famille du Chandelier se rassemble pour adorer.';
+
+  @override
+  String get carouselDevotionTitle => 'Dévotions de l\'aube';
+
+  @override
+  String get carouselDevotionBody =>
+      'Du mardi au vendredi, de 6 h à 8 h : commencez la journée dans la prière.';
+
+  @override
+  String get carouselGiveTitle => 'Semer avec joie';
+
+  @override
+  String get carouselGiveBody =>
+      'Dîmes et offrandes en quelques gestes, même sans connexion.';
+
+  @override
+  String get carouselGiveAction => 'Donner maintenant';
+
+  @override
+  String get carouselServeTitle => 'Servir ensemble';
+
+  @override
+  String get carouselServeBody =>
+      'Découvrez les départements et trouvez votre place dans le service.';
+
+  @override
+  String get carouselServeAction => 'Voir les départements';
+
+  @override
+  String get carouselJoinTitle => 'Votre espace membre';
+
+  @override
+  String get carouselJoinBody =>
+      'Connectez-vous pour retrouver vos dons, vos départements et les annonces.';
+
+  @override
+  String get carouselJoinAction => 'Se connecter';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'Aucune notification pour le moment.';
+
+  @override
+  String get notificationsMarkAllRead => 'Tout marquer comme lu';
+
+  @override
+  String get notificationsClear => 'Tout effacer';
+
+  @override
+  String get notificationsWelcomeTitle => 'Bienvenue !';
+
+  @override
+  String notificationsWelcomeBody(String role) {
+    return 'Vous êtes connecté en tant que $role.';
+  }
+
+  @override
+  String get notificationsOfflineTitle => 'Hors connexion';
+
+  @override
+  String get notificationsOfflineBody =>
+      'Vos modifications restent sur l\'appareil et partiront dès le retour du réseau.';
+
+  @override
+  String get notificationsBackOnlineTitle => 'Connexion rétablie';
+
+  @override
+  String get notificationsBackOnlineBody =>
+      'Vos données sont de nouveau synchronisées.';
+
+  @override
+  String get notificationsRejectedTitle => 'Modifications refusées';
+
+  @override
+  String notificationsRejectedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications ont été refusées par le serveur.',
+      one: '1 modification a été refusée par le serveur.',
+    );
+    return '$_temp0 Consultez l\'accueil pour la corriger.';
+  }
+
+  @override
+  String get notificationsJustNow => 'À l\'instant';
+
+  @override
+  String notificationsMinutesAgo(int count) {
+    return 'Il y a $count min';
+  }
+
+  @override
+  String notificationsHoursAgo(int count) {
+    return 'Il y a $count h';
+  }
+
+  @override
+  String notificationsDaysAgo(int count) {
+    return 'Il y a $count j';
+  }
+
+  @override
+  String get notificationsOpen => 'Ouvrir les notifications';
+
+  @override
+  String get notificationsDismiss => 'Fermer';
 }
