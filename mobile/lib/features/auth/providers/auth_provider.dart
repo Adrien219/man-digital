@@ -2,6 +2,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/network/api_client.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Clé du jeton de renouvellement conservé entre deux lancements.
+const String _refreshTokenKey = 'auth.refresh_token';
+
+/// Conserve (ou efface, si `null`) le jeton de renouvellement sur l'appareil.
+Future<void> _storeRefreshToken(String? token) async {
+  try {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (token == null) {
+      await prefs.remove(_refreshTokenKey);
+    } else {
+      await prefs.setString(_refreshTokenKey, token);
+    }
+  } on Exception {
+    // Stockage indisponible : la session ne survivra pas au redémarrage.
+  }
+}
 
 final _phoneRegex = RegExp(r'^\+243[0-9]{9}$');
 
@@ -83,6 +101,7 @@ class AuthNotifier extends Notifier<AuthState> {
       final me = meResp.data ?? <String, dynamic>{};
       final user = UserModel.fromJson(me);
       state = AuthState(user: user, accessToken: accessToken, refreshToken: refreshToken);
+      await _storeRefreshToken(refreshToken);
       return true;
     } on DioException catch (e) {
       final detail = e.response?.data is Map
@@ -112,8 +131,47 @@ class AuthNotifier extends Notifier<AuthState> {
         accessToken: response.data!['access_token'] as String,
         refreshToken: response.data!['refresh_token'] as String,
       );
+      await _storeRefreshToken(state.refreshToken);
       return true;
     } on DioException {
+      return false;
+    }
+  }
+
+  /// Rouvre la session serveur enregistrée sur l'appareil (rechargement de la
+  /// page, redémarrage de l'application). Sans réseau, l'utilisateur se reconnecte.
+  Future<bool> restoreSession() async {
+    String? stored;
+    try {
+      stored = (await SharedPreferences.getInstance()).getString(_refreshTokenKey);
+    } on Exception {
+      return false;
+    }
+    if (stored == null || state.isAuthenticated) return false;
+    try {
+      final Dio dio = ref.read(dioProvider);
+      final response = await dio.post<Map<String, dynamic>>(
+        '/auth/refresh',
+        data: <String, dynamic>{'refresh_token': stored},
+      );
+      final String accessToken = response.data!['access_token'] as String;
+      final String refreshToken = response.data!['refresh_token'] as String;
+      final meResp = await dio.get<Map<String, dynamic>>(
+        '/admin/me',
+        options: Options(headers: <String, String>{'Authorization': 'Bearer $accessToken'}),
+      );
+      // Une connexion manuelle a pu aboutir pendant la restauration.
+      if (state.isAuthenticated) return false;
+      state = AuthState(
+        user: UserModel.fromJson(meResp.data ?? <String, dynamic>{}),
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+      );
+      await _storeRefreshToken(refreshToken);
+      return true;
+    } on DioException catch (e) {
+      // Jeton refusé (expiré, compte désactivé) : on l'oublie.
+      if (e.response?.statusCode == 401) await _storeRefreshToken(null);
       return false;
     }
   }
@@ -146,6 +204,7 @@ class AuthNotifier extends Notifier<AuthState> {
 
   void logout() {
     state = const AuthState();
+    _storeRefreshToken(null);
   }
 }
 

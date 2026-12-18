@@ -3,10 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/router/app_router.dart';
 import 'package:man_digital/core/sync/sync_controller.dart';
 import 'package:man_digital/core/theme/app_theme.dart';
+import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
 void main() {
-  runApp(const ProviderScope(child: ManDigitalApp()));
+  WidgetsFlutterBinding.ensureInitialized();
+  final ProviderContainer container = ProviderContainer();
+  // Session serveur conservée : un rechargement de page ne déconnecte plus.
+  container.read(authProvider.notifier).restoreSession();
+  runApp(UncontrolledProviderScope(container: container, child: const ManDigitalApp()));
 }
 
 class ManDigitalApp extends ConsumerWidget {
