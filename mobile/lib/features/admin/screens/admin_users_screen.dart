@@ -14,6 +14,7 @@ import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/features/members/widgets/member_picker.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 import 'package:man_digital/core/theme/app_colors.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 /// Comptes et rôles, lus et écrits sur le serveur (super administrateur).
 final adminUsersProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
@@ -78,7 +79,7 @@ class AdminUsersScreen extends ConsumerWidget {
             )
           : null,
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (Object error, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),

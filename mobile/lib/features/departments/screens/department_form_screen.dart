@@ -10,6 +10,7 @@ import 'package:man_digital/features/departments/models/department_model.dart';
 import 'package:man_digital/features/departments/providers/departments_provider.dart';
 import 'package:man_digital/features/members/widgets/member_picker.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 class DepartmentFormScreen extends ConsumerStatefulWidget {
   const DepartmentFormScreen({super.key, this.departmentId});
@@ -92,7 +93,7 @@ class _DepartmentFormScreenState extends ConsumerState<DepartmentFormScreen> {
           appBar: AppBar(title: Text(title)),
           body: Center(
             child: async.isLoading
-                ? const CircularProgressIndicator()
+                ? const GoldLoader()
                 : Text(l10n.recordNotFound),
           ),
         );

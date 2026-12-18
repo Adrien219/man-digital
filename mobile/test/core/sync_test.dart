@@ -18,6 +18,7 @@ import 'package:man_digital/features/finance/models/donation_model.dart';
 import 'package:man_digital/features/finance/models/financial_transaction_model.dart';
 import 'package:man_digital/features/members/models/member_model.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 typedef Responder = (int, Map<String, dynamic>) Function(
   String path,
@@ -108,6 +109,10 @@ Map<String, dynamic> serverMember(String id, {String lastName = 'Serveur'}) {
 }
 
 void main() {
+  // Le renouvellement du jeton enregistre la session sur l'appareil.
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+
   late AppDatabase db;
   late FakeServer server;
   late ProviderContainer container;

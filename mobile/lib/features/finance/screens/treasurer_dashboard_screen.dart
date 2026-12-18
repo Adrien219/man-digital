@@ -15,6 +15,7 @@ import 'package:man_digital/features/finance/widgets/operation_detail_sheet.dart
 import 'package:man_digital/features/finance/widgets/operation_form_sheet.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 import 'package:man_digital/core/theme/app_colors.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 /// Tableau de bord trésorier, protégé par RBAC.
 class TreasurerDashboardScreen extends ConsumerStatefulWidget {
@@ -175,7 +176,7 @@ class _TreasurerDashboardScreenState
             const SizedBox(height: 16),
             summaryAsync.when(
               skipLoadingOnReload: true,
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const SkeletonList(withHeader: true),
               error: (_, _) => Text(l10n.financeGenericError),
               data: (TreasurySummary summary) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

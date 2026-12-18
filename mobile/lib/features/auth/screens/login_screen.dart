@@ -5,7 +5,6 @@ import 'package:man_digital/core/theme/app_colors.dart';
 import 'package:man_digital/core/widgets/brand.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
-import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -62,12 +61,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       setState(() => _errorText = msg);
       return;
     }
-    final user = ref.read(authProvider).user;
-    if (user != null && canViewDirectory(user.role)) {
-      context.go('/admin');
-    } else {
-      context.go('/');
-    }
+    // Après connexion, tout le monde arrive sur l'accueil et sa barre d'onglets.
+    context.go('/');
   }
 
   void _submitOffline(AppLocalizations l10n) {
@@ -82,12 +77,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       setState(() => _errorText = l10n.authInvalidPhoneError);
       return;
     }
-    final user = ref.read(authProvider).user;
-    if (user != null && canViewDirectory(user.role)) {
-      context.go('/admin');
-    } else {
-      context.go('/');
-    }
+    // Après connexion, tout le monde arrive sur l'accueil et sa barre d'onglets.
+    context.go('/');
   }
 
   @override

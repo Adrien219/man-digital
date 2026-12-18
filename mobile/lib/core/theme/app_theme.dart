@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:man_digital/core/theme/app_colors.dart';
+import 'package:man_digital/core/theme/app_motion.dart';
 
 /// Thème unique de l'application : noir et or, cartes « verre fumé »,
 /// boutons arrondis et champs de saisie doux.
@@ -7,7 +9,7 @@ class AppTheme {
   AppTheme._();
 
   static const String _displayFont = 'PlayfairDisplay';
-  static const String _bodyFont = 'Roboto';
+  static const String _bodyFont = 'Manrope';
 
   static const double radiusSmall = 12;
   static const double radiusMedium = 16;
@@ -62,44 +64,79 @@ class AppTheme {
       color: AppColors.ivory,
     );
     return TextTheme(
-      displayLarge: display.copyWith(fontSize: 52, height: 1.1),
-      displayMedium: display.copyWith(fontSize: 42, height: 1.1),
-      displaySmall: display.copyWith(fontSize: 34, height: 1.15),
-      headlineLarge: display.copyWith(fontSize: 30, height: 1.2),
-      headlineMedium: display.copyWith(fontSize: 26, height: 1.2),
+      displayLarge: display.copyWith(
+        fontSize: 52,
+        height: 1.08,
+        letterSpacing: -0.5,
+      ),
+      displayMedium: display.copyWith(
+        fontSize: 42,
+        height: 1.1,
+        letterSpacing: -0.4,
+      ),
+      displaySmall: display.copyWith(
+        fontSize: 34,
+        height: 1.12,
+        letterSpacing: -0.3,
+      ),
+      headlineLarge: display.copyWith(
+        fontSize: 30,
+        height: 1.18,
+        letterSpacing: -0.2,
+      ),
+      headlineMedium: display.copyWith(
+        fontSize: 26,
+        height: 1.2,
+        letterSpacing: -0.1,
+      ),
       headlineSmall: display.copyWith(fontSize: 22, height: 1.25),
-      titleLarge: display.copyWith(fontSize: 20, fontWeight: FontWeight.w600),
+      titleLarge: display.copyWith(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+        height: 1.3,
+      ),
       titleMedium: body.copyWith(
         fontSize: 16,
         fontWeight: FontWeight.w700,
-        letterSpacing: 0.15,
+        height: 1.35,
+        letterSpacing: 0.1,
       ),
       titleSmall: body.copyWith(
         fontSize: 14,
         fontWeight: FontWeight.w700,
+        height: 1.35,
         letterSpacing: 0.1,
       ),
-      bodyLarge: body.copyWith(fontSize: 16, height: 1.45),
-      bodyMedium: body.copyWith(fontSize: 14, height: 1.45),
+      bodyLarge: body.copyWith(
+        fontSize: 16,
+        height: 1.5,
+        fontWeight: FontWeight.w500,
+      ),
+      bodyMedium: body.copyWith(
+        fontSize: 14,
+        height: 1.5,
+        fontWeight: FontWeight.w500,
+      ),
       bodySmall: body.copyWith(
-        fontSize: 12,
-        height: 1.4,
+        fontSize: 12.5,
+        height: 1.45,
+        fontWeight: FontWeight.w500,
         color: AppColors.muted,
       ),
       labelLarge: body.copyWith(
         fontSize: 14,
         fontWeight: FontWeight.w700,
-        letterSpacing: 0.4,
+        letterSpacing: 0.3,
       ),
       labelMedium: body.copyWith(
         fontSize: 12,
         fontWeight: FontWeight.w700,
-        letterSpacing: 0.4,
+        letterSpacing: 0.3,
       ),
       labelSmall: body.copyWith(
         fontSize: 11,
         fontWeight: FontWeight.w700,
-        letterSpacing: 0.6,
+        letterSpacing: 0.5,
       ),
     );
   }
@@ -127,6 +164,18 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.black,
       canvasColor: AppColors.surface,
       splashFactory: InkSparkle.splashFactory,
+      // Transition douce (fondu + légère montée) ; iOS garde le glissement
+      // natif pour conserver le geste de retour depuis le bord de l'écran.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: SoftPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: SoftPageTransitionsBuilder(),
+          TargetPlatform.linux: SoftPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: SoftPageTransitionsBuilder(),
+        },
+      ),
       extensions: const <ThemeExtension<dynamic>>[AppPalette.dark],
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.black,
@@ -137,8 +186,10 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: text.titleLarge?.copyWith(
           color: AppColors.goldLight,
-          fontSize: 20,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
         ),
+        toolbarHeight: 64,
         iconTheme: const IconThemeData(color: AppColors.goldLight),
         actionsIconTheme: const IconThemeData(color: AppColors.goldLight),
       ),
