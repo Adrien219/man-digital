@@ -38,3 +38,16 @@ def test_database_url(monkeypatch: pytest.MonkeyPatch) -> None:
     assert url.drivername == "postgresql+psycopg"
     assert (url.username, url.host, url.port, url.database) == ("u", "db", 5432, "d")
     assert url.password == "p@ss:word/1"
+
+
+def test_cors_localhost_tout_port_en_local(monkeypatch: pytest.MonkeyPatch) -> None:
+    for key, value in BASE_ENV.items():
+        monkeypatch.setenv(key, value)
+    assert Settings().cors_origin_regex is not None
+
+
+def test_cors_localhost_refuse_hors_local(monkeypatch: pytest.MonkeyPatch) -> None:
+    for key, value in BASE_ENV.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    assert Settings().cors_origin_regex is None
