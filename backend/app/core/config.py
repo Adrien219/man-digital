@@ -1,8 +1,10 @@
-﻿from functools import lru_cache
+from functools import lru_cache
 from typing import Literal
 
 from pydantic_settings import BaseSettings
 from sqlalchemy.engine import URL
+
+LOCAL_ORIGIN_REGEX = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
 
 
 class Settings(BaseSettings):
@@ -42,6 +44,13 @@ class Settings(BaseSettings):
     def cors_origins_list(self) -> list[str]:
         """Origines CORS autorisées (liste séparée par des virgules dans CORS_ORIGINS)."""
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def cors_origin_regex(self) -> str | None:
+        """En local, accepte localhost sur tout port (`flutter run -d chrome` en change)."""
+        if self.environment == "local":
+            return LOCAL_ORIGIN_REGEX
+        return None
 
 
 @lru_cache

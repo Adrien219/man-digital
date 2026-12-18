@@ -81,8 +81,8 @@ class AuthNotifier extends Notifier<AuthState> {
       return false;
     }
     state = state.copyWith(isLoading: true, clearError: true);
+    final Dio dio = ref.read(dioProvider);
     try {
-      final dio = ref.read(dioProvider);
       final loginResp = await dio.post<Map<String, dynamic>>(
         '/auth/login',
         data: <String, dynamic>{'phone_number': normalized, 'password': password},
@@ -107,7 +107,11 @@ class AuthNotifier extends Notifier<AuthState> {
       final detail = e.response?.data is Map
           ? (e.response?.data['detail']?.toString())
           : null;
-      state = state.copyWith(isLoading: false, errorMessage: detail ?? 'Connexion impossible.');
+      final String fallback = e.response == null
+          ? 'Serveur injoignable (${dio.options.baseUrl}). '
+              "Vérifiez que l'API est démarrée."
+          : 'Connexion impossible.';
+      state = state.copyWith(isLoading: false, errorMessage: detail ?? fallback);
       return false;
     } catch (_) {
       state = state.copyWith(isLoading: false, errorMessage: 'Connexion impossible.');
