@@ -1165,5 +1165,258 @@
     }
   },
   "departmentArchiveMessage": "Le département sera archivé. Il reste consultable et peut être restauré.",
-  "treasuryDirectionLabelShort": "Sens"
+  "treasuryDirectionLabelShort": "Sens",
+  "auditEntityUser": "Compte",
+  "@auditEntityUser": {
+    "description": "Journal d'audit serveur."
+  },
+  "auditEntityMembership": "Affectation",
+  "@auditEntityMembership": {
+    "description": "Journal d'audit serveur."
+  },
+  "auditActionPasswordChange": "Mot de passe changé",
+  "@auditActionPasswordChange": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditFilterAll": "Tout",
+  "@adminAuditFilterAll": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditBy": "Par {author} · {date}",
+  "@adminAuditBy": {
+    "description": "Journal d'audit serveur.",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adminAuditSystemAuthor": "Système",
+  "@adminAuditSystemAuthor": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditLoadMore": "Afficher plus",
+  "@adminAuditLoadMore": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditCount": "{shown} sur {total} entrées",
+  "@adminAuditCount": {
+    "description": "Journal d'audit serveur.",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adminAuditNoDetail": "Aucun champ modifié à afficher.",
+  "@adminAuditNoDetail": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditFieldsTitle": "Champs modifiés",
+  "@adminAuditFieldsTitle": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditEmptyValue": "(vide)",
+  "@adminAuditEmptyValue": {
+    "description": "Journal d'audit serveur."
+  },
+  "adminAuditYes": "Oui",
+  "@adminAuditYes": {
+    "description": "Valeur booléenne du journal d'audit."
+  },
+  "adminAuditNo": "Non",
+  "@adminAuditNo": {
+    "description": "Valeur booléenne du journal d'audit."
+  },
+  "navHome": "Accueil",
+  "@navHome": {
+    "description": "Onglet de la barre de navigation."
+  },
+  "navDirectory": "Annuaire",
+  "@navDirectory": {
+    "description": "Onglet de la barre de navigation."
+  },
+  "navDepartments": "Départements",
+  "@navDepartments": {
+    "description": "Onglet de la barre de navigation."
+  },
+  "navGiving": "Dons",
+  "@navGiving": {
+    "description": "Onglet de la barre de navigation."
+  },
+  "navProfile": "Profil",
+  "@navProfile": {
+    "description": "Onglet de la barre de navigation."
+  },
+  "homeGreetingMorning": "Bonjour",
+  "@homeGreetingMorning": {
+    "description": "Salutation affichée le matin et l'après-midi."
+  },
+  "homeGreetingEvening": "Bonsoir",
+  "@homeGreetingEvening": {
+    "description": "Salutation affichée le soir."
+  },
+  "homeHighlightsSection": "À la une",
+  "@homeHighlightsSection": {
+    "description": "Titre du carrousel de l'accueil."
+  },
+  "homeSpacesSection": "Mes espaces",
+  "@homeSpacesSection": {
+    "description": "Titre des raccourcis de l'accueil."
+  },
+  "carouselSundayTitle": "Culte dominical",
+  "@carouselSundayTitle": {
+    "description": "Diapositive du carrousel."
+  },
+  "carouselSundayBody": "Chaque dimanche, toute la famille du Chandelier se rassemble pour adorer.",
+  "@carouselSundayBody": {
+    "description": "Diapositive du carrousel."
+  },
+  "carouselDevotionTitle": "Dévotions de l'aube",
+  "@carouselDevotionTitle": {
+    "description": "Diapositive du carrousel."
+  },
+  "carouselDevotionBody": "Du mardi au vendredi, de 6 h à 8 h : commencez la journée dans la prière.",
+  "@carouselDevotionBody": {
+    "description": "Diapositive du carrousel."
+  },
+  "carouselGiveTitle": "Semer avec joie",
+  "@carouselGiveTitle": {
+    "description": "Diapositive du carrousel."
+  },
+  "carouselGiveBody": "Dîmes et offrandes en quelques gestes, même sans connexion.",
+  "@carouselGiveBody": {
+    "description": "Diapositive du carrousel."
+  },
+  "carouselGiveAction": "Donner maintenant",
+  "@carouselGiveAction": {
+    "description": "Bouton d'une diapositive du carrousel."
+  },
+  "carouselServeTitle": "Servir ensemble",
+  "@carouselServeTitle": {
+    "description": "Diapositive du carrousel."
+  },
+  "carouselServeBody": "Découvrez les départements et trouvez votre place dans le service.",
+  "@carouselServeBody": {
+    "description": "Diapositive du carrousel."
+  },
+  "carouselServeAction": "Voir les départements",
+  "@carouselServeAction": {
+    "description": "Bouton d'une diapositive du carrousel."
+  },
+  "carouselJoinTitle": "Votre espace membre",
+  "@carouselJoinTitle": {
+    "description": "Diapositive du carrousel (visiteur non connecté)."
+  },
+  "carouselJoinBody": "Connectez-vous pour retrouver vos dons, vos départements et les annonces.",
+  "@carouselJoinBody": {
+    "description": "Diapositive du carrousel (visiteur non connecté)."
+  },
+  "carouselJoinAction": "Se connecter",
+  "@carouselJoinAction": {
+    "description": "Bouton d'une diapositive du carrousel."
+  },
+  "notificationsTitle": "Notifications",
+  "@notificationsTitle": {
+    "description": "Titre du centre de notifications."
+  },
+  "notificationsEmpty": "Aucune notification pour le moment.",
+  "@notificationsEmpty": {
+    "description": "Centre de notifications vide."
+  },
+  "notificationsMarkAllRead": "Tout marquer comme lu",
+  "@notificationsMarkAllRead": {
+    "description": "Action du centre de notifications."
+  },
+  "notificationsClear": "Tout effacer",
+  "@notificationsClear": {
+    "description": "Action du centre de notifications."
+  },
+  "notificationsWelcomeTitle": "Bienvenue !",
+  "@notificationsWelcomeTitle": {
+    "description": "Notification après connexion."
+  },
+  "notificationsWelcomeBody": "Vous êtes connecté en tant que {role}.",
+  "@notificationsWelcomeBody": {
+    "description": "Notification après connexion.",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsOfflineTitle": "Hors connexion",
+  "@notificationsOfflineTitle": {
+    "description": "Notification quand le serveur est injoignable."
+  },
+  "notificationsOfflineBody": "Vos modifications restent sur l'appareil et partiront dès le retour du réseau.",
+  "@notificationsOfflineBody": {
+    "description": "Notification quand le serveur est injoignable."
+  },
+  "notificationsBackOnlineTitle": "Connexion rétablie",
+  "@notificationsBackOnlineTitle": {
+    "description": "Notification au retour du réseau."
+  },
+  "notificationsBackOnlineBody": "Vos données sont de nouveau synchronisées.",
+  "@notificationsBackOnlineBody": {
+    "description": "Notification au retour du réseau."
+  },
+  "notificationsRejectedTitle": "Modifications refusées",
+  "@notificationsRejectedTitle": {
+    "description": "Notification quand le serveur refuse des écritures."
+  },
+  "notificationsRejectedBody": "{count, plural, =1{1 modification a été refusée par le serveur.} other{{count} modifications ont été refusées par le serveur.}} Consultez l'accueil pour la corriger.",
+  "@notificationsRejectedBody": {
+    "description": "Notification quand le serveur refuse des écritures.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsJustNow": "À l'instant",
+  "@notificationsJustNow": {
+    "description": "Date relative d'une notification."
+  },
+  "notificationsMinutesAgo": "Il y a {count} min",
+  "@notificationsMinutesAgo": {
+    "description": "Date relative d'une notification.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsHoursAgo": "Il y a {count} h",
+  "@notificationsHoursAgo": {
+    "description": "Date relative d'une notification.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsDaysAgo": "Il y a {count} j",
+  "@notificationsDaysAgo": {
+    "description": "Date relative d'une notification.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsOpen": "Ouvrir les notifications",
+  "@notificationsOpen": {
+    "description": "Infobulle de la cloche."
+  },
+  "notificationsDismiss": "Fermer",
+  "@notificationsDismiss": {
+    "description": "Fermer le bandeau de notification."
+  }
 }

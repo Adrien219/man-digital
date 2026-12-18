@@ -21,6 +21,7 @@ dependencies:
   share_plus: ^13.3.1
   printing: ^5.15.1
   pdf: ^3.13.1
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -35,13 +36,26 @@ flutter:
   assets:
     - assets/images/
 
-  # Police embarquée : affichage et impression PDF sans réseau, accents compris.
+  # Polices embarquées : affichage et impression PDF sans réseau, accents compris.
+  # Roboto reste la police des reçus et rapports PDF.
   fonts:
     - family: Roboto
       fonts:
         - asset: assets/fonts/Roboto-Regular.ttf
         - asset: assets/fonts/Roboto-Bold.ttf
           weight: 700
+    # Texte courant de l'interface : sans-serif moderne et très lisible (licence OFL).
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Regular.ttf
+        - asset: assets/fonts/Manrope-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Manrope-ExtraBold.ttf
+          weight: 800
     # Titres : serif élégante, accordée à la charte noir et or (licence OFL).
     - family: PlayfairDisplay
       fonts:

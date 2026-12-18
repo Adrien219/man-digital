@@ -8,6 +8,7 @@ class AdminUserCreate(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     role: str
     is_active: bool = True
+    member_id: uuid.UUID | None = None
 
 
 class AdminUserUpdate(BaseModel):

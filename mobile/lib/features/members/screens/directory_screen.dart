@@ -10,6 +10,7 @@ import 'package:man_digital/features/members/models/member_model.dart';
 import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/features/members/widgets/member_labels.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 class DirectoryScreen extends ConsumerStatefulWidget {
   const DirectoryScreen({super.key, this.initialStatus});
@@ -152,11 +153,9 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
             child: async.hasError
                 ? Center(child: Text(l10n.financeGenericError))
                 : members.isEmpty
-                    ? Center(
-                        child: async.isLoading
-                            ? const CircularProgressIndicator()
-                            : Text(l10n.memberEmptyList),
-                      )
+                    ? async.isLoading
+                        ? const SkeletonList()
+                        : Center(child: Text(l10n.memberEmptyList))
                     : ListView.separated(
                         padding: const EdgeInsets.only(top: 8, bottom: 96),
                         itemCount: members.length,

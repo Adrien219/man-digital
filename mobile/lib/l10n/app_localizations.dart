@@ -77,8 +77,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,9 +85,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2247,6 +2244,324 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Sens'**
   String get treasuryDirectionLabelShort;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get auditEntityUser;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affectation'**
+  String get auditEntityMembership;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe changé'**
+  String get auditActionPasswordChange;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout'**
+  String get adminAuditFilterAll;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par {author} · {date}'**
+  String adminAuditBy(String author, String date);
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Système'**
+  String get adminAuditSystemAuthor;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher plus'**
+  String get adminAuditLoadMore;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'{shown} sur {total} entrées'**
+  String adminAuditCount(int shown, int total);
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun champ modifié à afficher.'**
+  String get adminAuditNoDetail;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Champs modifiés'**
+  String get adminAuditFieldsTitle;
+
+  /// Journal d'audit serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'(vide)'**
+  String get adminAuditEmptyValue;
+
+  /// Valeur booléenne du journal d'audit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui'**
+  String get adminAuditYes;
+
+  /// Valeur booléenne du journal d'audit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non'**
+  String get adminAuditNo;
+
+  /// Onglet de la barre de navigation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get navHome;
+
+  /// Onglet de la barre de navigation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuaire'**
+  String get navDirectory;
+
+  /// Onglet de la barre de navigation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Départements'**
+  String get navDepartments;
+
+  /// Onglet de la barre de navigation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dons'**
+  String get navGiving;
+
+  /// Onglet de la barre de navigation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil'**
+  String get navProfile;
+
+  /// Salutation affichée le matin et l'après-midi.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour'**
+  String get homeGreetingMorning;
+
+  /// Salutation affichée le soir.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonsoir'**
+  String get homeGreetingEvening;
+
+  /// Titre du carrousel de l'accueil.
+  ///
+  /// In fr, this message translates to:
+  /// **'À la une'**
+  String get homeHighlightsSection;
+
+  /// Titre des raccourcis de l'accueil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes espaces'**
+  String get homeSpacesSection;
+
+  /// Diapositive du carrousel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Culte dominical'**
+  String get carouselSundayTitle;
+
+  /// Diapositive du carrousel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque dimanche, toute la famille du Chandelier se rassemble pour adorer.'**
+  String get carouselSundayBody;
+
+  /// Diapositive du carrousel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dévotions de l\'aube'**
+  String get carouselDevotionTitle;
+
+  /// Diapositive du carrousel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Du mardi au vendredi, de 6 h à 8 h : commencez la journée dans la prière.'**
+  String get carouselDevotionBody;
+
+  /// Diapositive du carrousel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Semer avec joie'**
+  String get carouselGiveTitle;
+
+  /// Diapositive du carrousel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dîmes et offrandes en quelques gestes, même sans connexion.'**
+  String get carouselGiveBody;
+
+  /// Bouton d'une diapositive du carrousel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donner maintenant'**
+  String get carouselGiveAction;
+
+  /// Diapositive du carrousel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Servir ensemble'**
+  String get carouselServeTitle;
+
+  /// Diapositive du carrousel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Découvrez les départements et trouvez votre place dans le service.'**
+  String get carouselServeBody;
+
+  /// Bouton d'une diapositive du carrousel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les départements'**
+  String get carouselServeAction;
+
+  /// Diapositive du carrousel (visiteur non connecté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre espace membre'**
+  String get carouselJoinTitle;
+
+  /// Diapositive du carrousel (visiteur non connecté).
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour retrouver vos dons, vos départements et les annonces.'**
+  String get carouselJoinBody;
+
+  /// Bouton d'une diapositive du carrousel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get carouselJoinAction;
+
+  /// Titre du centre de notifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// Centre de notifications vide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune notification pour le moment.'**
+  String get notificationsEmpty;
+
+  /// Action du centre de notifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout marquer comme lu'**
+  String get notificationsMarkAllRead;
+
+  /// Action du centre de notifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout effacer'**
+  String get notificationsClear;
+
+  /// Notification après connexion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue !'**
+  String get notificationsWelcomeTitle;
+
+  /// Notification après connexion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous êtes connecté en tant que {role}.'**
+  String notificationsWelcomeBody(String role);
+
+  /// Notification quand le serveur est injoignable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors connexion'**
+  String get notificationsOfflineTitle;
+
+  /// Notification quand le serveur est injoignable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos modifications restent sur l\'appareil et partiront dès le retour du réseau.'**
+  String get notificationsOfflineBody;
+
+  /// Notification au retour du réseau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion rétablie'**
+  String get notificationsBackOnlineTitle;
+
+  /// Notification au retour du réseau.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos données sont de nouveau synchronisées.'**
+  String get notificationsBackOnlineBody;
+
+  /// Notification quand le serveur refuse des écritures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifications refusées'**
+  String get notificationsRejectedTitle;
+
+  /// Notification quand le serveur refuse des écritures.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 modification a été refusée par le serveur.} other{{count} modifications ont été refusées par le serveur.}} Consultez l\'accueil pour la corriger.'**
+  String notificationsRejectedBody(int count);
+
+  /// Date relative d'une notification.
+  ///
+  /// In fr, this message translates to:
+  /// **'À l\'instant'**
+  String get notificationsJustNow;
+
+  /// Date relative d'une notification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {count} min'**
+  String notificationsMinutesAgo(int count);
+
+  /// Date relative d'une notification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {count} h'**
+  String notificationsHoursAgo(int count);
+
+  /// Date relative d'une notification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il y a {count} j'**
+  String notificationsDaysAgo(int count);
+
+  /// Infobulle de la cloche.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir les notifications'**
+  String get notificationsOpen;
+
+  /// Fermer le bandeau de notification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get notificationsDismiss;
 }
 
 class _AppLocalizationsDelegate

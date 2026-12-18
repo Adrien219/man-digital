@@ -139,3 +139,59 @@ def test_changer_son_mot_de_passe_sans_connexion(db_client: TestClient) -> None:
         json={"current_password": "x", "new_password": "nouveau-secret"},
     )
     assert r.status_code == 401
+
+
+def test_creer_un_compte_lie_a_une_fiche_membre(
+    db_client: TestClient, db_session: Session, add_user: AddUser, login: Login
+) -> None:
+    admin = add_user(UserRole.SUPER_ADMIN)
+    member = Member(first_name="Nouveau", last_name="Compte", status="converti")
+    db_session.add(member)
+    db_session.commit()
+    login(admin)
+    payload = {
+        "phone_number": "+243820000077",
+        "password": "secret123",
+        "role": "secretary",
+        "member_id": str(member.id),
+    }
+    r = db_client.post("/api/v1/admin/users", json=payload)
+    assert r.status_code == 201
+    assert r.json()["member_id"] == str(member.id)
+
+    # Une fiche membre ne peut porter qu'un seul compte.
+    r = db_client.post("/api/v1/admin/users", json={**payload, "phone_number": "+243820000078"})
+    assert r.status_code == 409
+    r = db_client.post(
+        "/api/v1/admin/users",
+        json={**payload, "phone_number": "+243820000079", "member_id": str(uuid.uuid4())},
+    )
+    assert r.status_code == 404
+
+
+def test_journal_d_audit_filtre_et_auteur(
+    db_client: TestClient, add_user: AddUser, login: Login
+) -> None:
+    admin = add_user(UserRole.SUPER_ADMIN)
+    login(admin)
+    r = db_client.post(
+        "/api/v1/admin/users",
+        json={"phone_number": "+243820000066", "password": "secret123", "role": "member"},
+    )
+    assert r.status_code == 201
+
+    r = db_client.get("/api/v1/admin/audit-logs", params={"table_name": "users"})
+    assert r.status_code == 200
+    items = r.json()["items"]
+    assert items and all(item["table_name"] == "users" for item in items)
+    assert items[0]["user_phone_number"] == admin.phone_number
+
+    r = db_client.get("/api/v1/admin/audit-logs", params={"table_name": "families"})
+    assert r.json()["total"] == 0
+
+
+def test_journal_d_audit_refuse_aux_non_administrateurs(
+    db_client: TestClient, add_user: AddUser, login: Login
+) -> None:
+    login(add_user(UserRole.SECRETARY))
+    assert db_client.get("/api/v1/admin/audit-logs").status_code == 403

@@ -12,6 +12,7 @@ import 'package:man_digital/features/finance/widgets/finance_labels.dart';
 import 'package:man_digital/features/members/models/member_model.dart';
 import 'package:man_digital/features/members/widgets/member_picker.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/skeleton.dart';
 
 /// Saisie d'un don, ou correction de [donationId] par la trésorerie.
 class DonationFormScreen extends ConsumerStatefulWidget {
@@ -154,7 +155,7 @@ class _DonationFormScreenState extends ConsumerState<DonationFormScreen> {
           appBar: AppBar(title: Text(title)),
           body: Center(
             child: donations.isLoading
-                ? const CircularProgressIndicator()
+                ? const GoldLoader()
                 : Text(l10n.recordNotFound),
           ),
         );
