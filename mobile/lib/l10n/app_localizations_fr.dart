@@ -1403,4 +1403,550 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notificationsDismiss => 'Fermer';
+
+  @override
+  String get accTitle => 'Comptabilité';
+
+  @override
+  String get accAccountsTitle => 'Caisses et comptes';
+
+  @override
+  String get accAccountLabel => 'Caisse';
+
+  @override
+  String get accCategoryLabel => 'Rubrique';
+
+  @override
+  String get accRequiredField => 'Champ obligatoire';
+
+  @override
+  String get accInvalidAmount => 'Montant invalide';
+
+  @override
+  String get accOperationDate => 'Date de l\'opération';
+
+  @override
+  String get accNotesLabel => 'Remarques';
+
+  @override
+  String get accStatusLabel => 'Statut';
+
+  @override
+  String get accEmptyList => 'Aucun élément pour le moment.';
+
+  @override
+  String get accSavedNotice => 'Enregistré.';
+
+  @override
+  String get accQueuedNotice =>
+      'Pas de réseau : enregistré sur l\'appareil, envoi automatique au retour du réseau.';
+
+  @override
+  String get accOfflineActionError =>
+      'Cette action demande une connexion au serveur.';
+
+  @override
+  String accCachedNotice(String date) {
+    return 'Hors ligne : données du $date';
+  }
+
+  @override
+  String accOutboxTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count envois en attente',
+      one: '1 envoi en attente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accOutboxSend => 'Envoyer maintenant';
+
+  @override
+  String accOutboxSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments envoyés.',
+      one: '1 élément envoyé.',
+      zero: 'Rien n\'a pu être envoyé.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accOutboxDiscard => 'Écarter';
+
+  @override
+  String accOutboxOperationLabel(String description) {
+    return 'Opération : $description';
+  }
+
+  @override
+  String accOutboxExpenseLabel(String description) {
+    return 'Demande de dépense : $description';
+  }
+
+  @override
+  String accOutboxSheetLabel(String date, String label) {
+    return 'Bordereau $label du $date';
+  }
+
+  @override
+  String get accNewOperation => 'Nouvelle opération';
+
+  @override
+  String get accJournalTitle => 'Journal des opérations';
+
+  @override
+  String get accIsReversal => 'Contre-écriture d\'une opération antérieure.';
+
+  @override
+  String get accReverseTitle => 'Contre-écriture';
+
+  @override
+  String get accReverseHint =>
+      'Une opération inverse annule celle-ci dans le mois en cours. L\'originale reste visible.';
+
+  @override
+  String get accReverseReason => 'Motif de la correction';
+
+  @override
+  String get accReverseAction => 'Contre-écriture';
+
+  @override
+  String get accTransferTitle => 'Transfert ou change';
+
+  @override
+  String get accTransferHint =>
+      'Entre deux caisses de même devise : transfert. Entre USD et CDF : change au taux indiqué ou au taux du jour enregistré.';
+
+  @override
+  String get accTransferFrom => 'Caisse de départ';
+
+  @override
+  String get accTransferTo => 'Caisse d\'arrivée';
+
+  @override
+  String get accRatesTitle => 'Taux de change';
+
+  @override
+  String get accRatesHint =>
+      'Nombre de francs congolais pour 1 dollar. Le dernier taux enregistré s\'applique jusqu\'au suivant.';
+
+  @override
+  String get accNewRate => 'Taux du jour';
+
+  @override
+  String get accRateLabel => 'Taux (CDF pour 1 USD)';
+
+  @override
+  String get accRateOptionalHint =>
+      'Laisser vide pour utiliser le taux du jour enregistré';
+
+  @override
+  String get accRateSource => 'Source (marché, banque…)';
+
+  @override
+  String accRateValue(String value) {
+    return '1 USD = $value CDF';
+  }
+
+  @override
+  String get accNoRate => 'Aucun taux enregistré pour ce mois';
+
+  @override
+  String get accSheetsTitle => 'Bordereaux de comptage';
+
+  @override
+  String get accSheetsHint =>
+      'Les offrandes d\'un culte sont comptées par deux personnes. Un écart entre les deux comptages est signalé et doit être expliqué.';
+
+  @override
+  String get accNewSheet => 'Nouveau bordereau';
+
+  @override
+  String get accServiceLabel => 'Culte';
+
+  @override
+  String get accServiceLabelHint => 'Ex. Culte dominical LUMIÈRE 42';
+
+  @override
+  String get accServiceDate => 'Date du culte';
+
+  @override
+  String get accBilletageTitle => 'Billetage';
+
+  @override
+  String accBillLabel(String face) {
+    return 'Billets de $face';
+  }
+
+  @override
+  String accCountTotal(String total) {
+    return 'Total compté : $total';
+  }
+
+  @override
+  String get accAllocationTitle => 'Ventilation par rubrique';
+
+  @override
+  String get accAddLine => 'Ajouter une rubrique';
+
+  @override
+  String get accAllocationOk => 'La ventilation correspond au billetage.';
+
+  @override
+  String accAllocationGap(String amount) {
+    return 'Reste à ventiler : $amount';
+  }
+
+  @override
+  String get accAllocationMismatch =>
+      'La ventilation doit être égale au total du billetage.';
+
+  @override
+  String get accSaveFirstCount => 'Enregistrer le premier comptage';
+
+  @override
+  String get accFirstCount => 'Premier comptage';
+
+  @override
+  String get accSecondCount => 'Second comptage';
+
+  @override
+  String get accSecondCountHint =>
+      'Recomptez sans regarder le premier comptage, puis saisissez votre billetage.';
+
+  @override
+  String get accSaveSecondCount => 'Enregistrer le second comptage';
+
+  @override
+  String get accGapLabel => 'Écart';
+
+  @override
+  String accGapShort(String amount) {
+    return 'Écart $amount';
+  }
+
+  @override
+  String get accGapComment => 'Explication de l\'écart';
+
+  @override
+  String get accPostSheet => 'Comptabiliser';
+
+  @override
+  String get accSheetStatusWaiting => 'En attente du second comptage';
+
+  @override
+  String get accSheetStatusMatching => 'Comptages concordants';
+
+  @override
+  String get accSheetStatusGap => 'Écart entre les comptages';
+
+  @override
+  String get accSheetStatusPosted => 'Comptabilisé';
+
+  @override
+  String get accExpensesTitle => 'Demandes de dépense';
+
+  @override
+  String get accExpensesHint =>
+      'Le demandeur soumet, le pasteur approuve, le trésorier paie depuis une caisse.';
+
+  @override
+  String get accNewExpense => 'Nouvelle demande';
+
+  @override
+  String get accExpenseReason => 'Objet de la dépense';
+
+  @override
+  String get accSubmitExpense => 'Soumettre la demande';
+
+  @override
+  String get accRequestedOn => 'Demandée le';
+
+  @override
+  String get accDecisionComment => 'Commentaire';
+
+  @override
+  String get accApprove => 'Approuver';
+
+  @override
+  String get accReject => 'Refuser';
+
+  @override
+  String get accPay => 'Payer depuis cette caisse';
+
+  @override
+  String get accCancelExpense => 'Annuler la demande';
+
+  @override
+  String get accExpenseStatusSubmitted => 'En attente d\'approbation';
+
+  @override
+  String get accExpenseStatusApproved => 'Approuvée, à payer';
+
+  @override
+  String get accExpenseStatusRejected => 'Refusée';
+
+  @override
+  String get accExpenseStatusPaid => 'Payée';
+
+  @override
+  String get accExpenseStatusCancelled => 'Annulée';
+
+  @override
+  String get accAttachmentsTitle => 'Justificatifs';
+
+  @override
+  String get accAttachmentAdd => 'Ajouter';
+
+  @override
+  String get accAttachmentAdded => 'Justificatif ajouté.';
+
+  @override
+  String get accAttachmentsEmpty => 'Aucun justificatif (photo ou PDF).';
+
+  @override
+  String get accClosingTitle => 'Clôtures mensuelles';
+
+  @override
+  String get accClosingHint =>
+      'Un mois clôturé ne se modifie plus : toute correction passe par une contre-écriture dans un mois ouvert.';
+
+  @override
+  String get accCloseAction => 'Clôturer le mois';
+
+  @override
+  String accCloseTitle(String month) {
+    return 'Clôturer $month ?';
+  }
+
+  @override
+  String get accCloseWarning =>
+      'Les opérations de ce mois ne pourront plus être modifiées ni supprimées.';
+
+  @override
+  String accClosedOn(String date) {
+    return 'Clôturé le $date';
+  }
+
+  @override
+  String get accNoClosedMonth => 'Aucun mois clôturé.';
+
+  @override
+  String get accPreviousMonth => 'Mois précédent';
+
+  @override
+  String get accNextMonth => 'Mois suivant';
+
+  @override
+  String get accPreviousYear => 'Année précédente';
+
+  @override
+  String get accNextYear => 'Année suivante';
+
+  @override
+  String get accReportTitle => 'Rapport mensuel';
+
+  @override
+  String accReportDocumentTitle(String month) {
+    return 'Rapport financier de $month';
+  }
+
+  @override
+  String get accMonthClosed => 'Mois clôturé';
+
+  @override
+  String get accMonthOpen => 'Mois ouvert (provisoire)';
+
+  @override
+  String get accThisMonth => 'Ce mois';
+
+  @override
+  String get accVariation => 'Variation';
+
+  @override
+  String get accTotalIncome => 'Total des recettes';
+
+  @override
+  String get accTotalExpenses => 'Total des dépenses';
+
+  @override
+  String get accResult => 'Résultat du mois';
+
+  @override
+  String get accPreviousResult => 'Résultat du mois précédent';
+
+  @override
+  String accIncomeOf(String currency) {
+    return 'Recettes $currency';
+  }
+
+  @override
+  String accExpensesOf(String currency) {
+    return 'Dépenses $currency';
+  }
+
+  @override
+  String get accOpening => 'Solde initial';
+
+  @override
+  String get accClosing => 'Solde final';
+
+  @override
+  String get accConsolidatedTitle => 'Total consolidé en USD';
+
+  @override
+  String get accCashTotal => 'Trésorerie totale';
+
+  @override
+  String get accSheetsCount => 'Bordereaux du mois';
+
+  @override
+  String get accPendingExpenses => 'Demandes de dépense en cours';
+
+  @override
+  String get accUnassignedOperations => 'Opérations anciennes sans caisse';
+
+  @override
+  String get accGapsTitle => 'Écarts de comptage';
+
+  @override
+  String get accStatementsTitle => 'Relevés Mobile Money';
+
+  @override
+  String get accStatementsHint =>
+      'Comparez le relevé de l\'opérateur avec les dons de l\'application. Le rapprochement ne confirme jamais un don : seule la confirmation de l\'opérateur le fait.';
+
+  @override
+  String get accNewStatement => 'Nouveau relevé';
+
+  @override
+  String get accPeriodStart => 'Début de période';
+
+  @override
+  String get accPeriodEnd => 'Fin de période';
+
+  @override
+  String get accStatementPaste => 'Lignes du relevé';
+
+  @override
+  String get accStatementFormat =>
+      'Une ligne par paiement : référence;date;montant;frais (copiez depuis le relevé ou un tableur).';
+
+  @override
+  String accStatementPreview(int count, String fees, String total) {
+    return '$count lignes lues · total $total · frais $fees';
+  }
+
+  @override
+  String accStatementRejected(String lines) {
+    return 'Lignes illisibles : $lines';
+  }
+
+  @override
+  String get accStatementIncomplete =>
+      'Choisissez une caisse Mobile Money et collez au moins une ligne.';
+
+  @override
+  String accLinesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes',
+      one: '1 ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accReconciliationTitle => 'Rapprochement';
+
+  @override
+  String get accReconciled => 'Relevé et application concordent.';
+
+  @override
+  String get accNotReconciled => 'Des différences sont à vérifier.';
+
+  @override
+  String get accReconcileNoConfirm =>
+      'Aucun don n\'est confirmé par cet écran.';
+
+  @override
+  String get accStatementTotal => 'Total du relevé';
+
+  @override
+  String get accAppTotal => 'Dons confirmés dans l\'application';
+
+  @override
+  String get accFeesTotal => 'Frais de l\'opérateur';
+
+  @override
+  String get accMatched => 'Concordants';
+
+  @override
+  String get accAmountMismatch => 'Montants différents';
+
+  @override
+  String accAppAmount(String amount) {
+    return 'Montant dans l\'application : $amount';
+  }
+
+  @override
+  String get accStatementOnly => 'Sur le relevé seulement';
+
+  @override
+  String get accAppOnly => 'Dans l\'application seulement';
+
+  @override
+  String get accRecordFees => 'Enregistrer les frais en dépense';
+
+  @override
+  String get accFeesRecorded => 'Frais enregistrés en dépense.';
+
+  @override
+  String get accAttestationTitle => 'Attestation annuelle';
+
+  @override
+  String accAttestationDocumentTitle(int year) {
+    return 'Attestation de dons $year';
+  }
+
+  @override
+  String accAttestationIntro(String name, int year) {
+    return 'Nous attestons que $name a fait les dons suivants au cours de l\'année $year.';
+  }
+
+  @override
+  String get accAttestationMember => 'Membre';
+
+  @override
+  String get accAttestationNoMember =>
+      'Votre compte n\'est relié à aucune fiche membre.';
+
+  @override
+  String get accAttestationNumber => 'Numéro';
+
+  @override
+  String accAttestationTotal(String currency) {
+    return 'Total des dons ($currency)';
+  }
+
+  @override
+  String accAttestationTithes(String currency) {
+    return 'Dont dîmes ($currency)';
+  }
+
+  @override
+  String get accDonationType => 'Type';
+
+  @override
+  String get accDonationTypeSpecial => 'Don spécial';
+
+  @override
+  String get accReceiptNumber => 'N° de reçu';
 }

@@ -1418,5 +1418,753 @@
   "notificationsDismiss": "Fermer",
   "@notificationsDismiss": {
     "description": "Fermer le bandeau de notification."
+  },
+  "accTitle": "Comptabilité",
+  "@accTitle": {
+    "description": "Comptabilité"
+  },
+  "accAccountsTitle": "Caisses et comptes",
+  "@accAccountsTitle": {
+    "description": "Comptabilité"
+  },
+  "accAccountLabel": "Caisse",
+  "@accAccountLabel": {
+    "description": "Comptabilité"
+  },
+  "accCategoryLabel": "Rubrique",
+  "@accCategoryLabel": {
+    "description": "Comptabilité"
+  },
+  "accRequiredField": "Champ obligatoire",
+  "@accRequiredField": {
+    "description": "Comptabilité"
+  },
+  "accInvalidAmount": "Montant invalide",
+  "@accInvalidAmount": {
+    "description": "Comptabilité"
+  },
+  "accOperationDate": "Date de l'opération",
+  "@accOperationDate": {
+    "description": "Comptabilité"
+  },
+  "accNotesLabel": "Remarques",
+  "@accNotesLabel": {
+    "description": "Comptabilité"
+  },
+  "accStatusLabel": "Statut",
+  "@accStatusLabel": {
+    "description": "Comptabilité"
+  },
+  "accEmptyList": "Aucun élément pour le moment.",
+  "@accEmptyList": {
+    "description": "Comptabilité"
+  },
+  "accSavedNotice": "Enregistré.",
+  "@accSavedNotice": {
+    "description": "Comptabilité"
+  },
+  "accQueuedNotice": "Pas de réseau : enregistré sur l'appareil, envoi automatique au retour du réseau.",
+  "@accQueuedNotice": {
+    "description": "Comptabilité"
+  },
+  "accOfflineActionError": "Cette action demande une connexion au serveur.",
+  "@accOfflineActionError": {
+    "description": "Comptabilité"
+  },
+  "accCachedNotice": "Hors ligne : données du {date}",
+  "@accCachedNotice": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accOutboxTitle": "{count, plural, =1{1 envoi en attente} other{{count} envois en attente}}",
+  "@accOutboxTitle": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accOutboxSend": "Envoyer maintenant",
+  "@accOutboxSend": {
+    "description": "Comptabilité"
+  },
+  "accOutboxSent": "{count, plural, =0{Rien n'a pu être envoyé.} =1{1 élément envoyé.} other{{count} éléments envoyés.}}",
+  "@accOutboxSent": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accOutboxDiscard": "Écarter",
+  "@accOutboxDiscard": {
+    "description": "Comptabilité"
+  },
+  "accOutboxOperationLabel": "Opération : {description}",
+  "@accOutboxOperationLabel": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "accOutboxExpenseLabel": "Demande de dépense : {description}",
+  "@accOutboxExpenseLabel": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "accOutboxSheetLabel": "Bordereau {label} du {date}",
+  "@accOutboxSheetLabel": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "accNewOperation": "Nouvelle opération",
+  "@accNewOperation": {
+    "description": "Comptabilité"
+  },
+  "accJournalTitle": "Journal des opérations",
+  "@accJournalTitle": {
+    "description": "Comptabilité"
+  },
+  "accIsReversal": "Contre-écriture d'une opération antérieure.",
+  "@accIsReversal": {
+    "description": "Comptabilité"
+  },
+  "accReverseTitle": "Contre-écriture",
+  "@accReverseTitle": {
+    "description": "Comptabilité"
+  },
+  "accReverseHint": "Une opération inverse annule celle-ci dans le mois en cours. L'originale reste visible.",
+  "@accReverseHint": {
+    "description": "Comptabilité"
+  },
+  "accReverseReason": "Motif de la correction",
+  "@accReverseReason": {
+    "description": "Comptabilité"
+  },
+  "accReverseAction": "Contre-écriture",
+  "@accReverseAction": {
+    "description": "Comptabilité"
+  },
+  "accTransferTitle": "Transfert ou change",
+  "@accTransferTitle": {
+    "description": "Comptabilité"
+  },
+  "accTransferHint": "Entre deux caisses de même devise : transfert. Entre USD et CDF : change au taux indiqué ou au taux du jour enregistré.",
+  "@accTransferHint": {
+    "description": "Comptabilité"
+  },
+  "accTransferFrom": "Caisse de départ",
+  "@accTransferFrom": {
+    "description": "Comptabilité"
+  },
+  "accTransferTo": "Caisse d'arrivée",
+  "@accTransferTo": {
+    "description": "Comptabilité"
+  },
+  "accRatesTitle": "Taux de change",
+  "@accRatesTitle": {
+    "description": "Comptabilité"
+  },
+  "accRatesHint": "Nombre de francs congolais pour 1 dollar. Le dernier taux enregistré s'applique jusqu'au suivant.",
+  "@accRatesHint": {
+    "description": "Comptabilité"
+  },
+  "accNewRate": "Taux du jour",
+  "@accNewRate": {
+    "description": "Comptabilité"
+  },
+  "accRateLabel": "Taux (CDF pour 1 USD)",
+  "@accRateLabel": {
+    "description": "Comptabilité"
+  },
+  "accRateOptionalHint": "Laisser vide pour utiliser le taux du jour enregistré",
+  "@accRateOptionalHint": {
+    "description": "Comptabilité"
+  },
+  "accRateSource": "Source (marché, banque…)",
+  "@accRateSource": {
+    "description": "Comptabilité"
+  },
+  "accRateValue": "1 USD = {value} CDF",
+  "@accRateValue": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "accNoRate": "Aucun taux enregistré pour ce mois",
+  "@accNoRate": {
+    "description": "Comptabilité"
+  },
+  "accSheetsTitle": "Bordereaux de comptage",
+  "@accSheetsTitle": {
+    "description": "Comptabilité"
+  },
+  "accSheetsHint": "Les offrandes d'un culte sont comptées par deux personnes. Un écart entre les deux comptages est signalé et doit être expliqué.",
+  "@accSheetsHint": {
+    "description": "Comptabilité"
+  },
+  "accNewSheet": "Nouveau bordereau",
+  "@accNewSheet": {
+    "description": "Comptabilité"
+  },
+  "accServiceLabel": "Culte",
+  "@accServiceLabel": {
+    "description": "Comptabilité"
+  },
+  "accServiceLabelHint": "Ex. Culte dominical LUMIÈRE 42",
+  "@accServiceLabelHint": {
+    "description": "Comptabilité"
+  },
+  "accServiceDate": "Date du culte",
+  "@accServiceDate": {
+    "description": "Comptabilité"
+  },
+  "accBilletageTitle": "Billetage",
+  "@accBilletageTitle": {
+    "description": "Comptabilité"
+  },
+  "accBillLabel": "Billets de {face}",
+  "@accBillLabel": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "face": {
+        "type": "String"
+      }
+    }
+  },
+  "accCountTotal": "Total compté : {total}",
+  "@accCountTotal": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "accAllocationTitle": "Ventilation par rubrique",
+  "@accAllocationTitle": {
+    "description": "Comptabilité"
+  },
+  "accAddLine": "Ajouter une rubrique",
+  "@accAddLine": {
+    "description": "Comptabilité"
+  },
+  "accAllocationOk": "La ventilation correspond au billetage.",
+  "@accAllocationOk": {
+    "description": "Comptabilité"
+  },
+  "accAllocationGap": "Reste à ventiler : {amount}",
+  "@accAllocationGap": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accAllocationMismatch": "La ventilation doit être égale au total du billetage.",
+  "@accAllocationMismatch": {
+    "description": "Comptabilité"
+  },
+  "accSaveFirstCount": "Enregistrer le premier comptage",
+  "@accSaveFirstCount": {
+    "description": "Comptabilité"
+  },
+  "accFirstCount": "Premier comptage",
+  "@accFirstCount": {
+    "description": "Comptabilité"
+  },
+  "accSecondCount": "Second comptage",
+  "@accSecondCount": {
+    "description": "Comptabilité"
+  },
+  "accSecondCountHint": "Recomptez sans regarder le premier comptage, puis saisissez votre billetage.",
+  "@accSecondCountHint": {
+    "description": "Comptabilité"
+  },
+  "accSaveSecondCount": "Enregistrer le second comptage",
+  "@accSaveSecondCount": {
+    "description": "Comptabilité"
+  },
+  "accGapLabel": "Écart",
+  "@accGapLabel": {
+    "description": "Comptabilité"
+  },
+  "accGapShort": "Écart {amount}",
+  "@accGapShort": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accGapComment": "Explication de l'écart",
+  "@accGapComment": {
+    "description": "Comptabilité"
+  },
+  "accPostSheet": "Comptabiliser",
+  "@accPostSheet": {
+    "description": "Comptabilité"
+  },
+  "accSheetStatusWaiting": "En attente du second comptage",
+  "@accSheetStatusWaiting": {
+    "description": "Comptabilité"
+  },
+  "accSheetStatusMatching": "Comptages concordants",
+  "@accSheetStatusMatching": {
+    "description": "Comptabilité"
+  },
+  "accSheetStatusGap": "Écart entre les comptages",
+  "@accSheetStatusGap": {
+    "description": "Comptabilité"
+  },
+  "accSheetStatusPosted": "Comptabilisé",
+  "@accSheetStatusPosted": {
+    "description": "Comptabilité"
+  },
+  "accExpensesTitle": "Demandes de dépense",
+  "@accExpensesTitle": {
+    "description": "Comptabilité"
+  },
+  "accExpensesHint": "Le demandeur soumet, le pasteur approuve, le trésorier paie depuis une caisse.",
+  "@accExpensesHint": {
+    "description": "Comptabilité"
+  },
+  "accNewExpense": "Nouvelle demande",
+  "@accNewExpense": {
+    "description": "Comptabilité"
+  },
+  "accExpenseReason": "Objet de la dépense",
+  "@accExpenseReason": {
+    "description": "Comptabilité"
+  },
+  "accSubmitExpense": "Soumettre la demande",
+  "@accSubmitExpense": {
+    "description": "Comptabilité"
+  },
+  "accRequestedOn": "Demandée le",
+  "@accRequestedOn": {
+    "description": "Comptabilité"
+  },
+  "accDecisionComment": "Commentaire",
+  "@accDecisionComment": {
+    "description": "Comptabilité"
+  },
+  "accApprove": "Approuver",
+  "@accApprove": {
+    "description": "Comptabilité"
+  },
+  "accReject": "Refuser",
+  "@accReject": {
+    "description": "Comptabilité"
+  },
+  "accPay": "Payer depuis cette caisse",
+  "@accPay": {
+    "description": "Comptabilité"
+  },
+  "accCancelExpense": "Annuler la demande",
+  "@accCancelExpense": {
+    "description": "Comptabilité"
+  },
+  "accExpenseStatusSubmitted": "En attente d'approbation",
+  "@accExpenseStatusSubmitted": {
+    "description": "Comptabilité"
+  },
+  "accExpenseStatusApproved": "Approuvée, à payer",
+  "@accExpenseStatusApproved": {
+    "description": "Comptabilité"
+  },
+  "accExpenseStatusRejected": "Refusée",
+  "@accExpenseStatusRejected": {
+    "description": "Comptabilité"
+  },
+  "accExpenseStatusPaid": "Payée",
+  "@accExpenseStatusPaid": {
+    "description": "Comptabilité"
+  },
+  "accExpenseStatusCancelled": "Annulée",
+  "@accExpenseStatusCancelled": {
+    "description": "Comptabilité"
+  },
+  "accAttachmentsTitle": "Justificatifs",
+  "@accAttachmentsTitle": {
+    "description": "Comptabilité"
+  },
+  "accAttachmentAdd": "Ajouter",
+  "@accAttachmentAdd": {
+    "description": "Comptabilité"
+  },
+  "accAttachmentAdded": "Justificatif ajouté.",
+  "@accAttachmentAdded": {
+    "description": "Comptabilité"
+  },
+  "accAttachmentsEmpty": "Aucun justificatif (photo ou PDF).",
+  "@accAttachmentsEmpty": {
+    "description": "Comptabilité"
+  },
+  "accClosingTitle": "Clôtures mensuelles",
+  "@accClosingTitle": {
+    "description": "Comptabilité"
+  },
+  "accClosingHint": "Un mois clôturé ne se modifie plus : toute correction passe par une contre-écriture dans un mois ouvert.",
+  "@accClosingHint": {
+    "description": "Comptabilité"
+  },
+  "accCloseAction": "Clôturer le mois",
+  "@accCloseAction": {
+    "description": "Comptabilité"
+  },
+  "accCloseTitle": "Clôturer {month} ?",
+  "@accCloseTitle": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "accCloseWarning": "Les opérations de ce mois ne pourront plus être modifiées ni supprimées.",
+  "@accCloseWarning": {
+    "description": "Comptabilité"
+  },
+  "accClosedOn": "Clôturé le {date}",
+  "@accClosedOn": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accNoClosedMonth": "Aucun mois clôturé.",
+  "@accNoClosedMonth": {
+    "description": "Comptabilité"
+  },
+  "accPreviousMonth": "Mois précédent",
+  "@accPreviousMonth": {
+    "description": "Comptabilité"
+  },
+  "accNextMonth": "Mois suivant",
+  "@accNextMonth": {
+    "description": "Comptabilité"
+  },
+  "accPreviousYear": "Année précédente",
+  "@accPreviousYear": {
+    "description": "Comptabilité"
+  },
+  "accNextYear": "Année suivante",
+  "@accNextYear": {
+    "description": "Comptabilité"
+  },
+  "accReportTitle": "Rapport mensuel",
+  "@accReportTitle": {
+    "description": "Comptabilité"
+  },
+  "accReportDocumentTitle": "Rapport financier de {month}",
+  "@accReportDocumentTitle": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "accMonthClosed": "Mois clôturé",
+  "@accMonthClosed": {
+    "description": "Comptabilité"
+  },
+  "accMonthOpen": "Mois ouvert (provisoire)",
+  "@accMonthOpen": {
+    "description": "Comptabilité"
+  },
+  "accThisMonth": "Ce mois",
+  "@accThisMonth": {
+    "description": "Comptabilité"
+  },
+  "accVariation": "Variation",
+  "@accVariation": {
+    "description": "Comptabilité"
+  },
+  "accTotalIncome": "Total des recettes",
+  "@accTotalIncome": {
+    "description": "Comptabilité"
+  },
+  "accTotalExpenses": "Total des dépenses",
+  "@accTotalExpenses": {
+    "description": "Comptabilité"
+  },
+  "accResult": "Résultat du mois",
+  "@accResult": {
+    "description": "Comptabilité"
+  },
+  "accPreviousResult": "Résultat du mois précédent",
+  "@accPreviousResult": {
+    "description": "Comptabilité"
+  },
+  "accIncomeOf": "Recettes {currency}",
+  "@accIncomeOf": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "accExpensesOf": "Dépenses {currency}",
+  "@accExpensesOf": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "accOpening": "Solde initial",
+  "@accOpening": {
+    "description": "Comptabilité"
+  },
+  "accClosing": "Solde final",
+  "@accClosing": {
+    "description": "Comptabilité"
+  },
+  "accConsolidatedTitle": "Total consolidé en USD",
+  "@accConsolidatedTitle": {
+    "description": "Comptabilité"
+  },
+  "accCashTotal": "Trésorerie totale",
+  "@accCashTotal": {
+    "description": "Comptabilité"
+  },
+  "accSheetsCount": "Bordereaux du mois",
+  "@accSheetsCount": {
+    "description": "Comptabilité"
+  },
+  "accPendingExpenses": "Demandes de dépense en cours",
+  "@accPendingExpenses": {
+    "description": "Comptabilité"
+  },
+  "accUnassignedOperations": "Opérations anciennes sans caisse",
+  "@accUnassignedOperations": {
+    "description": "Comptabilité"
+  },
+  "accGapsTitle": "Écarts de comptage",
+  "@accGapsTitle": {
+    "description": "Comptabilité"
+  },
+  "accStatementsTitle": "Relevés Mobile Money",
+  "@accStatementsTitle": {
+    "description": "Comptabilité"
+  },
+  "accStatementsHint": "Comparez le relevé de l'opérateur avec les dons de l'application. Le rapprochement ne confirme jamais un don : seule la confirmation de l'opérateur le fait.",
+  "@accStatementsHint": {
+    "description": "Comptabilité"
+  },
+  "accNewStatement": "Nouveau relevé",
+  "@accNewStatement": {
+    "description": "Comptabilité"
+  },
+  "accPeriodStart": "Début de période",
+  "@accPeriodStart": {
+    "description": "Comptabilité"
+  },
+  "accPeriodEnd": "Fin de période",
+  "@accPeriodEnd": {
+    "description": "Comptabilité"
+  },
+  "accStatementPaste": "Lignes du relevé",
+  "@accStatementPaste": {
+    "description": "Comptabilité"
+  },
+  "accStatementFormat": "Une ligne par paiement : référence;date;montant;frais (copiez depuis le relevé ou un tableur).",
+  "@accStatementFormat": {
+    "description": "Comptabilité"
+  },
+  "accStatementPreview": "{count} lignes lues · total {total} · frais {fees}",
+  "@accStatementPreview": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "fees": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "accStatementRejected": "Lignes illisibles : {lines}",
+  "@accStatementRejected": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      }
+    }
+  },
+  "accStatementIncomplete": "Choisissez une caisse Mobile Money et collez au moins une ligne.",
+  "@accStatementIncomplete": {
+    "description": "Comptabilité"
+  },
+  "accLinesCount": "{count, plural, =1{1 ligne} other{{count} lignes}}",
+  "@accLinesCount": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accReconciliationTitle": "Rapprochement",
+  "@accReconciliationTitle": {
+    "description": "Comptabilité"
+  },
+  "accReconciled": "Relevé et application concordent.",
+  "@accReconciled": {
+    "description": "Comptabilité"
+  },
+  "accNotReconciled": "Des différences sont à vérifier.",
+  "@accNotReconciled": {
+    "description": "Comptabilité"
+  },
+  "accReconcileNoConfirm": "Aucun don n'est confirmé par cet écran.",
+  "@accReconcileNoConfirm": {
+    "description": "Comptabilité"
+  },
+  "accStatementTotal": "Total du relevé",
+  "@accStatementTotal": {
+    "description": "Comptabilité"
+  },
+  "accAppTotal": "Dons confirmés dans l'application",
+  "@accAppTotal": {
+    "description": "Comptabilité"
+  },
+  "accFeesTotal": "Frais de l'opérateur",
+  "@accFeesTotal": {
+    "description": "Comptabilité"
+  },
+  "accMatched": "Concordants",
+  "@accMatched": {
+    "description": "Comptabilité"
+  },
+  "accAmountMismatch": "Montants différents",
+  "@accAmountMismatch": {
+    "description": "Comptabilité"
+  },
+  "accAppAmount": "Montant dans l'application : {amount}",
+  "@accAppAmount": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "accStatementOnly": "Sur le relevé seulement",
+  "@accStatementOnly": {
+    "description": "Comptabilité"
+  },
+  "accAppOnly": "Dans l'application seulement",
+  "@accAppOnly": {
+    "description": "Comptabilité"
+  },
+  "accRecordFees": "Enregistrer les frais en dépense",
+  "@accRecordFees": {
+    "description": "Comptabilité"
+  },
+  "accFeesRecorded": "Frais enregistrés en dépense.",
+  "@accFeesRecorded": {
+    "description": "Comptabilité"
+  },
+  "accAttestationTitle": "Attestation annuelle",
+  "@accAttestationTitle": {
+    "description": "Comptabilité"
+  },
+  "accAttestationDocumentTitle": "Attestation de dons {year}",
+  "@accAttestationDocumentTitle": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "accAttestationIntro": "Nous attestons que {name} a fait les dons suivants au cours de l'année {year}.",
+  "@accAttestationIntro": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "accAttestationMember": "Membre",
+  "@accAttestationMember": {
+    "description": "Comptabilité"
+  },
+  "accAttestationNoMember": "Votre compte n'est relié à aucune fiche membre.",
+  "@accAttestationNoMember": {
+    "description": "Comptabilité"
+  },
+  "accAttestationNumber": "Numéro",
+  "@accAttestationNumber": {
+    "description": "Comptabilité"
+  },
+  "accAttestationTotal": "Total des dons ({currency})",
+  "@accAttestationTotal": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "accAttestationTithes": "Dont dîmes ({currency})",
+  "@accAttestationTithes": {
+    "description": "Comptabilité",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "accDonationType": "Type",
+  "@accDonationType": {
+    "description": "Comptabilité"
+  },
+  "accDonationTypeSpecial": "Don spécial",
+  "@accDonationTypeSpecial": {
+    "description": "Comptabilité"
+  },
+  "accReceiptNumber": "N° de reçu",
+  "@accReceiptNumber": {
+    "description": "Comptabilité"
   }
 }

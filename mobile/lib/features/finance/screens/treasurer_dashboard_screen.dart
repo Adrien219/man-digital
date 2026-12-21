@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:man_digital/core/export/report.dart';
 import 'package:man_digital/core/utils/format.dart';
 import 'package:man_digital/core/widgets/access_denied_view.dart';
@@ -152,6 +153,11 @@ class _TreasurerDashboardScreenState
       appBar: AppBar(
         title: Text(l10n.treasuryTitle),
         actions: <Widget>[
+          IconButton(
+            tooltip: l10n.accTitle,
+            icon: const Icon(Icons.calculate_outlined),
+            onPressed: () => context.push('/comptabilite'),
+          ),
           const AmountsHiddenButton(),
           ReportMenu(report: () => _journal(l10n, items)),
         ],

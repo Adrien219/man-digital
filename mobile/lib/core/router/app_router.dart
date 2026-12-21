@@ -1,6 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/widgets.dart';
+import 'package:man_digital/features/accounting/screens/accounting_home_screen.dart';
+import 'package:man_digital/features/accounting/screens/count_sheets_screen.dart';
+import 'package:man_digital/features/accounting/screens/expenses_screen.dart';
+import 'package:man_digital/features/accounting/screens/ledger_screens.dart';
+import 'package:man_digital/features/accounting/screens/report_screens.dart';
+import 'package:man_digital/features/accounting/screens/statements_screen.dart';
 import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/core/router/app_shell.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
@@ -142,6 +148,43 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/finance/treasury',
         builder: (context, state) => const TreasurerDashboardScreen(),
+      ),
+      GoRoute(
+        path: '/comptabilite',
+        builder: (context, state) => const AccountingHomeScreen(),
+      ),
+      GoRoute(
+        path: '/comptabilite/bordereaux',
+        builder: (context, state) => const CountSheetsScreen(),
+      ),
+      GoRoute(
+        path: '/comptabilite/depenses',
+        builder: (context, state) => const ExpensesScreen(),
+      ),
+      GoRoute(
+        path: '/comptabilite/operations',
+        builder: (context, state) =>
+            OperationsScreen(accountId: state.uri.queryParameters['caisse']),
+      ),
+      GoRoute(
+        path: '/comptabilite/rapport',
+        builder: (context, state) => const MonthlyReportScreen(),
+      ),
+      GoRoute(
+        path: '/comptabilite/taux',
+        builder: (context, state) => const ExchangeRatesScreen(),
+      ),
+      GoRoute(
+        path: '/comptabilite/clotures',
+        builder: (context, state) => const ClosingScreen(),
+      ),
+      GoRoute(
+        path: '/comptabilite/releves',
+        builder: (context, state) => const StatementsScreen(),
+      ),
+      GoRoute(
+        path: '/comptabilite/attestation',
+        builder: (context, state) => const AnnualStatementScreen(),
       ),
       GoRoute(
         path: '/departments/new',

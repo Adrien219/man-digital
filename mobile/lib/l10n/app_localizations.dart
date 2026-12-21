@@ -2562,6 +2562,930 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Fermer'**
   String get notificationsDismiss;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptabilité'**
+  String get accTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisses et comptes'**
+  String get accAccountsTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse'**
+  String get accAccountLabel;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Rubrique'**
+  String get accCategoryLabel;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Champ obligatoire'**
+  String get accRequiredField;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant invalide'**
+  String get accInvalidAmount;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de l\'opération'**
+  String get accOperationDate;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Remarques'**
+  String get accNotesLabel;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get accStatusLabel;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun élément pour le moment.'**
+  String get accEmptyList;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré.'**
+  String get accSavedNotice;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de réseau : enregistré sur l\'appareil, envoi automatique au retour du réseau.'**
+  String get accQueuedNotice;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette action demande une connexion au serveur.'**
+  String get accOfflineActionError;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne : données du {date}'**
+  String accCachedNotice(String date);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 envoi en attente} other{{count} envois en attente}}'**
+  String accOutboxTitle(int count);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer maintenant'**
+  String get accOutboxSend;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Rien n\'a pu être envoyé.} =1{1 élément envoyé.} other{{count} éléments envoyés.}}'**
+  String accOutboxSent(int count);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Écarter'**
+  String get accOutboxDiscard;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Opération : {description}'**
+  String accOutboxOperationLabel(String description);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de dépense : {description}'**
+  String accOutboxExpenseLabel(String description);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Bordereau {label} du {date}'**
+  String accOutboxSheetLabel(String date, String label);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle opération'**
+  String get accNewOperation;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Journal des opérations'**
+  String get accJournalTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Contre-écriture d\'une opération antérieure.'**
+  String get accIsReversal;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Contre-écriture'**
+  String get accReverseTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Une opération inverse annule celle-ci dans le mois en cours. L\'originale reste visible.'**
+  String get accReverseHint;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif de la correction'**
+  String get accReverseReason;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Contre-écriture'**
+  String get accReverseAction;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Transfert ou change'**
+  String get accTransferTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Entre deux caisses de même devise : transfert. Entre USD et CDF : change au taux indiqué ou au taux du jour enregistré.'**
+  String get accTransferHint;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse de départ'**
+  String get accTransferFrom;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse d\'arrivée'**
+  String get accTransferTo;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux de change'**
+  String get accRatesTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de francs congolais pour 1 dollar. Le dernier taux enregistré s\'applique jusqu\'au suivant.'**
+  String get accRatesHint;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux du jour'**
+  String get accNewRate;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux (CDF pour 1 USD)'**
+  String get accRateLabel;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Laisser vide pour utiliser le taux du jour enregistré'**
+  String get accRateOptionalHint;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Source (marché, banque…)'**
+  String get accRateSource;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'1 USD = {value} CDF'**
+  String accRateValue(String value);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun taux enregistré pour ce mois'**
+  String get accNoRate;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Bordereaux de comptage'**
+  String get accSheetsTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Les offrandes d\'un culte sont comptées par deux personnes. Un écart entre les deux comptages est signalé et doit être expliqué.'**
+  String get accSheetsHint;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau bordereau'**
+  String get accNewSheet;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Culte'**
+  String get accServiceLabel;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. Culte dominical LUMIÈRE 42'**
+  String get accServiceLabelHint;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Date du culte'**
+  String get accServiceDate;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Billetage'**
+  String get accBilletageTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Billets de {face}'**
+  String accBillLabel(String face);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Total compté : {total}'**
+  String accCountTotal(String total);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventilation par rubrique'**
+  String get accAllocationTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une rubrique'**
+  String get accAddLine;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'La ventilation correspond au billetage.'**
+  String get accAllocationOk;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste à ventiler : {amount}'**
+  String accAllocationGap(String amount);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'La ventilation doit être égale au total du billetage.'**
+  String get accAllocationMismatch;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le premier comptage'**
+  String get accSaveFirstCount;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Premier comptage'**
+  String get accFirstCount;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Second comptage'**
+  String get accSecondCount;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Recomptez sans regarder le premier comptage, puis saisissez votre billetage.'**
+  String get accSecondCountHint;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer le second comptage'**
+  String get accSaveSecondCount;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Écart'**
+  String get accGapLabel;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Écart {amount}'**
+  String accGapShort(String amount);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Explication de l\'écart'**
+  String get accGapComment;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptabiliser'**
+  String get accPostSheet;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente du second comptage'**
+  String get accSheetStatusWaiting;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptages concordants'**
+  String get accSheetStatusMatching;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Écart entre les comptages'**
+  String get accSheetStatusGap;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Comptabilisé'**
+  String get accSheetStatusPosted;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes de dépense'**
+  String get accExpensesTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Le demandeur soumet, le pasteur approuve, le trésorier paie depuis une caisse.'**
+  String get accExpensesHint;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle demande'**
+  String get accNewExpense;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Objet de la dépense'**
+  String get accExpenseReason;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Soumettre la demande'**
+  String get accSubmitExpense;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandée le'**
+  String get accRequestedOn;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire'**
+  String get accDecisionComment;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Approuver'**
+  String get accApprove;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get accReject;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer depuis cette caisse'**
+  String get accPay;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la demande'**
+  String get accCancelExpense;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente d\'approbation'**
+  String get accExpenseStatusSubmitted;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Approuvée, à payer'**
+  String get accExpenseStatusApproved;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Refusée'**
+  String get accExpenseStatusRejected;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Payée'**
+  String get accExpenseStatusPaid;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get accExpenseStatusCancelled;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Justificatifs'**
+  String get accAttachmentsTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get accAttachmentAdd;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Justificatif ajouté.'**
+  String get accAttachmentAdded;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun justificatif (photo ou PDF).'**
+  String get accAttachmentsEmpty;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôtures mensuelles'**
+  String get accClosingTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Un mois clôturé ne se modifie plus : toute correction passe par une contre-écriture dans un mois ouvert.'**
+  String get accClosingHint;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturer le mois'**
+  String get accCloseAction;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturer {month} ?'**
+  String accCloseTitle(String month);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Les opérations de ce mois ne pourront plus être modifiées ni supprimées.'**
+  String get accCloseWarning;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturé le {date}'**
+  String accClosedOn(String date);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mois clôturé.'**
+  String get accNoClosedMonth;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois précédent'**
+  String get accPreviousMonth;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois suivant'**
+  String get accNextMonth;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Année précédente'**
+  String get accPreviousYear;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Année suivante'**
+  String get accNextYear;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport mensuel'**
+  String get accReportTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapport financier de {month}'**
+  String accReportDocumentTitle(String month);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois clôturé'**
+  String get accMonthClosed;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois ouvert (provisoire)'**
+  String get accMonthOpen;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce mois'**
+  String get accThisMonth;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Variation'**
+  String get accVariation;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Total des recettes'**
+  String get accTotalIncome;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Total des dépenses'**
+  String get accTotalExpenses;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Résultat du mois'**
+  String get accResult;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Résultat du mois précédent'**
+  String get accPreviousResult;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Recettes {currency}'**
+  String accIncomeOf(String currency);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses {currency}'**
+  String accExpensesOf(String currency);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde initial'**
+  String get accOpening;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde final'**
+  String get accClosing;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Total consolidé en USD'**
+  String get accConsolidatedTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Trésorerie totale'**
+  String get accCashTotal;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Bordereaux du mois'**
+  String get accSheetsCount;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes de dépense en cours'**
+  String get accPendingExpenses;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Opérations anciennes sans caisse'**
+  String get accUnassignedOperations;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Écarts de comptage'**
+  String get accGapsTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevés Mobile Money'**
+  String get accStatementsTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Comparez le relevé de l\'opérateur avec les dons de l\'application. Le rapprochement ne confirme jamais un don : seule la confirmation de l\'opérateur le fait.'**
+  String get accStatementsHint;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau relevé'**
+  String get accNewStatement;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Début de période'**
+  String get accPeriodStart;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin de période'**
+  String get accPeriodEnd;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Lignes du relevé'**
+  String get accStatementPaste;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Une ligne par paiement : référence;date;montant;frais (copiez depuis le relevé ou un tableur).'**
+  String get accStatementFormat;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} lignes lues · total {total} · frais {fees}'**
+  String accStatementPreview(int count, String fees, String total);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Lignes illisibles : {lines}'**
+  String accStatementRejected(String lines);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une caisse Mobile Money et collez au moins une ligne.'**
+  String get accStatementIncomplete;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 ligne} other{{count} lignes}}'**
+  String accLinesCount(int count);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Rapprochement'**
+  String get accReconciliationTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevé et application concordent.'**
+  String get accReconciled;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Des différences sont à vérifier.'**
+  String get accNotReconciled;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun don n\'est confirmé par cet écran.'**
+  String get accReconcileNoConfirm;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Total du relevé'**
+  String get accStatementTotal;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Dons confirmés dans l\'application'**
+  String get accAppTotal;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais de l\'opérateur'**
+  String get accFeesTotal;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Concordants'**
+  String get accMatched;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Montants différents'**
+  String get accAmountMismatch;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant dans l\'application : {amount}'**
+  String accAppAmount(String amount);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur le relevé seulement'**
+  String get accStatementOnly;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l\'application seulement'**
+  String get accAppOnly;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer les frais en dépense'**
+  String get accRecordFees;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Frais enregistrés en dépense.'**
+  String get accFeesRecorded;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Attestation annuelle'**
+  String get accAttestationTitle;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Attestation de dons {year}'**
+  String accAttestationDocumentTitle(int year);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous attestons que {name} a fait les dons suivants au cours de l\'année {year}.'**
+  String accAttestationIntro(String name, int year);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Membre'**
+  String get accAttestationMember;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte n\'est relié à aucune fiche membre.'**
+  String get accAttestationNoMember;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro'**
+  String get accAttestationNumber;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Total des dons ({currency})'**
+  String accAttestationTotal(String currency);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Dont dîmes ({currency})'**
+  String accAttestationTithes(String currency);
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Type'**
+  String get accDonationType;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'Don spécial'**
+  String get accDonationTypeSpecial;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de reçu'**
+  String get accReceiptNumber;
 }
 
 class _AppLocalizationsDelegate
