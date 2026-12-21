@@ -18,6 +18,7 @@ from app.models.user import User
 from app.services.accounting.common import (
     CENT,
     READ_ROLES,
+    ensure_role,
     forbidden,
     local_date,
     not_found,
@@ -40,6 +41,30 @@ def next_receipt_number(db: Session, *, year: int | None = None) -> str:
         .returning(ReceiptSequence.last_number)
     ).scalar_one()
     return f"{RECEIPT_PREFIX}-{year}-{number:06d}"
+
+
+def list_donors(db: Session, *, user: User, year: int) -> list[dict[str, Any]]:
+    """Membres ayant au moins un don confirmé dans l'année : choix de l'attestation."""
+    ensure_role(user, READ_ROLES)
+    rows = db.execute(
+        select(Member, Donation.created_at)
+        .join(Donation, Donation.donor_id == Member.id)
+        .where(
+            Member.deleted_at.is_(None),
+            Donation.deleted_at.is_(None),
+            Donation.status == DonationStatus.CONFIRME.value,
+        )
+    ).all()
+    donors = {
+        member.id: member for member, created_at in rows if local_date(created_at).year == year
+    }
+    return sorted(
+        (
+            {"id": m.id, "first_name": m.first_name, "last_name": m.last_name}
+            for m in donors.values()
+        ),
+        key=lambda d: (d["last_name"].lower(), d["first_name"].lower()),
+    )
 
 
 def annual_statement(db: Session, *, user: User, member_id: uuid.UUID, year: int) -> dict[str, Any]:

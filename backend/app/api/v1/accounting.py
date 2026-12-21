@@ -14,6 +14,7 @@ from app.models.user import User
 from app.schemas.accounting import (
     AttachmentCreate,
     AttachmentResponse,
+    CashAccountChoice,
     CashAccountCreate,
     CashAccountResponse,
     CashAccountUpdate,
@@ -64,6 +65,11 @@ CurrentUser = Depends(get_current_user)
 @router.get("/caisses", response_model=list[CashAccountResponse])
 def list_accounts(db: Session = Db, user: User = CurrentUser) -> Any:
     return ledger.list_accounts(db, user=user)
+
+
+@router.get("/caisses/choix", response_model=list[CashAccountChoice])
+def list_account_choices(db: Session = Db, user: User = CurrentUser) -> Any:
+    return ledger.list_account_choices(db, user=user)
 
 
 @router.post("/caisses", response_model=CashAccountResponse, status_code=201)
@@ -330,6 +336,13 @@ def monthly_report(
     user: User = CurrentUser,
 ) -> Any:
     return reports.monthly_report(db, user=user, year=annee, month=mois)
+
+
+@router.get("/attestations/donateurs")
+def list_donors(
+    annee: int = Query(ge=2000, le=2100), db: Session = Db, user: User = CurrentUser
+) -> Any:
+    return receipts.list_donors(db, user=user, year=annee)
 
 
 @router.get("/attestations/{member_id}")

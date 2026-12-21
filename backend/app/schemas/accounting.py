@@ -34,6 +34,14 @@ class CashAccountUpdate(_In):
     is_active: bool | None = None
 
 
+class CashAccountChoice(_Out):
+    id: uuid.UUID
+    name: str
+    kind: str
+    currency: str
+    is_active: bool
+
+
 class CashAccountResponse(_Out):
     id: uuid.UUID
     name: str
@@ -190,7 +198,7 @@ class CountSheetResponse(_Out):
     denominations: dict[str, Any]
     lines: list[dict[str, Any]]
     first_counter_user_id: uuid.UUID
-    first_count_total: Amount
+    first_count_total: Amount | None
     second_counter_user_id: uuid.UUID | None
     second_count_total: Amount | None
     second_counted_at: datetime | None

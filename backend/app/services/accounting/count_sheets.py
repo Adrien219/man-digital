@@ -57,8 +57,14 @@ def count_total(currency: str, denominations: dict[str, int]) -> Decimal:
     return total.quantize(CENT)
 
 
-def to_response(sheet: OfferingCountSheet) -> dict[str, Any]:
+def to_response(sheet: OfferingCountSheet, viewer: User) -> dict[str, Any]:
     data = serialize(sheet)
+    if (
+        sheet.status == CountSheetStatus.EN_ATTENTE.value
+        and viewer.id != sheet.first_counter_user_id
+    ):
+        # Second comptage à l'aveugle : le premier résultat reste masqué jusque-là.
+        data.update(first_count_total=None, denominations={}, lines=[])
     data["discrepancy"] = (
         None
         if sheet.second_count_total is None
@@ -82,12 +88,12 @@ def list_sheets(db: Session, *, user: User, limit: int) -> list[dict[str, Any]]:
         .order_by(OfferingCountSheet.service_date.desc(), OfferingCountSheet.created_at.desc())
         .limit(limit)
     ).scalars()
-    return [to_response(row) for row in rows]
+    return [to_response(row, user) for row in rows]
 
 
 def get_sheet(db: Session, *, user: User, sheet_id: uuid.UUID) -> dict[str, Any]:
     ensure_role(user, COUNTER_ROLES)
-    return to_response(_get(db, sheet_id))
+    return to_response(_get(db, sheet_id), user)
 
 
 def create_sheet(db: Session, *, user: User, data: dict[str, Any]) -> dict[str, Any]:
@@ -97,7 +103,7 @@ def create_sheet(db: Session, *, user: User, data: dict[str, Any]) -> dict[str, 
         if existing is not None:
             if existing.first_counter_user_id != user.id:
                 raise conflict("Cet identifiant de bordereau est déjà utilisé.")
-            return to_response(existing)
+            return to_response(existing, user)
     currency = data["currency"]
     account = get_account(db, data["cash_account_id"])
     if account.currency != currency:
@@ -131,7 +137,7 @@ def create_sheet(db: Session, *, user: User, data: dict[str, Any]) -> dict[str, 
     db.add(sheet)
     audit(db, user=user, action="create", row=sheet, before=None)
     db.commit()
-    return to_response(sheet)
+    return to_response(sheet, user)
 
 
 def second_count(
@@ -158,7 +164,7 @@ def second_count(
     )
     audit(db, user=user, action="second_count", row=sheet, before=before)
     db.commit()
-    return to_response(sheet)
+    return to_response(sheet, user)
 
 
 def post_sheet(
@@ -197,4 +203,4 @@ def post_sheet(
     sheet.posted_at = now()
     audit(db, user=user, action="post", row=sheet, before=before)
     db.commit()
-    return to_response(sheet)
+    return to_response(sheet, user)

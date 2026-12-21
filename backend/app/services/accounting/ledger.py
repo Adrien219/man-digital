@@ -59,6 +59,18 @@ def list_accounts(db: Session, *, user: User) -> list[dict[str, Any]]:
     return [_account_out(a, movements.get(a.id, Decimal("0"))) for a in accounts]
 
 
+def list_account_choices(db: Session, *, user: User) -> list[CashAccount]:
+    """Caisses actives sans leur solde : pour les compteurs et demandeurs de dépense."""
+    ensure_role(user, READ_ROLES | EXPENSE_REQUESTER_ROLES)
+    return list(
+        db.execute(
+            select(CashAccount)
+            .where(CashAccount.deleted_at.is_(None), CashAccount.is_active.is_(True))
+            .order_by(CashAccount.kind, CashAccount.currency, CashAccount.name)
+        ).scalars()
+    )
+
+
 def create_account(db: Session, *, user: User, data: dict[str, Any]) -> dict[str, Any]:
     ensure_role(user, WRITE_ROLES)
     account = CashAccount(**data)

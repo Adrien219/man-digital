@@ -116,6 +116,17 @@ def test_caisses_par_defaut_et_lecture_par_role(db_client: TestClient, login_as:
         assert db_client.get(f"{API}/caisses").status_code == 403
 
 
+def test_choix_des_caisses_sans_solde(db_client: TestClient, login_as: LoginAs) -> None:
+    for role in (UserRole.SECRETARY, UserRole.DEPARTMENT_LEADER, UserRole.TREASURER):
+        login_as(role)
+        r = db_client.get(f"{API}/caisses/choix")
+        assert r.status_code == 200
+        assert "Caisse espèces USD" in {a["name"] for a in r.json()}
+        assert all("balance" not in a for a in r.json())
+    login_as(UserRole.MEMBER)
+    assert db_client.get(f"{API}/caisses/choix").status_code == 403
+
+
 def test_creation_caisse_reservee_au_tresorier(
     db_client: TestClient, db_session: Session, login_as: LoginAs
 ) -> None:
@@ -329,10 +340,15 @@ def test_bordereau_deux_compteurs_concordants_puis_comptabilise(
     assert "autre personne" in r.json()["detail"]
 
     second = login_as(UserRole.PASTOR)
+    hidden = db_client.get(url).json()
+    assert hidden["first_count_total"] is None
+    assert hidden["denominations"] == {} and hidden["lines"] == []
+    assert db_client.get(f"{API}/bordereaux").json()[0]["first_count_total"] is None
     r = db_client.post(f"{url}/second-comptage", json=count)
     assert r.json()["status"] == "concordant"
     assert Decimal(r.json()["discrepancy"]) == 0
     assert r.json()["second_counter_user_id"] == str(second.id)
+    assert Decimal(r.json()["first_count_total"]) == Decimal("85.00")
     assert db_client.post(f"{url}/comptabiliser", json={}).status_code == 403
 
     switch(first)
@@ -756,6 +772,13 @@ def test_attestation_annuelle_des_dimes(
     assert (
         db_client.get(f"{API}/attestations/{other.id}", params={"annee": 2026}).status_code == 200
     )
+    donors = db_client.get(f"{API}/attestations/donateurs", params={"annee": 2026}).json()
+    assert [d["first_name"] for d in donors] == ["Esther"]
+    assert db_client.get(f"{API}/attestations/donateurs", params={"annee": 2025}).json()[0][
+        "id"
+    ] == str(member.id)
+    login_as(UserRole.SECRETARY)
+    assert db_client.get(f"{API}/attestations/donateurs", params={"annee": 2026}).status_code == 403
 
 
 # --- Rapprochement Mobile Money ------------------------------------------------------
