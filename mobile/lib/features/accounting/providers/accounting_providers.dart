@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/core/database/app_database.dart';
 import 'package:man_digital/core/network/authed_api.dart';
 import 'package:man_digital/features/accounting/models/accounting_models.dart';
 import 'package:man_digital/features/accounting/providers/accounting_repository.dart';
+import 'package:man_digital/features/auth/providers/auth_provider.dart';
 
 final Provider<AccountingRepository> accountingRepositoryProvider =
     Provider<AccountingRepository>(
@@ -12,11 +14,14 @@ final Provider<AccountingRepository> accountingRepositoryProvider =
       ),
     );
 
+/// Caisses avec solde pour les lecteurs de la comptabilité ; liste sans solde pour
+/// les compteurs et demandeurs de dépense.
 final FutureProvider<List<CashAccount>> cashAccountsProvider =
     FutureProvider<List<CashAccount>>((Ref ref) async {
+      final bool reader = canViewAccounting(ref.watch(authProvider).user?.role);
       final List<Map<String, dynamic>> rows = await ref
           .watch(accountingRepositoryProvider)
-          .fetchList('/caisses');
+          .fetchList(reader ? '/caisses' : '/caisses/choix');
       return rows.map(CashAccount.fromJson).toList(growable: false);
     });
 
@@ -97,6 +102,23 @@ final annualStatementProvider =
             query: <String, dynamic>{'annee': key.$2},
           ),
     );
+
+/// Membres ayant donné dans l'année (id, nom) : choix de l'attestation par le personnel.
+final donorsProvider = FutureProvider.family<List<(String, String)>, int>((
+  Ref ref,
+  int year,
+) async {
+  final List<Map<String, dynamic>> rows = await ref
+      .watch(accountingRepositoryProvider)
+      .fetchList(
+        '/attestations/donateurs',
+        query: <String, dynamic>{'annee': year},
+      );
+  return <(String, String)>[
+    for (final Map<String, dynamic> row in rows)
+      (row['id'] as String, '${row['first_name']} ${row['last_name']}'),
+  ];
+});
 
 final StreamProvider<List<AccountingOutboxTableData>> accountingOutboxProvider =
     StreamProvider<List<AccountingOutboxTableData>>(

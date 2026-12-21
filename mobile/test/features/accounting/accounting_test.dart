@@ -166,6 +166,23 @@ void main() {
       expect(allocationGap(counts, <double>[50.1, 34.8]), 0.1);
       expect(allocationGap(counts, <double>[60]), 25);
     });
+
+    test('le premier comptage masqué par le serveur reste inconnu', () {
+      final Map<String, dynamic> json = <String, dynamic>{
+        'id': 's1',
+        'service_date': '2026-12-20',
+        'service_label': 'Culte dominical',
+        'currency': 'USD',
+        'cash_account_id': 'c1',
+        'first_counter_user_id': 'u1',
+        'first_count_total': null,
+        'status': 'en_attente_second_comptage',
+        'lines': <Object?>[],
+      };
+      expect(CountSheet.fromJson(json).firstCountTotal, isNull);
+      json['first_count_total'] = '85.00';
+      expect(CountSheet.fromJson(json).firstCountTotal, 85);
+    });
   });
 
   group('Relevé Mobile Money collé', () {

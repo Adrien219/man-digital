@@ -335,6 +335,13 @@ class _ClosingScreenState extends ConsumerState<ClosingScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final UserRole? role = ref.watch(authProvider).user?.role;
     if (!canViewAccounting(role)) return _denied(l10n.accClosingTitle);
+    final bool alreadyClosed =
+        (ref.watch(closedPeriodsProvider).value ??
+                const <Map<String, dynamic>>[])
+            .any(
+              (Map<String, dynamic> p) =>
+                  p['year'] == _month.year && p['month'] == _month.month,
+            );
     return Scaffold(
       appBar: AppBar(title: Text(l10n.accClosingTitle)),
       body: ListView(
@@ -348,7 +355,8 @@ class _ClosingScreenState extends ConsumerState<ClosingScreen> {
               onChanged: (DateTime m) => setState(() => _month = m),
             ),
             FilledButton.icon(
-              onPressed: _close,
+              // Mois déjà clôturé : rien à refaire.
+              onPressed: alreadyClosed ? null : _close,
               icon: const Icon(Icons.lock_outline),
               label: Text(l10n.accCloseAction),
             ),

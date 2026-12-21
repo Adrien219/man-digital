@@ -1645,6 +1645,10 @@
   "@accBilletageTitle": {
     "description": "Comptabilité"
   },
+  "accCountHidden": "Masqué jusqu'au second comptage",
+  "@accCountHidden": {
+    "description": "Comptabilité"
+  },
   "accBillLabel": "Billets de {face}",
   "@accBillLabel": {
     "description": "Comptabilité",

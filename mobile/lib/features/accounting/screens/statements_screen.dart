@@ -186,8 +186,8 @@ class _StatementFormState extends ConsumerState<_StatementForm> {
           Text(
             l10n.accStatementPreview(
               _parsed.lines.length,
-              formatMoney(total, currency),
               formatMoney(fees, currency),
+              formatMoney(total, currency),
             ),
           ),
           if (_parsed.rejectedLineNumbers.isNotEmpty)
@@ -215,6 +215,7 @@ class _ReconciliationScreen extends ConsumerWidget {
     BuildContext context,
     String title,
     List<Object?> rows,
+    String Function(Object?) money,
     String Function(Map<String, dynamic>) describe,
   ) {
     return ExpansionTile(
@@ -225,7 +226,9 @@ class _ReconciliationScreen extends ConsumerWidget {
           if (row is Map<String, dynamic>)
             ListTile(
               dense: true,
-              title: Text('${row['external_ref'] ?? '—'} · ${row['amount']}'),
+              title: Text(
+                '${row['external_ref'] ?? '—'} · ${money(row['amount'])}',
+              ),
               subtitle: Text(describe(row)),
             ),
       ],
@@ -257,6 +260,11 @@ class _ReconciliationScreen extends ConsumerWidget {
               final bool feesRecorded =
                   statement['fees_transaction_id'] != null;
               String money(Object? v) => formatMoney(parseMoney(v), currency);
+              String day(Object? v) {
+                final DateTime? date = parseDate(v);
+                return date == null ? '—' : formatDate(date);
+              }
+
               return ListView(
                 padding: const EdgeInsets.all(16),
                 children: <Widget>[
@@ -290,12 +298,14 @@ class _ReconciliationScreen extends ConsumerWidget {
                     context,
                     l10n.accMatched,
                     data['matched'] as List<Object?>,
-                    (Map<String, dynamic> r) => '${r['date']}',
+                    money,
+                    (Map<String, dynamic> r) => day(r['date']),
                   ),
                   _group(
                     context,
                     l10n.accAmountMismatch,
                     data['amount_mismatch'] as List<Object?>,
+                    money,
                     (Map<String, dynamic> r) =>
                         l10n.accAppAmount(money(r['app_amount'])),
                   ),
@@ -303,13 +313,16 @@ class _ReconciliationScreen extends ConsumerWidget {
                     context,
                     l10n.accStatementOnly,
                     data['statement_only'] as List<Object?>,
-                    (Map<String, dynamic> r) => '${r['date']} · ${r['reason']}',
+                    money,
+                    (Map<String, dynamic> r) =>
+                        '${day(r['date'])} · ${r['reason']}',
                   ),
                   _group(
                     context,
                     l10n.accAppOnly,
                     data['app_only'] as List<Object?>,
-                    (Map<String, dynamic> r) => '${r['date']}',
+                    money,
+                    (Map<String, dynamic> r) => day(r['date']),
                   ),
                   if (canWriteAccounting(role) &&
                       !feesRecorded &&

@@ -2848,6 +2848,12 @@ abstract class AppLocalizations {
   /// Comptabilité
   ///
   /// In fr, this message translates to:
+  /// **'Masqué jusqu\'au second comptage'**
+  String get accCountHidden;
+
+  /// Comptabilité
+  ///
+  /// In fr, this message translates to:
   /// **'Billets de {face}'**
   String accBillLabel(String face);
 

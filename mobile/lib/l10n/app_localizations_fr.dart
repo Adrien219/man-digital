@@ -1580,6 +1580,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accBilletageTitle => 'Billetage';
 
   @override
+  String get accCountHidden => 'Masqué jusqu\'au second comptage';
+
+  @override
   String accBillLabel(String face) {
     return 'Billets de $face';
   }

@@ -71,10 +71,12 @@ class CountSheetsScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: <Widget>[
                             Text(
-                              formatMoney(
-                                sheet.firstCountTotal,
-                                sheet.currency,
-                              ),
+                              sheet.firstCountTotal == null
+                                  ? l10n.accCountHidden
+                                  : formatMoney(
+                                      sheet.firstCountTotal!,
+                                      sheet.currency,
+                                    ),
                             ),
                             if ((sheet.discrepancy ?? 0) != 0)
                               Text(
@@ -185,7 +187,9 @@ class _SheetDetailState extends ConsumerState<_SheetDetail> {
             ),
             InfoRow(
               label: l10n.accFirstCount,
-              value: formatMoney(sheet.firstCountTotal, sheet.currency),
+              value: sheet.firstCountTotal == null
+                  ? l10n.accCountHidden
+                  : formatMoney(sheet.firstCountTotal!, sheet.currency),
             ),
             if (sheet.secondCountTotal != null)
               InfoRow(
@@ -328,8 +332,8 @@ class _CountSheetFormScreenState extends ConsumerState<CountSheetFormScreen> {
               'notes': emptyToNull(_notes.text),
             },
             label: l10n.accOutboxSheetLabel(
-              _label.text.trim(),
               formatDate(_date),
+              _label.text.trim(),
             ),
           );
       refreshAccounting(ref);

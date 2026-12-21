@@ -11,8 +11,6 @@ import 'package:man_digital/features/accounting/screens/ledger_screens.dart';
 import 'package:man_digital/features/accounting/widgets/accounting_widgets.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
-import 'package:man_digital/features/members/models/member_model.dart';
-import 'package:man_digital/features/members/providers/members_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
 /// Affiche un rapport (titres, champs, tableaux) tel qu'il sera exporté.
@@ -160,9 +158,9 @@ class _AnnualStatementScreenState extends ConsumerState<AnnualStatementScreen> {
     final Report? report = cached == null
         ? null
         : buildAnnualStatement(l10n, cached.data as Map<String, dynamic>);
-    final List<MemberModel> members = staff
-        ? (ref.watch(allMembersProvider).value ?? const <MemberModel>[])
-        : const <MemberModel>[];
+    final List<(String, String)> donors = staff
+        ? (ref.watch(donorsProvider(_year)).value ?? const <(String, String)>[])
+        : const <(String, String)>[];
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.accAttestationTitle),
@@ -173,15 +171,16 @@ class _AnnualStatementScreenState extends ConsumerState<AnnualStatementScreen> {
         children: <Widget>[
           if (staff)
             DropdownButtonFormField<String>(
-              initialValue: _memberId,
+              key: ValueKey<int>(_year),
+              initialValue:
+                  donors.any(((String, String) d) => d.$1 == _memberId)
+                  ? _memberId
+                  : null,
               isExpanded: true,
               decoration: InputDecoration(labelText: l10n.accAttestationMember),
               items: <DropdownMenuItem<String>>[
-                for (final MemberModel m in members)
-                  DropdownMenuItem<String>(
-                    value: m.id,
-                    child: Text(m.fullName),
-                  ),
+                for (final (String id, String name) in donors)
+                  DropdownMenuItem<String>(value: id, child: Text(name)),
               ],
               onChanged: (String? id) => setState(() => _memberId = id),
             ),

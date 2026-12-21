@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/core/actions/device_actions.dart';
 import 'package:man_digital/core/network/authed_api.dart';
 import 'package:man_digital/core/utils/format.dart';
@@ -12,6 +13,7 @@ import 'package:man_digital/core/widgets/feedback.dart';
 import 'package:man_digital/features/accounting/models/accounting_models.dart';
 import 'package:man_digital/features/accounting/providers/accounting_providers.dart';
 import 'package:man_digital/features/accounting/providers/accounting_repository.dart';
+import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/finance/models/donation_model.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
@@ -79,6 +81,9 @@ class AccountDropdown extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final bool showBalance = canViewAccounting(
+      ref.watch(authProvider).user?.role,
+    );
     final List<CashAccount> accounts =
         (ref.watch(cashAccountsProvider).value ?? const <CashAccount>[])
             .where(
@@ -98,7 +103,9 @@ class AccountDropdown extends ConsumerWidget {
           DropdownMenuItem<String>(
             value: account.id,
             child: Text(
-              '${account.name} · ${formatMoney(account.balance, account.currency)}',
+              showBalance
+                  ? '${account.name} · ${formatMoney(account.balance, account.currency)}'
+                  : account.name,
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -177,30 +184,41 @@ class BilletageEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: <Widget>[
-            for (final int face in faces)
-              SizedBox(
-                width: 132,
-                child: TextFormField(
-                  key: ValueKey<String>('${currency.code}-$face'),
-                  initialValue: counts[face]?.toString() ?? '',
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: l10n.accBillLabel('$face ${currency.code}'),
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            // Deux colonnes sur téléphone, plus sur grand écran : libellés lisibles.
+            final int columns = (constraints.maxWidth / 170).floor().clamp(
+              2,
+              4,
+            );
+            final double width =
+                (constraints.maxWidth - 8 * (columns - 1)) / columns;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[
+                for (final int face in faces)
+                  SizedBox(
+                    width: width,
+                    child: TextFormField(
+                      key: ValueKey<String>('${currency.code}-$face'),
+                      initialValue: counts[face]?.toString() ?? '',
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: l10n.accBillLabel('$face ${currency.code}'),
+                      ),
+                      onChanged: (String raw) {
+                        final int quantity = int.tryParse(raw.trim()) ?? 0;
+                        onChanged(<int, int>{
+                          ...counts,
+                          face: quantity < 0 ? 0 : quantity,
+                        });
+                      },
+                    ),
                   ),
-                  onChanged: (String raw) {
-                    final int quantity = int.tryParse(raw.trim()) ?? 0;
-                    onChanged(<int, int>{
-                      ...counts,
-                      face: quantity < 0 ? 0 : quantity,
-                    });
-                  },
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         ),
         const SizedBox(height: 8),
         Text(

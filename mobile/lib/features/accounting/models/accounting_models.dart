@@ -149,7 +149,9 @@ class CountSheet {
     currency: CurrencyCode.fromCode(json['currency'] as String?),
     cashAccountId: json['cash_account_id'] as String,
     firstCounterUserId: json['first_counter_user_id'] as String,
-    firstCountTotal: parseMoney(json['first_count_total']),
+    firstCountTotal: json['first_count_total'] == null
+        ? null
+        : parseMoney(json['first_count_total']),
     secondCounterUserId: json['second_counter_user_id'] as String?,
     secondCountTotal: json['second_count_total'] == null
         ? null
@@ -172,7 +174,9 @@ class CountSheet {
   final CurrencyCode currency;
   final String cashAccountId;
   final String firstCounterUserId;
-  final double firstCountTotal;
+
+  /// Masqué (null) pour les autres utilisateurs tant que le second comptage manque.
+  final double? firstCountTotal;
   final String? secondCounterUserId;
   final double? secondCountTotal;
   final double? discrepancy;
