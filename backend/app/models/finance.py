@@ -1,8 +1,20 @@
 import uuid
+from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, Numeric, String, Text, Uuid, text
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    Text,
+    Uuid,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, SoftDeleteMixin, TimestampMixin, UUIDPrimaryKeyMixin, in_list_check
@@ -83,6 +95,18 @@ class FinancialTransaction(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin,
             unique=True,
             postgresql_where=text("deleted_at IS NULL AND source_donation_id IS NOT NULL"),
         ),
+        # Une opération n'est annulée qu'une fois par contre-écriture.
+        Index(
+            "uq_financial_transactions_reverses_active",
+            "reverses_transaction_id",
+            unique=True,
+            postgresql_where=text("deleted_at IS NULL AND reverses_transaction_id IS NOT NULL"),
+        ),
+        Index("ix_financial_transactions_operation_date", "operation_date"),
+        Index("ix_financial_transactions_cash_account_id", "cash_account_id"),
+        CheckConstraint(
+            "exchange_rate IS NULL OR exchange_rate > 0", name="exchange_rate_positive"
+        ),
     )
 
     direction: Mapped[str] = mapped_column(String(10))
@@ -99,3 +123,22 @@ class FinancialTransaction(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin,
     )
     project_label: Mapped[str | None] = mapped_column(String(150), default=None)
     recorded_by_user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"))
+    # Comptabilité : NULL pour les opérations saisies avant les caisses et les rubriques.
+    cash_account_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("cash_accounts.id"), default=None
+    )
+    category_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("accounting_categories.id"), default=None
+    )
+    # Date comptable : elle décide du mois auquel l'opération appartient.
+    operation_date: Mapped[date] = mapped_column(Date, server_default=func.current_date())
+    # Contre-écriture : opération inverse qui annule une opération d'un mois clôturé.
+    reverses_transaction_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("financial_transactions.id"), default=None
+    )
+    # Les deux jambes d'un transfert ou d'un change partagent ce groupe.
+    transfer_group_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, default=None)
+    exchange_rate: Mapped[Decimal | None] = mapped_column(Numeric(14, 4), default=None)
+    count_sheet_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("offering_count_sheets.id"), default=None
+    )
