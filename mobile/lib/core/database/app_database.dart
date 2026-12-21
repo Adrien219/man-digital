@@ -117,6 +117,38 @@ class FinancialTransactionsTable extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Dernière réponse du serveur pour un écran de comptabilité (lecture hors ligne).
+class ApiCacheTable extends Table {
+  TextColumn get cacheKey => text()();
+
+  /// Corps JSON de la réponse.
+  TextColumn get body => text()();
+  DateTimeColumn get fetchedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {cacheKey};
+}
+
+/// Créations comptables faites hors ligne (bordereau, demande de dépense, opération),
+/// envoyées au retour du réseau. L'identifiant client rend l'envoi rejouable.
+class AccountingOutboxTable extends Table {
+  TextColumn get id => text()();
+  TextColumn get path => text()();
+
+  /// Corps JSON de la requête POST.
+  TextColumn get body => text()();
+
+  /// Libellé affiché dans la file (« Bordereau du 12/10 »…).
+  TextColumn get label => text()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  /// Refus du serveur : l'élément reste visible jusqu'à ce qu'on l'écarte.
+  TextColumn get lastError => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 class DepartmentsTable extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
@@ -181,13 +213,15 @@ QueryExecutor _openConnection() {
     DepartmentsTable,
     MembershipsTable,
     AuditLogsTable,
+    ApiCacheTable,
+    AccountingOutboxTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -235,6 +269,10 @@ class AppDatabase extends _$AppDatabase {
                 donationsTable.paymentMethod,
               );
             }
+          }
+          if (from < 6) {
+            await migrator.createTable(apiCacheTable);
+            await migrator.createTable(accountingOutboxTable);
           }
         },
       );

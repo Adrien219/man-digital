@@ -5236,6 +5236,693 @@ class AuditLogsTableCompanion extends UpdateCompanion<AuditLogsTableData> {
   }
 }
 
+class $ApiCacheTableTable extends ApiCacheTable
+    with TableInfo<$ApiCacheTableTable, ApiCacheTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ApiCacheTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _cacheKeyMeta = const VerificationMeta(
+    'cacheKey',
+  );
+  @override
+  late final GeneratedColumn<String> cacheKey = GeneratedColumn<String>(
+    'cache_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
+    'fetchedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fetchedAt = GeneratedColumn<DateTime>(
+    'fetched_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [cacheKey, body, fetchedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'api_cache_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ApiCacheTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('cache_key')) {
+      context.handle(
+        _cacheKeyMeta,
+        cacheKey.isAcceptableOrUnknown(data['cache_key']!, _cacheKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cacheKeyMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('fetched_at')) {
+      context.handle(
+        _fetchedAtMeta,
+        fetchedAt.isAcceptableOrUnknown(data['fetched_at']!, _fetchedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fetchedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {cacheKey};
+  @override
+  ApiCacheTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ApiCacheTableData(
+      cacheKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cache_key'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      fetchedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fetched_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ApiCacheTableTable createAlias(String alias) {
+    return $ApiCacheTableTable(attachedDatabase, alias);
+  }
+}
+
+class ApiCacheTableData extends DataClass
+    implements Insertable<ApiCacheTableData> {
+  final String cacheKey;
+
+  /// Corps JSON de la réponse.
+  final String body;
+  final DateTime fetchedAt;
+  const ApiCacheTableData({
+    required this.cacheKey,
+    required this.body,
+    required this.fetchedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['cache_key'] = Variable<String>(cacheKey);
+    map['body'] = Variable<String>(body);
+    map['fetched_at'] = Variable<DateTime>(fetchedAt);
+    return map;
+  }
+
+  ApiCacheTableCompanion toCompanion(bool nullToAbsent) {
+    return ApiCacheTableCompanion(
+      cacheKey: Value(cacheKey),
+      body: Value(body),
+      fetchedAt: Value(fetchedAt),
+    );
+  }
+
+  factory ApiCacheTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ApiCacheTableData(
+      cacheKey: serializer.fromJson<String>(json['cacheKey']),
+      body: serializer.fromJson<String>(json['body']),
+      fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'cacheKey': serializer.toJson<String>(cacheKey),
+      'body': serializer.toJson<String>(body),
+      'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
+    };
+  }
+
+  ApiCacheTableData copyWith({
+    String? cacheKey,
+    String? body,
+    DateTime? fetchedAt,
+  }) => ApiCacheTableData(
+    cacheKey: cacheKey ?? this.cacheKey,
+    body: body ?? this.body,
+    fetchedAt: fetchedAt ?? this.fetchedAt,
+  );
+  ApiCacheTableData copyWithCompanion(ApiCacheTableCompanion data) {
+    return ApiCacheTableData(
+      cacheKey: data.cacheKey.present ? data.cacheKey.value : this.cacheKey,
+      body: data.body.present ? data.body.value : this.body,
+      fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ApiCacheTableData(')
+          ..write('cacheKey: $cacheKey, ')
+          ..write('body: $body, ')
+          ..write('fetchedAt: $fetchedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(cacheKey, body, fetchedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ApiCacheTableData &&
+          other.cacheKey == this.cacheKey &&
+          other.body == this.body &&
+          other.fetchedAt == this.fetchedAt);
+}
+
+class ApiCacheTableCompanion extends UpdateCompanion<ApiCacheTableData> {
+  final Value<String> cacheKey;
+  final Value<String> body;
+  final Value<DateTime> fetchedAt;
+  final Value<int> rowid;
+  const ApiCacheTableCompanion({
+    this.cacheKey = const Value.absent(),
+    this.body = const Value.absent(),
+    this.fetchedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ApiCacheTableCompanion.insert({
+    required String cacheKey,
+    required String body,
+    required DateTime fetchedAt,
+    this.rowid = const Value.absent(),
+  }) : cacheKey = Value(cacheKey),
+       body = Value(body),
+       fetchedAt = Value(fetchedAt);
+  static Insertable<ApiCacheTableData> custom({
+    Expression<String>? cacheKey,
+    Expression<String>? body,
+    Expression<DateTime>? fetchedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (cacheKey != null) 'cache_key': cacheKey,
+      if (body != null) 'body': body,
+      if (fetchedAt != null) 'fetched_at': fetchedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ApiCacheTableCompanion copyWith({
+    Value<String>? cacheKey,
+    Value<String>? body,
+    Value<DateTime>? fetchedAt,
+    Value<int>? rowid,
+  }) {
+    return ApiCacheTableCompanion(
+      cacheKey: cacheKey ?? this.cacheKey,
+      body: body ?? this.body,
+      fetchedAt: fetchedAt ?? this.fetchedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (cacheKey.present) {
+      map['cache_key'] = Variable<String>(cacheKey.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (fetchedAt.present) {
+      map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ApiCacheTableCompanion(')
+          ..write('cacheKey: $cacheKey, ')
+          ..write('body: $body, ')
+          ..write('fetchedAt: $fetchedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AccountingOutboxTableTable extends AccountingOutboxTable
+    with TableInfo<$AccountingOutboxTableTable, AccountingOutboxTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AccountingOutboxTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
+    'lastError',
+  );
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    path,
+    body,
+    label,
+    createdAt,
+    lastError,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'accounting_outbox_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AccountingOutboxTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AccountingOutboxTableData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AccountingOutboxTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      lastError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error'],
+      ),
+    );
+  }
+
+  @override
+  $AccountingOutboxTableTable createAlias(String alias) {
+    return $AccountingOutboxTableTable(attachedDatabase, alias);
+  }
+}
+
+class AccountingOutboxTableData extends DataClass
+    implements Insertable<AccountingOutboxTableData> {
+  final String id;
+  final String path;
+
+  /// Corps JSON de la requête POST.
+  final String body;
+
+  /// Libellé affiché dans la file (« Bordereau du 12/10 »…).
+  final String label;
+  final DateTime createdAt;
+
+  /// Refus du serveur : l'élément reste visible jusqu'à ce qu'on l'écarte.
+  final String? lastError;
+  const AccountingOutboxTableData({
+    required this.id,
+    required this.path,
+    required this.body,
+    required this.label,
+    required this.createdAt,
+    this.lastError,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['path'] = Variable<String>(path);
+    map['body'] = Variable<String>(body);
+    map['label'] = Variable<String>(label);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
+    }
+    return map;
+  }
+
+  AccountingOutboxTableCompanion toCompanion(bool nullToAbsent) {
+    return AccountingOutboxTableCompanion(
+      id: Value(id),
+      path: Value(path),
+      body: Value(body),
+      label: Value(label),
+      createdAt: Value(createdAt),
+      lastError: lastError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastError),
+    );
+  }
+
+  factory AccountingOutboxTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AccountingOutboxTableData(
+      id: serializer.fromJson<String>(json['id']),
+      path: serializer.fromJson<String>(json['path']),
+      body: serializer.fromJson<String>(json['body']),
+      label: serializer.fromJson<String>(json['label']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'path': serializer.toJson<String>(path),
+      'body': serializer.toJson<String>(body),
+      'label': serializer.toJson<String>(label),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'lastError': serializer.toJson<String?>(lastError),
+    };
+  }
+
+  AccountingOutboxTableData copyWith({
+    String? id,
+    String? path,
+    String? body,
+    String? label,
+    DateTime? createdAt,
+    Value<String?> lastError = const Value.absent(),
+  }) => AccountingOutboxTableData(
+    id: id ?? this.id,
+    path: path ?? this.path,
+    body: body ?? this.body,
+    label: label ?? this.label,
+    createdAt: createdAt ?? this.createdAt,
+    lastError: lastError.present ? lastError.value : this.lastError,
+  );
+  AccountingOutboxTableData copyWithCompanion(
+    AccountingOutboxTableCompanion data,
+  ) {
+    return AccountingOutboxTableData(
+      id: data.id.present ? data.id.value : this.id,
+      path: data.path.present ? data.path.value : this.path,
+      body: data.body.present ? data.body.value : this.body,
+      label: data.label.present ? data.label.value : this.label,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountingOutboxTableData(')
+          ..write('id: $id, ')
+          ..write('path: $path, ')
+          ..write('body: $body, ')
+          ..write('label: $label, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('lastError: $lastError')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, path, body, label, createdAt, lastError);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AccountingOutboxTableData &&
+          other.id == this.id &&
+          other.path == this.path &&
+          other.body == this.body &&
+          other.label == this.label &&
+          other.createdAt == this.createdAt &&
+          other.lastError == this.lastError);
+}
+
+class AccountingOutboxTableCompanion
+    extends UpdateCompanion<AccountingOutboxTableData> {
+  final Value<String> id;
+  final Value<String> path;
+  final Value<String> body;
+  final Value<String> label;
+  final Value<DateTime> createdAt;
+  final Value<String?> lastError;
+  final Value<int> rowid;
+  const AccountingOutboxTableCompanion({
+    this.id = const Value.absent(),
+    this.path = const Value.absent(),
+    this.body = const Value.absent(),
+    this.label = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AccountingOutboxTableCompanion.insert({
+    required String id,
+    required String path,
+    required String body,
+    required String label,
+    required DateTime createdAt,
+    this.lastError = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       path = Value(path),
+       body = Value(body),
+       label = Value(label),
+       createdAt = Value(createdAt);
+  static Insertable<AccountingOutboxTableData> custom({
+    Expression<String>? id,
+    Expression<String>? path,
+    Expression<String>? body,
+    Expression<String>? label,
+    Expression<DateTime>? createdAt,
+    Expression<String>? lastError,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (path != null) 'path': path,
+      if (body != null) 'body': body,
+      if (label != null) 'label': label,
+      if (createdAt != null) 'created_at': createdAt,
+      if (lastError != null) 'last_error': lastError,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AccountingOutboxTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? path,
+    Value<String>? body,
+    Value<String>? label,
+    Value<DateTime>? createdAt,
+    Value<String?>? lastError,
+    Value<int>? rowid,
+  }) {
+    return AccountingOutboxTableCompanion(
+      id: id ?? this.id,
+      path: path ?? this.path,
+      body: body ?? this.body,
+      label: label ?? this.label,
+      createdAt: createdAt ?? this.createdAt,
+      lastError: lastError ?? this.lastError,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountingOutboxTableCompanion(')
+          ..write('id: $id, ')
+          ..write('path: $path, ')
+          ..write('body: $body, ')
+          ..write('label: $label, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('lastError: $lastError, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5253,6 +5940,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $AuditLogsTableTable auditLogsTable = $AuditLogsTableTable(this);
+  late final $ApiCacheTableTable apiCacheTable = $ApiCacheTableTable(this);
+  late final $AccountingOutboxTableTable accountingOutboxTable =
+      $AccountingOutboxTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5267,6 +5957,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     departmentsTable,
     membershipsTable,
     auditLogsTable,
+    apiCacheTable,
+    accountingOutboxTable,
   ];
 }
 
@@ -7968,6 +8660,431 @@ typedef $$AuditLogsTableTableProcessedTableManager =
       AuditLogsTableData,
       PrefetchHooks Function()
     >;
+typedef $$ApiCacheTableTableCreateCompanionBuilder =
+    ApiCacheTableCompanion Function({
+      required String cacheKey,
+      required String body,
+      required DateTime fetchedAt,
+      Value<int> rowid,
+    });
+typedef $$ApiCacheTableTableUpdateCompanionBuilder =
+    ApiCacheTableCompanion Function({
+      Value<String> cacheKey,
+      Value<String> body,
+      Value<DateTime> fetchedAt,
+      Value<int> rowid,
+    });
+
+class $$ApiCacheTableTableFilterComposer
+    extends Composer<_$AppDatabase, $ApiCacheTableTable> {
+  $$ApiCacheTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get cacheKey => $composableBuilder(
+    column: $table.cacheKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ApiCacheTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $ApiCacheTableTable> {
+  $$ApiCacheTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get cacheKey => $composableBuilder(
+    column: $table.cacheKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
+    column: $table.fetchedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ApiCacheTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ApiCacheTableTable> {
+  $$ApiCacheTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get cacheKey =>
+      $composableBuilder(column: $table.cacheKey, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fetchedAt =>
+      $composableBuilder(column: $table.fetchedAt, builder: (column) => column);
+}
+
+class $$ApiCacheTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ApiCacheTableTable,
+          ApiCacheTableData,
+          $$ApiCacheTableTableFilterComposer,
+          $$ApiCacheTableTableOrderingComposer,
+          $$ApiCacheTableTableAnnotationComposer,
+          $$ApiCacheTableTableCreateCompanionBuilder,
+          $$ApiCacheTableTableUpdateCompanionBuilder,
+          (
+            ApiCacheTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $ApiCacheTableTable,
+              ApiCacheTableData
+            >,
+          ),
+          ApiCacheTableData,
+          PrefetchHooks Function()
+        > {
+  $$ApiCacheTableTableTableManager(_$AppDatabase db, $ApiCacheTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ApiCacheTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ApiCacheTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ApiCacheTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> cacheKey = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<DateTime> fetchedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ApiCacheTableCompanion(
+                cacheKey: cacheKey,
+                body: body,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String cacheKey,
+                required String body,
+                required DateTime fetchedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ApiCacheTableCompanion.insert(
+                cacheKey: cacheKey,
+                body: body,
+                fetchedAt: fetchedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ApiCacheTableTable, ApiCacheTableData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ApiCacheTableTable,
+                    ApiCacheTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ApiCacheTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ApiCacheTableTable,
+      ApiCacheTableData,
+      $$ApiCacheTableTableFilterComposer,
+      $$ApiCacheTableTableOrderingComposer,
+      $$ApiCacheTableTableAnnotationComposer,
+      $$ApiCacheTableTableCreateCompanionBuilder,
+      $$ApiCacheTableTableUpdateCompanionBuilder,
+      (
+        ApiCacheTableData,
+        BaseReferences<_$AppDatabase, $ApiCacheTableTable, ApiCacheTableData>,
+      ),
+      ApiCacheTableData,
+      PrefetchHooks Function()
+    >;
+typedef $$AccountingOutboxTableTableCreateCompanionBuilder =
+    AccountingOutboxTableCompanion Function({
+      required String id,
+      required String path,
+      required String body,
+      required String label,
+      required DateTime createdAt,
+      Value<String?> lastError,
+      Value<int> rowid,
+    });
+typedef $$AccountingOutboxTableTableUpdateCompanionBuilder =
+    AccountingOutboxTableCompanion Function({
+      Value<String> id,
+      Value<String> path,
+      Value<String> body,
+      Value<String> label,
+      Value<DateTime> createdAt,
+      Value<String?> lastError,
+      Value<int> rowid,
+    });
+
+class $$AccountingOutboxTableTableFilterComposer
+    extends Composer<_$AppDatabase, $AccountingOutboxTableTable> {
+  $$AccountingOutboxTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AccountingOutboxTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $AccountingOutboxTableTable> {
+  $$AccountingOutboxTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AccountingOutboxTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AccountingOutboxTableTable> {
+  $$AccountingOutboxTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
+}
+
+class $$AccountingOutboxTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AccountingOutboxTableTable,
+          AccountingOutboxTableData,
+          $$AccountingOutboxTableTableFilterComposer,
+          $$AccountingOutboxTableTableOrderingComposer,
+          $$AccountingOutboxTableTableAnnotationComposer,
+          $$AccountingOutboxTableTableCreateCompanionBuilder,
+          $$AccountingOutboxTableTableUpdateCompanionBuilder,
+          (
+            AccountingOutboxTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $AccountingOutboxTableTable,
+              AccountingOutboxTableData
+            >,
+          ),
+          AccountingOutboxTableData,
+          PrefetchHooks Function()
+        > {
+  $$AccountingOutboxTableTableTableManager(
+    _$AppDatabase db,
+    $AccountingOutboxTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AccountingOutboxTableTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AccountingOutboxTableTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AccountingOutboxTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> path = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AccountingOutboxTableCompanion(
+                id: id,
+                path: path,
+                body: body,
+                label: label,
+                createdAt: createdAt,
+                lastError: lastError,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String path,
+                required String body,
+                required String label,
+                required DateTime createdAt,
+                Value<String?> lastError = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AccountingOutboxTableCompanion.insert(
+                id: id,
+                path: path,
+                body: body,
+                label: label,
+                createdAt: createdAt,
+                lastError: lastError,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $AccountingOutboxTableTable,
+                    AccountingOutboxTableData
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AccountingOutboxTableTable,
+                    AccountingOutboxTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AccountingOutboxTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AccountingOutboxTableTable,
+      AccountingOutboxTableData,
+      $$AccountingOutboxTableTableFilterComposer,
+      $$AccountingOutboxTableTableOrderingComposer,
+      $$AccountingOutboxTableTableAnnotationComposer,
+      $$AccountingOutboxTableTableCreateCompanionBuilder,
+      $$AccountingOutboxTableTableUpdateCompanionBuilder,
+      (
+        AccountingOutboxTableData,
+        BaseReferences<
+          _$AppDatabase,
+          $AccountingOutboxTableTable,
+          AccountingOutboxTableData
+        >,
+      ),
+      AccountingOutboxTableData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7994,4 +9111,8 @@ class $AppDatabaseManager {
       $$MembershipsTableTableTableManager(_db, _db.membershipsTable);
   $$AuditLogsTableTableTableManager get auditLogsTable =>
       $$AuditLogsTableTableTableManager(_db, _db.auditLogsTable);
+  $$ApiCacheTableTableTableManager get apiCacheTable =>
+      $$ApiCacheTableTableTableManager(_db, _db.apiCacheTable);
+  $$AccountingOutboxTableTableTableManager get accountingOutboxTable =>
+      $$AccountingOutboxTableTableTableManager(_db, _db.accountingOutboxTable);
 }
