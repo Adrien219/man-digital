@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Nécessaire pour joindre le serveur, y compris dans l'APK de production. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="C.E.D.C Le Chandelier"
         android:name="${applicationName}"
