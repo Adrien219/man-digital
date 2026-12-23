@@ -1,4 +1,4 @@
-"""Gère les super administrateurs : `python -m app.super_admin ajouter|desactiver|reactiver|lister`."""
+"""Gère les super administrateurs : `python -m app.super_admin lister` (ou ajouter, etc.)."""
 
 import argparse
 import sys
