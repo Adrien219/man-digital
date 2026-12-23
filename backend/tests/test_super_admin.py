@@ -83,3 +83,29 @@ def test_desactivation_refuse_un_numero_inconnu(run, db_session: Session, capsys
     create_first_super_admin(db_session, phone_number=OLD, password="ancien-secret")
     assert run("desactiver", NEW) == 1
     assert "Aucun super administrateur actif" in capsys.readouterr().err
+
+
+def test_reactiver_conserve_le_mot_de_passe(
+    run, db_client: TestClient, db_session: Session
+) -> None:
+    create_first_super_admin(db_session, phone_number=OLD, password="ancien-secret")
+    assert run("ajouter", NEW, ("nouveau-secret", "nouveau-secret")) == 0
+    assert run("desactiver", OLD) == 0
+    assert run("desactiver", NEW) == 1  # il ne reste que lui
+    assert _login(db_client, OLD, "ancien-secret") == 401
+
+    assert run("reactiver", OLD) == 0
+    assert _login(db_client, OLD, "ancien-secret") == 200
+    assert set(list_super_admin_phones(db_session)) == {OLD, NEW}
+
+
+def test_reactivation_refuse_un_compte_non_admin_ou_deja_actif(
+    run, db_session: Session, as_member_user: User, capsys
+) -> None:
+    create_first_super_admin(db_session, phone_number=OLD, password="ancien-secret")
+    as_member_user.is_active = False
+    db_session.commit()
+    for phone in (OLD, as_member_user.phone_number):
+        assert run("reactiver", phone) == 1
+        assert "Aucun super administrateur désactivé" in capsys.readouterr().err
+    assert as_member_user.is_active is False

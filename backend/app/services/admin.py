@@ -230,6 +230,22 @@ def deactivate_super_admin(db: Session, *, phone_number: str) -> None:
     db.commit()
 
 
+def reactivate_super_admin(db: Session, *, phone_number: str) -> None:
+    """Réactive un super administrateur désactivé, sans toucher à son mot de passe."""
+    stmt = select(User).where(
+        User.phone_number == phone_number,
+        User.role == UserRole.SUPER_ADMIN.value,
+        User.is_active.is_(False),
+    )
+    user = db.execute(stmt).scalar_one_or_none()
+    if user is None:
+        raise ValueError("Aucun super administrateur désactivé n'utilise ce numéro.")
+    before = _user_to_dict(user)
+    user.is_active = True
+    _audit_user(db, author=None, action="update", user=user, before=before)
+    db.commit()
+
+
 def list_audit_logs(
     db: Session,
     *,

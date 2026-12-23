@@ -1,16 +1,16 @@
-"""Gère les super administrateurs : `python -m app.super_admin ajouter|desactiver|lister`."""
+"""Gère les super administrateurs : `python -m app.super_admin ajouter|desactiver|reactiver|lister`."""
 
 import argparse
 import sys
 
 from app.cli_prompts import ask_credentials, print_super_admins
 from app.db.session import SessionLocal
-from app.services.admin import add_super_admin, deactivate_super_admin
+from app.services.admin import add_super_admin, deactivate_super_admin, reactivate_super_admin
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.super_admin")
-    parser.add_argument("action", choices=["ajouter", "desactiver", "lister"])
+    parser.add_argument("action", choices=["ajouter", "desactiver", "reactiver", "lister"])
     action = parser.parse_args(argv).action
     with SessionLocal() as db:
         print_super_admins(db)
@@ -23,6 +23,10 @@ def main(argv: list[str] | None = None) -> int:
                 phone_number = input("Numéro à désactiver (+243XXXXXXXXX) : ").strip()
                 deactivate_super_admin(db, phone_number=phone_number)
                 sys.stdout.write(f"Compte {phone_number} désactivé (rien n'est effacé).\n")
+            elif action == "reactiver":
+                phone_number = input("Numéro à réactiver (+243XXXXXXXXX) : ").strip()
+                reactivate_super_admin(db, phone_number=phone_number)
+                sys.stdout.write(f"Compte {phone_number} réactivé, mot de passe inchangé.\n")
         except ValueError as exc:
             sys.stderr.write(f"{exc}\n")
             return 1
