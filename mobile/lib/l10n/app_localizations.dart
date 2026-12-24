@@ -1777,6 +1777,12 @@ abstract class AppLocalizations {
   /// **'Copié dans le presse-papiers.'**
   String get copiedNotice;
 
+  /// Sur ordinateur, Appeler et SMS copient le numéro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro {phone} copié : composez-le depuis votre téléphone.'**
+  String phoneCopiedNotice(String phone);
+
   /// No description provided for @deletedNotice.
   ///
   /// In fr, this message translates to:
@@ -3534,6 +3540,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'N° de reçu'**
   String get accReceiptNumber;
+
+  /// Écran des dons à encaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dons à encaisser'**
+  String get accPendingTitle;
+
+  /// Écran des dons à encaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dons confirmés qui ne sont encore dans aucune caisse. Les dons Mobile Money y entrent seuls à leur confirmation. Encaissez un don en espèces quand l\'argent est dans la caisse, sauf s\'il est déjà compté dans le bordereau du culte.'**
+  String get accPendingHint;
+
+  /// Écran des dons à encaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les dons confirmés sont dans une caisse.'**
+  String get accPendingEmpty;
+
+  /// Écran des dons à encaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaisser'**
+  String get accPendingCash;
+
+  /// Écran des dons à encaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout encaisser'**
+  String get accPendingCashAll;
+
+  /// Écran des dons à encaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque don entre dans la caisse de son moyen de paiement et de sa devise. Vérifiez qu\'aucun de ces dons n\'est déjà compté dans un bordereau, sinon il serait compté deux fois.'**
+  String get accPendingCashAllWarning;
+
+  /// Écran des dons à encaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune caisse active pour ce moyen de paiement et cette devise.'**
+  String get accPendingNoAccount;
+
+  /// Caisse proposée pour un don à encaisser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Caisse : {account}'**
+  String accPendingTarget(String account);
+
+  /// Confirmation d'encaissement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Don encaissé dans « {account} ».'**
+  String accPendingCashed(String account);
+
+  /// Résultat de « Tout encaisser ».
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucun don encaissé.} =1{1 don encaissé.} other{{count} dons encaissés.}}'**
+  String accPendingCashAllDone(int count);
+
+  /// Carte de l'accueil Comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 don confirmé à encaisser} other{{count} dons confirmés à encaisser}}'**
+  String accPendingBanner(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -137,7 +137,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                     icon: Icons.account_balance_wallet_outlined,
                     title: l10n.adminEntryFinanceTitle,
                     subtitle: l10n.adminEntryFinanceSubtitle,
-                    route: '/finance/treasury',
+                    route: '/comptabilite',
                   ),
                 _EntryTile(
                   icon: Icons.apartment_outlined,

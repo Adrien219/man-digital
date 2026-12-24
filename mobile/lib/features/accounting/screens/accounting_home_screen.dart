@@ -62,6 +62,11 @@ class AccountingHomeScreen extends ConsumerWidget {
       ],
       if (canViewAccounting(role)) ...<Widget>[
         ActionTile(
+          icon: Icons.volunteer_activism_outlined,
+          label: l10n.accPendingTitle,
+          onTap: () => context.push('/comptabilite/dons-a-encaisser'),
+        ),
+        ActionTile(
           icon: Icons.receipt_long_outlined,
           label: l10n.accJournalTitle,
           onTap: () => context.push('/comptabilite/operations'),
@@ -112,6 +117,7 @@ class AccountingHomeScreen extends ConsumerWidget {
           children: <Widget>[
             const _OutboxCard(),
             if (canViewAccounting(role)) ...<Widget>[
+              const _PendingDonationsCard(),
               SectionTitle(l10n.accAccountsTitle),
               const _AccountsList(),
               const SizedBox(height: 16),
@@ -169,6 +175,26 @@ class _AccountsList extends ConsumerWidget {
             );
           },
         );
+  }
+}
+
+/// Rappel des dons confirmés qui attendent d'entrer dans une caisse.
+class _PendingDonationsCard extends ConsumerWidget {
+  const _PendingDonationsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final int count = ref.watch(pendingDonationsProvider).value?.length ?? 0;
+    if (count == 0) return const SizedBox.shrink();
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.volunteer_activism_outlined),
+        title: Text(l10n.accPendingBanner(count)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/comptabilite/dons-a-encaisser'),
+      ),
+    );
   }
 }
 

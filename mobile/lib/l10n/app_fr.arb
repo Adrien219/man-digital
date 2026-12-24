@@ -1039,6 +1039,15 @@
   "actionShare": "Partager",
   "actionUnavailable": "Action indisponible sur cet appareil.",
   "copiedNotice": "Copié dans le presse-papiers.",
+  "phoneCopiedNotice": "Numéro {phone} copié : composez-le depuis votre téléphone.",
+  "@phoneCopiedNotice": {
+    "description": "Sur ordinateur, Appeler et SMS copient le numéro.",
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "deletedNotice": "Supprimé (restaurable depuis la corbeille).",
   "restoredNotice": "Restauré.",
   "savedNotice": "Enregistré.",
@@ -2206,5 +2215,69 @@
   "accReceiptNumber": "N° de reçu",
   "@accReceiptNumber": {
     "description": "Comptabilité"
+  },
+  "accPendingTitle": "Dons à encaisser",
+  "@accPendingTitle": {
+    "description": "Écran des dons à encaisser."
+  },
+  "accPendingHint": "Dons confirmés qui ne sont encore dans aucune caisse. Les dons Mobile Money y entrent seuls à leur confirmation. Encaissez un don en espèces quand l'argent est dans la caisse, sauf s'il est déjà compté dans le bordereau du culte.",
+  "@accPendingHint": {
+    "description": "Écran des dons à encaisser."
+  },
+  "accPendingEmpty": "Tous les dons confirmés sont dans une caisse.",
+  "@accPendingEmpty": {
+    "description": "Écran des dons à encaisser."
+  },
+  "accPendingCash": "Encaisser",
+  "@accPendingCash": {
+    "description": "Écran des dons à encaisser."
+  },
+  "accPendingCashAll": "Tout encaisser",
+  "@accPendingCashAll": {
+    "description": "Écran des dons à encaisser."
+  },
+  "accPendingCashAllWarning": "Chaque don entre dans la caisse de son moyen de paiement et de sa devise. Vérifiez qu'aucun de ces dons n'est déjà compté dans un bordereau, sinon il serait compté deux fois.",
+  "@accPendingCashAllWarning": {
+    "description": "Écran des dons à encaisser."
+  },
+  "accPendingNoAccount": "Aucune caisse active pour ce moyen de paiement et cette devise.",
+  "@accPendingNoAccount": {
+    "description": "Écran des dons à encaisser."
+  },
+  "accPendingTarget": "Caisse : {account}",
+  "@accPendingTarget": {
+    "description": "Caisse proposée pour un don à encaisser.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "accPendingCashed": "Don encaissé dans « {account} ».",
+  "@accPendingCashed": {
+    "description": "Confirmation d'encaissement.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "accPendingCashAllDone": "{count, plural, =0{Aucun don encaissé.} =1{1 don encaissé.} other{{count} dons encaissés.}}",
+  "@accPendingCashAllDone": {
+    "description": "Résultat de « Tout encaisser ».",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accPendingBanner": "{count, plural, =1{1 don confirmé à encaisser} other{{count} dons confirmés à encaisser}}",
+  "@accPendingBanner": {
+    "description": "Carte de l'accueil Comptabilité.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

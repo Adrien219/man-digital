@@ -6,6 +6,7 @@ import 'package:man_digital/features/accounting/screens/count_sheets_screen.dart
 import 'package:man_digital/features/accounting/screens/expenses_screen.dart';
 import 'package:man_digital/features/accounting/screens/ledger_screens.dart';
 import 'package:man_digital/features/accounting/screens/report_screens.dart';
+import 'package:man_digital/features/accounting/screens/pending_donations_screen.dart';
 import 'package:man_digital/features/accounting/screens/statements_screen.dart';
 import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/core/router/app_shell.dart';
@@ -37,8 +38,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final user = ref.read(authProvider).user;
       final loc = state.matchedLocation;
-      if (loc == '/finance/treasury' && !canViewTreasury(user?.role))
-        return '/';
+      // Un seul espace finances : l'ancien tableau de bord trésorier mène à la
+      // Comptabilité (caisses, journal, dons à encaisser).
+      if (loc == '/finance/treasury') {
+        return canViewTreasury(user?.role) ? '/comptabilite' : '/';
+      }
       if (loc == '/supervision' && !canViewSupervision(user?.role)) return '/';
       if (loc == '/audit' &&
           !canViewAuditLog(user?.role) &&
@@ -181,6 +185,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/comptabilite/releves',
         builder: (context, state) => const StatementsScreen(),
+      ),
+      GoRoute(
+        path: '/comptabilite/dons-a-encaisser',
+        builder: (context, state) => const PendingDonationsScreen(),
       ),
       GoRoute(
         path: '/comptabilite/attestation',

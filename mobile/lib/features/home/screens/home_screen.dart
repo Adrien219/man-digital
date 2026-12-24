@@ -33,13 +33,6 @@ class HomeScreen extends ConsumerWidget {
           label: l10n.adminDashboardTitle,
           onTap: () => context.push('/admin'),
         ),
-      if (canViewTreasury(role))
-        ActionTile(
-          icon: Icons.account_balance_outlined,
-          label: l10n.homeFinanceTreasury,
-          color: palette.success,
-          onTap: () => context.push('/finance/treasury'),
-        ),
       if (canOpenAccounting(role))
         ActionTile(
           icon: Icons.calculate_outlined,

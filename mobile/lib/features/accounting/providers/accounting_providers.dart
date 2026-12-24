@@ -53,6 +53,14 @@ final FutureProvider<List<ExpenseRequest>> expensesProvider =
       return rows.map(ExpenseRequest.fromJson).toList(growable: false);
     });
 
+final FutureProvider<List<PendingDonation>> pendingDonationsProvider =
+    FutureProvider<List<PendingDonation>>((Ref ref) async {
+      final List<Map<String, dynamic>> rows = await ref
+          .watch(accountingRepositoryProvider)
+          .fetchList('/dons-a-encaisser');
+      return rows.map(PendingDonation.fromJson).toList(growable: false);
+    });
+
 final FutureProvider<List<Map<String, dynamic>>> exchangeRatesProvider =
     FutureProvider<List<Map<String, dynamic>>>(
       (Ref ref) => ref.watch(accountingRepositoryProvider).fetchList('/taux'),
@@ -130,6 +138,7 @@ void refreshAccounting(WidgetRef ref) {
   ref.invalidate(cashAccountsProvider);
   ref.invalidate(countSheetsProvider);
   ref.invalidate(expensesProvider);
+  ref.invalidate(pendingDonationsProvider);
   ref.invalidate(exchangeRatesProvider);
   ref.invalidate(closedPeriodsProvider);
   ref.invalidate(statementsProvider);

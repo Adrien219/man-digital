@@ -959,6 +959,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get copiedNotice => 'Copié dans le presse-papiers.';
 
   @override
+  String phoneCopiedNotice(String phone) {
+    return 'Numéro $phone copié : composez-le depuis votre téléphone.';
+  }
+
+  @override
   String get deletedNotice => 'Supprimé (restaurable depuis la corbeille).';
 
   @override
@@ -1975,4 +1980,61 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accReceiptNumber => 'N° de reçu';
+
+  @override
+  String get accPendingTitle => 'Dons à encaisser';
+
+  @override
+  String get accPendingHint =>
+      'Dons confirmés qui ne sont encore dans aucune caisse. Les dons Mobile Money y entrent seuls à leur confirmation. Encaissez un don en espèces quand l\'argent est dans la caisse, sauf s\'il est déjà compté dans le bordereau du culte.';
+
+  @override
+  String get accPendingEmpty => 'Tous les dons confirmés sont dans une caisse.';
+
+  @override
+  String get accPendingCash => 'Encaisser';
+
+  @override
+  String get accPendingCashAll => 'Tout encaisser';
+
+  @override
+  String get accPendingCashAllWarning =>
+      'Chaque don entre dans la caisse de son moyen de paiement et de sa devise. Vérifiez qu\'aucun de ces dons n\'est déjà compté dans un bordereau, sinon il serait compté deux fois.';
+
+  @override
+  String get accPendingNoAccount =>
+      'Aucune caisse active pour ce moyen de paiement et cette devise.';
+
+  @override
+  String accPendingTarget(String account) {
+    return 'Caisse : $account';
+  }
+
+  @override
+  String accPendingCashed(String account) {
+    return 'Don encaissé dans « $account ».';
+  }
+
+  @override
+  String accPendingCashAllDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dons encaissés.',
+      one: '1 don encaissé.',
+      zero: 'Aucun don encaissé.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accPendingBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dons confirmés à encaisser',
+      one: '1 don confirmé à encaisser',
+    );
+    return '$_temp0';
+  }
 }
