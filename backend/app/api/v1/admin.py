@@ -1,4 +1,4 @@
-﻿from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user, require_role
@@ -16,12 +16,15 @@ def admin_ping(current_user: User = Depends(require_role(UserRole.SUPER_ADMIN, U
 
 
 @router.get("/me")
-def me(current_user: User = Depends(get_current_user)):
+def me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    member_id = current_user.member_id
+    names = admin_service.member_names(db, [member_id] if member_id else [])
     return {
         "id": str(current_user.id),
         "phone_number": current_user.phone_number,
         "role": current_user.role,
-        "member_id": str(current_user.member_id) if current_user.member_id else None,
+        "member_id": str(member_id) if member_id else None,
+        "display_name": names.get(member_id) if member_id else None,
     }
 
 

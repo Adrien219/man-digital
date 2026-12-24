@@ -36,7 +36,9 @@ class _Server implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-ProviderContainer _container(Map<String, (int, Map<String, dynamic>)> responses) {
+ProviderContainer _container(
+  Map<String, (int, Map<String, dynamic>)> responses,
+) {
   final Dio dio = Dio(BaseOptions(baseUrl: 'http://serveur.test/api/v1'))
     ..httpClientAdapter = _Server(responses);
   return ProviderContainer(overrides: [dioProvider.overrideWithValue(dio)]);
@@ -47,20 +49,31 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'auth.refresh_token': 'ancien',
     });
-    final ProviderContainer container = _container(<String, (int, Map<String, dynamic>)>{
-      '/auth/refresh': (200, <String, dynamic>{
-        'access_token': 'acces',
-        'refresh_token': 'nouveau',
-      }),
-      '/admin/me': (200, <String, dynamic>{
-        'id': 'u1',
-        'phone_number': '+243810000001',
-        'role': 'super_admin',
-      }),
-    });
+    final ProviderContainer container = _container(
+      <String, (int, Map<String, dynamic>)>{
+        '/auth/refresh': (
+          200,
+          <String, dynamic>{
+            'access_token': 'acces',
+            'refresh_token': 'nouveau',
+          },
+        ),
+        '/admin/me': (
+          200,
+          <String, dynamic>{
+            'id': 'u1',
+            'phone_number': '+243810000001',
+            'role': 'super_admin',
+          },
+        ),
+      },
+    );
     addTearDown(container.dispose);
 
-    expect(await container.read(authProvider.notifier).restoreSession(), isTrue);
+    expect(
+      await container.read(authProvider.notifier).restoreSession(),
+      isTrue,
+    );
     final AuthState state = container.read(authProvider);
     expect(state.isOnline, isTrue);
     expect(state.user!.role, UserRole.superAdmin);
@@ -76,12 +89,17 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'auth.refresh_token': 'expire',
     });
-    final ProviderContainer container = _container(<String, (int, Map<String, dynamic>)>{
-      '/auth/refresh': (401, <String, dynamic>{'detail': 'Jeton invalide.'}),
-    });
+    final ProviderContainer container = _container(
+      <String, (int, Map<String, dynamic>)>{
+        '/auth/refresh': (401, <String, dynamic>{'detail': 'Jeton invalide.'}),
+      },
+    );
     addTearDown(container.dispose);
 
-    expect(await container.read(authProvider.notifier).restoreSession(), isFalse);
+    expect(
+      await container.read(authProvider.notifier).restoreSession(),
+      isFalse,
+    );
     expect(container.read(authProvider).isAuthenticated, isFalse);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('auth.refresh_token'), isNull);

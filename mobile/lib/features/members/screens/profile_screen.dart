@@ -44,9 +44,10 @@ class ProfileScreen extends ConsumerWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(
-              user.phoneNumber,
+              user.label,
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            subtitle: user.displayName == null ? null : Text(user.phoneNumber),
             trailing: IconButton(
               tooltip: l10n.actionCopy,
               icon: const Icon(Icons.copy_outlined),
@@ -64,17 +65,14 @@ class ProfileScreen extends ConsumerWidget {
               onTap: () => context.push('/members/${user.memberId}'),
             )
           else
-            InfoRow(
-              label: l10n.memberDetailTitle,
-              value: l10n.profileNoMember,
-            ),
+            InfoRow(label: l10n.memberDetailTitle, value: l10n.profileNoMember),
           const SizedBox(height: 16),
           FilledButton.tonalIcon(
             onPressed: auth.isOnline
                 ? () => showDialog<void>(
-                      context: context,
-                      builder: (_) => const _ChangePasswordDialog(),
-                    )
+                    context: context,
+                    builder: (_) => const _ChangePasswordDialog(),
+                  )
                 : null,
             icon: const Icon(Icons.lock_reset),
             label: Text(l10n.changePasswordTitle),
@@ -133,7 +131,9 @@ class _ChangePasswordDialogState extends ConsumerState<_ChangePasswordDialog> {
       _error = null;
     });
     try {
-      await ref.read(authedApiProvider).send(
+      await ref
+          .read(authedApiProvider)
+          .send(
             (Dio dio) => dio.post<void>(
               '/auth/change-password',
               data: <String, String>{

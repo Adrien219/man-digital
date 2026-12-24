@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import uuid
 from typing import Any
@@ -44,6 +44,16 @@ def _user_to_dict(user: User) -> dict[str, Any]:
     }
 
 
+def member_names(db: Session, member_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """Prénom et nom des fiches membres liées aux comptes, pour les afficher."""
+    if not member_ids:
+        return {}
+    rows = db.execute(
+        select(Member.id, Member.first_name, Member.last_name).where(Member.id.in_(member_ids))
+    )
+    return {row.id: f"{row.first_name} {row.last_name}".strip() for row in rows}
+
+
 def _audit_user(
     db: Session,
     *,
@@ -80,8 +90,12 @@ def list_users(
     stmt = select(User).order_by(User.created_at.desc())
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
     items = db.execute(stmt.offset((page - 1) * size).limit(size)).scalars().all()
+    names = member_names(db, [u.member_id for u in items if u.member_id])
     return {
-        "items": [_user_to_dict(u) for u in items],
+        "items": [
+            {**_user_to_dict(u), "display_name": names.get(u.member_id) if u.member_id else None}
+            for u in items
+        ],
         "page": page,
         "size": size,
         "total": total,

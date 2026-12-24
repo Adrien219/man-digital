@@ -35,14 +35,15 @@ class _AdminFamiliesScreenState extends ConsumerState<AdminFamiliesScreen> {
         body: Center(child: Text(l10n.roleAccessDenied)),
       );
     }
-    final AsyncValue<List<FamilyModel>> async =
-        ref.watch(_showDeleted ? deletedFamiliesProvider : familiesProvider);
+    final AsyncValue<List<FamilyModel>> async = ref.watch(
+      _showDeleted ? deletedFamiliesProvider : familiesProvider,
+    );
     final String query = _query.trim().toLowerCase();
     final List<FamilyModel> items = <FamilyModel>[
       for (final FamilyModel family in async.value ?? const <FamilyModel>[])
-        if ('${family.name} ${family.address ?? ''}'
-            .toLowerCase()
-            .contains(query))
+        if ('${family.name} ${family.address ?? ''}'.toLowerCase().contains(
+          query,
+        ))
           family,
     ];
     final Map<String, int> sizes = <String, int>{};
