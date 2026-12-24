@@ -1381,6 +1381,29 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get notificationsExpenseToApproveTitle => 'Dépense à approuver';
+
+  @override
+  String get notificationsExpenseToPayTitle => 'Dépense à payer';
+
+  @override
+  String get notificationsCountToRecheckTitle => 'Bordereau à recompter';
+
+  @override
+  String get notificationsExpenseApprovedTitle => 'Votre dépense est approuvée';
+
+  @override
+  String get notificationsExpenseRejectedTitle => 'Votre dépense est refusée';
+
+  @override
+  String get notificationsExpensePaidTitle => 'Votre dépense est payée';
+
+  @override
+  String notificationsTodoBody(String label, String amount) {
+    return '$label · $amount';
+  }
+
+  @override
   String get notificationsJustNow => 'À l\'instant';
 
   @override

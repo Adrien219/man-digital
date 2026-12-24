@@ -19,6 +19,17 @@ class NotificationContent {
   final IconData icon;
   final Color color;
 
+  NotificationContent._todo(
+    AppLocalizations l10n,
+    AppNotification notification, {
+    required this.title,
+    required this.icon,
+    required this.color,
+  }) : body = l10n.notificationsTodoBody(
+         notification.argument ?? '',
+         notification.amount ?? '',
+       );
+
   factory NotificationContent.of(
     BuildContext context,
     AppNotification notification,
@@ -57,6 +68,54 @@ class NotificationContent {
           ),
           icon: Icons.report_gmailerrorred_outlined,
           color: palette.danger,
+        );
+      case AppNotificationKind.expenseToApprove:
+        return NotificationContent._todo(
+          l10n,
+          notification,
+          title: l10n.notificationsExpenseToApproveTitle,
+          icon: Icons.fact_check_outlined,
+          color: palette.warning,
+        );
+      case AppNotificationKind.expenseToPay:
+        return NotificationContent._todo(
+          l10n,
+          notification,
+          title: l10n.notificationsExpenseToPayTitle,
+          icon: Icons.payments_outlined,
+          color: palette.warning,
+        );
+      case AppNotificationKind.countToRecheck:
+        return NotificationContent._todo(
+          l10n,
+          notification,
+          title: l10n.notificationsCountToRecheckTitle,
+          icon: Icons.calculate_outlined,
+          color: palette.warning,
+        );
+      case AppNotificationKind.expenseApproved:
+        return NotificationContent._todo(
+          l10n,
+          notification,
+          title: l10n.notificationsExpenseApprovedTitle,
+          icon: Icons.thumb_up_alt_outlined,
+          color: palette.success,
+        );
+      case AppNotificationKind.expenseRejected:
+        return NotificationContent._todo(
+          l10n,
+          notification,
+          title: l10n.notificationsExpenseRejectedTitle,
+          icon: Icons.block_outlined,
+          color: palette.danger,
+        );
+      case AppNotificationKind.expensePaid:
+        return NotificationContent._todo(
+          l10n,
+          notification,
+          title: l10n.notificationsExpensePaidTitle,
+          icon: Icons.check_circle_outline,
+          color: palette.success,
         );
     }
   }

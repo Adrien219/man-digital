@@ -1380,6 +1380,42 @@
       }
     }
   },
+  "notificationsExpenseToApproveTitle": "Dépense à approuver",
+  "@notificationsExpenseToApproveTitle": {
+    "description": "Titre d'une notification « à faire » envoyée par le serveur."
+  },
+  "notificationsExpenseToPayTitle": "Dépense à payer",
+  "@notificationsExpenseToPayTitle": {
+    "description": "Titre d'une notification « à faire » envoyée par le serveur."
+  },
+  "notificationsCountToRecheckTitle": "Bordereau à recompter",
+  "@notificationsCountToRecheckTitle": {
+    "description": "Titre d'une notification « à faire » envoyée par le serveur."
+  },
+  "notificationsExpenseApprovedTitle": "Votre dépense est approuvée",
+  "@notificationsExpenseApprovedTitle": {
+    "description": "Titre d'une notification « à faire » envoyée par le serveur."
+  },
+  "notificationsExpenseRejectedTitle": "Votre dépense est refusée",
+  "@notificationsExpenseRejectedTitle": {
+    "description": "Titre d'une notification « à faire » envoyée par le serveur."
+  },
+  "notificationsExpensePaidTitle": "Votre dépense est payée",
+  "@notificationsExpensePaidTitle": {
+    "description": "Titre d'une notification « à faire » envoyée par le serveur."
+  },
+  "notificationsTodoBody": "{label} · {amount}",
+  "@notificationsTodoBody": {
+    "description": "Détail d'une notification « à faire » : objet et montant.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "notificationsJustNow": "À l'instant",
   "@notificationsJustNow": {
     "description": "Date relative d'une notification."

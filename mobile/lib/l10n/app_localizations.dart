@@ -2527,6 +2527,48 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 modification a été refusée par le serveur.} other{{count} modifications ont été refusées par le serveur.}} Consultez l\'accueil pour la corriger.'**
   String notificationsRejectedBody(int count);
 
+  /// Titre d'une notification « à faire » envoyée par le serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense à approuver'**
+  String get notificationsExpenseToApproveTitle;
+
+  /// Titre d'une notification « à faire » envoyée par le serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense à payer'**
+  String get notificationsExpenseToPayTitle;
+
+  /// Titre d'une notification « à faire » envoyée par le serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bordereau à recompter'**
+  String get notificationsCountToRecheckTitle;
+
+  /// Titre d'une notification « à faire » envoyée par le serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre dépense est approuvée'**
+  String get notificationsExpenseApprovedTitle;
+
+  /// Titre d'une notification « à faire » envoyée par le serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre dépense est refusée'**
+  String get notificationsExpenseRejectedTitle;
+
+  /// Titre d'une notification « à faire » envoyée par le serveur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre dépense est payée'**
+  String get notificationsExpensePaidTitle;
+
+  /// Détail d'une notification « à faire » : objet et montant.
+  ///
+  /// In fr, this message translates to:
+  /// **'{label} · {amount}'**
+  String notificationsTodoBody(String label, String amount);
+
   /// Date relative d'une notification.
   ///
   /// In fr, this message translates to:

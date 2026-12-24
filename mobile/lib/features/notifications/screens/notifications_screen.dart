@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:man_digital/core/theme/app_colors.dart';
 import 'package:man_digital/core/theme/app_motion.dart';
 import 'package:man_digital/features/notifications/models/app_notification.dart';
@@ -103,7 +104,9 @@ class _NotificationTile extends StatelessWidget {
       notification,
     );
     final TextTheme text = Theme.of(context).textTheme;
+    final String? route = notification.route;
     return Card(
+      clipBehavior: Clip.antiAlias,
       color: notification.read ? AppColors.surfaceLow : AppColors.surfaceMid,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
@@ -113,55 +116,58 @@ class _NotificationTile extends StatelessWidget {
               : content.color.withValues(alpha: 0.35),
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: content.color.withValues(alpha: 0.15),
-              ),
-              child: Icon(content.icon, color: content.color, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(content.title, style: text.titleSmall),
-                      ),
-                      Text(
-                        relativeTime(l10n, notification.createdAt),
-                        style: text.bodySmall,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    content.body,
-                    style: text.bodyMedium?.copyWith(color: AppColors.muted),
-                  ),
-                ],
-              ),
-            ),
-            if (!notification.read)
+      child: InkWell(
+        onTap: route == null ? null : () => context.push(route),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
               Container(
-                margin: const EdgeInsets.only(left: 8, top: 4),
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: AppColors.gold,
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
+                  color: content.color.withValues(alpha: 0.15),
+                ),
+                child: Icon(content.icon, color: content.color, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(content.title, style: text.titleSmall),
+                        ),
+                        Text(
+                          relativeTime(l10n, notification.createdAt),
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      content.body,
+                      style: text.bodyMedium?.copyWith(color: AppColors.muted),
+                    ),
+                  ],
                 ),
               ),
-          ],
+              if (!notification.read)
+                Container(
+                  margin: const EdgeInsets.only(left: 8, top: 4),
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: AppColors.gold,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
