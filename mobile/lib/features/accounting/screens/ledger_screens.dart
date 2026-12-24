@@ -123,7 +123,7 @@ class _OperationsScreenState extends ConsumerState<OperationsScreen> {
                     .whereType<Map<String, dynamic>>()
                     .toList(growable: false);
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: <Widget>[
                 if (page.fromCache) CachedNotice(fetchedAt: page.fetchedAt),
                 if (items.isEmpty) Text(l10n.accEmptyList),
@@ -266,7 +266,7 @@ class ExchangeRatesScreen extends ConsumerWidget {
             error: (Object error, _) =>
                 Center(child: Text(accountingErrorText(l10n, error))),
             data: (List<Map<String, dynamic>> rates) => ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: <Widget>[
                 Text(l10n.accRatesHint),
                 if (rates.isEmpty) Text(l10n.accEmptyList),

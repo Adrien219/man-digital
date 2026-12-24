@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/actions/device_actions.dart';
@@ -18,11 +19,7 @@ class ContactBar extends ConsumerWidget {
     final String? number = phone;
     final String? address = email;
 
-    Widget button(
-      IconData icon,
-      String label,
-      Future<bool> Function() action,
-    ) {
+    Widget button(IconData icon, String label, Future<bool> Function() action) {
       return OutlinedButton.icon(
         icon: Icon(icon, size: 18),
         label: Text(label),
@@ -35,13 +32,29 @@ class ContactBar extends ConsumerWidget {
       );
     }
 
+    // Un navigateur d'ordinateur ne sait ni appeler ni envoyer de SMS :
+    // le numéro est copié et l'utilisateur le compose sur son téléphone.
+    Future<bool> copyNumber(String phone) async {
+      await device.copy(phone);
+      if (context.mounted) showMessage(context, l10n.phoneCopiedNotice(phone));
+      return true;
+    }
+
     return Wrap(
       spacing: 8,
       runSpacing: 8,
       children: <Widget>[
         if (number != null) ...<Widget>[
-          button(Icons.call_outlined, l10n.actionCall, () => device.call(number)),
-          button(Icons.sms_outlined, l10n.actionSms, () => device.sms(number)),
+          button(
+            Icons.call_outlined,
+            l10n.actionCall,
+            () => kIsWeb ? copyNumber(number) : device.call(number),
+          ),
+          button(
+            Icons.sms_outlined,
+            l10n.actionSms,
+            () => kIsWeb ? copyNumber(number) : device.sms(number),
+          ),
           button(
             Icons.chat_outlined,
             l10n.actionWhatsapp,
