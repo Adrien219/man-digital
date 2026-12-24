@@ -2279,5 +2279,13 @@
         "type": "int"
       }
     }
+  },
+  "refreshDone": "Données actualisées.",
+  "@refreshDone": {
+    "description": "Après le bouton Actualiser."
+  },
+  "refreshFailed": "Actualisation impossible : vérifiez la connexion.",
+  "@refreshFailed": {
+    "description": "Échec du bouton Actualiser."
   }
 }

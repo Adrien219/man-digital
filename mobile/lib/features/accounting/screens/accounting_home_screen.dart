@@ -14,6 +14,7 @@ import 'package:man_digital/features/accounting/widgets/operation_sheets.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/refresh_action.dart';
 
 /// Espace Comptabilité : soldes des caisses et accès aux fonctions selon le rôle.
 class AccountingHomeScreen extends ConsumerWidget {
@@ -23,6 +24,7 @@ class AccountingHomeScreen extends ConsumerWidget {
     await ref.read(accountingRepositoryProvider).flushOutbox();
     refreshAccounting(ref);
     ref.invalidate(categoriesProvider);
+    await ref.read(cashAccountsProvider.future);
   }
 
   @override
@@ -102,13 +104,7 @@ class AccountingHomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.accTitle),
-        actions: <Widget>[
-          IconButton(
-            tooltip: l10n.actionRefresh,
-            icon: const Icon(Icons.refresh),
-            onPressed: () => _refresh(ref),
-          ),
-        ],
+        actions: <Widget>[RefreshAction(onRefresh: () => _refresh(ref))],
       ),
       body: RefreshIndicator(
         onRefresh: () => _refresh(ref),

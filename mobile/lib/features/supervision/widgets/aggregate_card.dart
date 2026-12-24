@@ -39,8 +39,13 @@ class AggregateCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 display,
-                style: theme.textTheme.titleLarge?.copyWith(
+                // Chiffres dans la police du texte, comme partout ailleurs.
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 20,
                   color: theme.colorScheme.primary,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
                 ),
               ),
             ],

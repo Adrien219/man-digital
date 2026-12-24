@@ -3606,6 +3606,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 don confirmé à encaisser} other{{count} dons confirmés à encaisser}}'**
   String accPendingBanner(int count);
+
+  /// Après le bouton Actualiser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Données actualisées.'**
+  String get refreshDone;
+
+  /// Échec du bouton Actualiser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actualisation impossible : vérifiez la connexion.'**
+  String get refreshFailed;
 }
 
 class _AppLocalizationsDelegate

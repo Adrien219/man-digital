@@ -2037,4 +2037,11 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get refreshDone => 'Données actualisées.';
+
+  @override
+  String get refreshFailed =>
+      'Actualisation impossible : vérifiez la connexion.';
 }

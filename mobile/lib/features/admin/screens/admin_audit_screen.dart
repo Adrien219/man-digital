@@ -8,6 +8,7 @@ import 'package:man_digital/core/widgets/access_denied_view.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 import 'package:man_digital/core/widgets/skeleton.dart';
+import 'package:man_digital/core/widgets/refresh_action.dart';
 
 /// Tables suivies par le journal serveur, dans l'ordre des filtres.
 const List<String> _auditTables = <String>[
@@ -148,13 +149,7 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.adminAuditTitle),
-        actions: <Widget>[
-          IconButton(
-            tooltip: l10n.actionRefresh,
-            onPressed: _loading ? null : _reload,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
+        actions: <Widget>[RefreshAction(onRefresh: _reload)],
       ),
       body: Column(
         children: <Widget>[

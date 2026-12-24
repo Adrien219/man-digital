@@ -15,6 +15,7 @@ import 'package:man_digital/features/members/widgets/member_picker.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 import 'package:man_digital/core/theme/app_colors.dart';
 import 'package:man_digital/core/widgets/skeleton.dart';
+import 'package:man_digital/core/widgets/refresh_action.dart';
 
 /// Comptes et rôles, lus et écrits sur le serveur (super administrateur).
 final adminUsersProvider = FutureProvider<List<Map<String, dynamic>>>((
@@ -66,10 +67,8 @@ class AdminUsersScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.adminUsersTitle),
         actions: <Widget>[
-          IconButton(
-            tooltip: l10n.actionRefresh,
-            onPressed: () => ref.invalidate(adminUsersProvider),
-            icon: const Icon(Icons.refresh),
+          RefreshAction(
+            onRefresh: () async => ref.refresh(adminUsersProvider.future),
           ),
         ],
       ),
