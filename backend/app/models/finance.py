@@ -64,9 +64,7 @@ class Donation(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     )
 
     # NULL pour un don anonyme.
-    donor_id: Mapped[uuid.UUID | None] = mapped_column(
-        Uuid, ForeignKey("members.id"), default=None
-    )
+    donor_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("members.id"), default=None)
     donor_name: Mapped[str | None] = mapped_column(String(200), default=None)
     amount: Mapped[Decimal] = mapped_column(Numeric(14, 2))
     currency: Mapped[str] = mapped_column(String(3))

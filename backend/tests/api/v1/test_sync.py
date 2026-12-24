@@ -223,9 +223,7 @@ def test_departement_nom_unique_et_responsable_reserve_au_pasteur(
         db_client,
         _op("department", "create", department_id, name="Chorale"),
         _op("department", "create", str(uuid.uuid4()), name="chorale"),
-        _op(
-            "department", "update", department_id, name="Chorale", leader_member_id=str(leader.id)
-        ),
+        _op("department", "update", department_id, name="Chorale", leader_member_id=str(leader.id)),
     )
     assert _statuses(body) == ["applied", "rejected", "rejected"]
 
@@ -233,9 +231,7 @@ def test_departement_nom_unique_et_responsable_reserve_au_pasteur(
     now = datetime.now(UTC).isoformat()
     body = _sync(
         db_client,
-        _op(
-            "department", "update", department_id, name="Chorale", leader_member_id=str(leader.id)
-        ),
+        _op("department", "update", department_id, name="Chorale", leader_member_id=str(leader.id)),
         last_sync_at=now,
     )
     assert _statuses(body) == ["applied"]

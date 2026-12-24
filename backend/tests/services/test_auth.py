@@ -25,9 +25,7 @@ def test_inscription_publique_ignore_le_role_demande(
     )
     assert r.status_code == 201
     assert r.json()["role"] == "member"
-    user = db_session.execute(
-        select(User).where(User.phone_number == "+243811111120")
-    ).scalar_one()
+    user = db_session.execute(select(User).where(User.phone_number == "+243811111120")).scalar_one()
     assert user.role == UserRole.MEMBER.value
 
 

@@ -1,4 +1,4 @@
-﻿from collections import defaultdict, deque
+from collections import defaultdict, deque
 from time import monotonic
 
 from fastapi import HTTPException, Request, status
