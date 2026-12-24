@@ -8,7 +8,10 @@ import 'package:man_digital/l10n/app_localizations.dart';
 /// État de la synchronisation, affiché seulement si l'utilisateur est connecté
 /// au serveur.
 class SyncStatusCard extends ConsumerWidget {
-  const SyncStatusCard({super.key});
+  const SyncStatusCard({super.key, this.onlyWhenNeeded = false});
+
+  /// Cache la carte quand tout est à jour (rien à envoyer, rien de refusé).
+  final bool onlyWhenNeeded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,6 +26,8 @@ class SyncStatusCard extends ConsumerWidget {
 
     final String title;
     if (status.isRunning) {
+      // Une synchronisation normale est brève : inutile de l'annoncer à l'accueil.
+      if (onlyWhenNeeded && pending == 0) return const SizedBox.shrink();
       title = l10n.syncInProgress;
     } else if (status.rejections.isNotEmpty) {
       title = l10n.syncRejectedTitle(status.rejections.length);
@@ -31,6 +36,7 @@ class SyncStatusCard extends ConsumerWidget {
     } else if (pending > 0) {
       title = l10n.adminSyncPending(pending);
     } else {
+      if (onlyWhenNeeded) return const SizedBox.shrink();
       title = l10n.syncUpToDate;
     }
 
