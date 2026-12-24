@@ -7,6 +7,10 @@ import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
+/// Connexion « hors ligne (démo) » : sans serveur, rien n'est enregistré. Réservée aux
+/// démonstrations, activée seulement avec `--dart-define=DEMO_LOGIN=true`.
+const bool kDemoLogin = bool.fromEnvironment('DEMO_LOGIN');
+
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -134,28 +138,31 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         prefixIcon: const Icon(Icons.lock_outline),
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    DropdownButtonFormField<UserRole>(
-                      isExpanded: true,
-                      initialValue: _offlineRole,
-                      dropdownColor: AppColors.surfaceHigh,
-                      borderRadius: BorderRadius.circular(16),
-                      decoration: InputDecoration(
-                        labelText: l10n.offlineLoginRoleLabel,
-                        prefixIcon: const Icon(Icons.badge_outlined),
+                    if (kDemoLogin) ...<Widget>[
+                      const SizedBox(height: 14),
+                      DropdownButtonFormField<UserRole>(
+                        isExpanded: true,
+                        initialValue: _offlineRole,
+                        dropdownColor: AppColors.surfaceHigh,
+                        borderRadius: BorderRadius.circular(16),
+                        decoration: InputDecoration(
+                          labelText: l10n.offlineLoginRoleLabel,
+                          prefixIcon: const Icon(Icons.badge_outlined),
+                        ),
+                        items: UserRole.values
+                            .map(
+                              (UserRole role) => DropdownMenuItem<UserRole>(
+                                value: role,
+                                child: Text(_roleLabel(l10n, role)),
+                              ),
+                            )
+                            .toList(growable: false),
+                        onChanged: (UserRole? value) {
+                          if (value != null)
+                            setState(() => _offlineRole = value);
+                        },
                       ),
-                      items: UserRole.values
-                          .map(
-                            (UserRole role) => DropdownMenuItem<UserRole>(
-                              value: role,
-                              child: Text(_roleLabel(l10n, role)),
-                            ),
-                          )
-                          .toList(growable: false),
-                      onChanged: (UserRole? value) {
-                        if (value != null) setState(() => _offlineRole = value);
-                      },
-                    ),
+                    ],
                     const SizedBox(height: 28),
                     if (isLoading)
                       const Center(
@@ -173,11 +180,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         icon: Icons.arrow_forward,
                         onPressed: () => _submit(l10n),
                       ),
-                    const SizedBox(height: 14),
-                    OutlinedButton(
-                      onPressed: isLoading ? null : () => _submitOffline(l10n),
-                      child: Text(l10n.offlineLoginDemoButton),
-                    ),
+                    if (kDemoLogin) ...<Widget>[
+                      const SizedBox(height: 14),
+                      OutlinedButton(
+                        onPressed: isLoading
+                            ? null
+                            : () => _submitOffline(l10n),
+                        child: Text(l10n.offlineLoginDemoButton),
+                      ),
+                    ],
                     const SizedBox(height: 32),
                     Text(
                       l10n.homeMotto.toUpperCase(),
