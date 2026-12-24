@@ -9,7 +9,9 @@ void main() {
     expect(normalizePhone('0812345678'), '+243812345678');
     expect(normalizePhone('243 812 345 678'), '+243812345678');
     expect(normalizePhone('+243812345678'), '+243812345678');
+    expect(normalizePhone('+243 081 234 56 78'), '+243812345678');
     expect(normalizePhone('12345'), isNull);
+    expect(normalizePhone('+24308123456789'), isNull);
     expect(normalizePhone('0912345678x'), '+243912345678');
   });
 

@@ -137,3 +137,32 @@ def change_password(db: Session, *, user: User, current_password: str, new_passw
         )
     )
     db.commit()
+
+
+def list_super_admin_phones(db: Session) -> list[str]:
+    """Numéros des super administrateurs actifs, du plus ancien au plus récent."""
+    stmt = (
+        select(User.phone_number)
+        .where(User.role == UserRole.SUPER_ADMIN.value, User.is_active.is_(True))
+        .order_by(User.created_at)
+    )
+    return list(db.execute(stmt).scalars())
+
+
+def reset_password(db: Session, *, phone_number: str, new_password: str) -> None:
+    """Redéfinit un mot de passe oublié (commande serveur uniquement, aucune route API)."""
+    user = db.execute(select(User).where(User.phone_number == phone_number)).scalar_one_or_none()
+    if not user:
+        raise ValueError("Aucun compte n'utilise ce numéro de téléphone.")
+    if not user.is_active:
+        raise ValueError("Ce compte est désactivé.")
+    user.password_hash = hash_password(new_password)
+    db.add(
+        AuditLog(
+            user_id=None,
+            action="change_password",
+            table_name=User.__tablename__,
+            entity_id=user.id,
+        )
+    )
+    db.commit()

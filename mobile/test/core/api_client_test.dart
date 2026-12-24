@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Serveur factice : `/auth/login` et `/admin/me` répondent, le reste est absent.
 class _Server implements HttpClientAdapter {
   final List<Uri> requested = <Uri>[];
+  final List<Object?> bodies = <Object?>[];
 
   @override
   Future<ResponseBody> fetch(
@@ -19,6 +20,7 @@ class _Server implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requested.add(options.uri);
+    bodies.add(options.data);
     final Map<String, (int, Map<String, dynamic>)> routes =
         <String, (int, Map<String, dynamic>)>{
           '/api/v1/auth/login': (
@@ -155,6 +157,26 @@ void main() {
     expect(ok, isTrue);
     expect(container.read(authProvider).isOnline, isTrue);
     expect(server.requested.first.path, '/api/v1/auth/login');
+  });
+
+  test('un numéro saisi avec le 0 est envoyé au format du serveur', () async {
+    final _Server server = _Server();
+    final Dio dio = Dio(BaseOptions(baseUrl: 'http://localhost:8000/api/v1'))
+      ..httpClientAdapter = server;
+    final ProviderContainer container = ProviderContainer(
+      overrides: [dioProvider.overrideWithValue(dio)],
+    );
+    addTearDown(container.dispose);
+
+    final bool ok = await container
+        .read(authProvider.notifier)
+        .login(phoneNumber: '+2430810000000', password: 'secret');
+
+    expect(ok, isTrue);
+    expect(
+      (server.bodies.first as Map<String, dynamic>)['phone_number'],
+      '+243810000000',
+    );
   });
 
   test('serveur éteint : le message le dit clairement', () async {

@@ -1,6 +1,7 @@
 ﻿import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:man_digital/core/network/api_client.dart';
+import 'package:man_digital/core/utils/format.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -75,9 +76,15 @@ class AuthNotifier extends Notifier<AuthState> {
     required String phoneNumber,
     required String password,
   }) async {
-    final normalized = phoneNumber.trim();
-    if (!isValidPhone(normalized) || password.isEmpty) {
-      state = state.copyWith(errorMessage: 'Numéro de téléphone ou mot de passe invalide.');
+    final String? normalized = normalizePhone(phoneNumber);
+    if (normalized == null) {
+      state = state.copyWith(
+        errorMessage: 'Numéro invalide : +243 suivi de 9 chiffres.',
+      );
+      return false;
+    }
+    if (password.isEmpty) {
+      state = state.copyWith(errorMessage: 'Saisissez votre mot de passe.');
       return false;
     }
     state = state.copyWith(isLoading: true, clearError: true);
@@ -104,13 +111,13 @@ class AuthNotifier extends Notifier<AuthState> {
       await _storeRefreshToken(refreshToken);
       return true;
     } on DioException catch (e) {
-      final detail = e.response?.data is Map
-          ? (e.response?.data['detail']?.toString())
-          : null;
+      final Object? data = e.response?.data;
+      final Object? rawDetail = data is Map ? data['detail'] : null;
+      final String? detail = rawDetail is String ? rawDetail : null;
       final String fallback = e.response == null
           ? 'Serveur injoignable (${dio.options.baseUrl}). '
               "Vérifiez que l'API est démarrée."
-          : 'Connexion impossible.';
+          : 'Connexion impossible (erreur ${e.response?.statusCode} du serveur).';
       state = state.copyWith(isLoading: false, errorMessage: detail ?? fallback);
       return false;
     } catch (_) {

@@ -47,7 +47,7 @@ def _user_to_dict(user: User) -> dict[str, Any]:
 def _audit_user(
     db: Session,
     *,
-    author: User,
+    author: User | None,
     action: str,
     user: User,
     before: dict[str, Any] | None,
@@ -59,7 +59,7 @@ def _audit_user(
         after["password_changed"] = True
     db.add(
         AuditLog(
-            user_id=author.id,
+            user_id=author.id if author else None,
             action=action,
             table_name=User.__tablename__,
             entity_id=user.id,
@@ -190,6 +190,60 @@ def update_user(
     )
     db.commit()
     return _user_to_dict(user)
+
+
+def add_super_admin(db: Session, *, phone_number: str, password: str) -> None:
+    """Ajoute un super administrateur (commande serveur uniquement, aucune route API)."""
+    if db.execute(select(User.id).where(User.phone_number == phone_number)).first():
+        raise ValueError("Ce numéro de téléphone est déjà utilisé par un compte.")
+    user = User(
+        phone_number=phone_number,
+        password_hash=hash_password(password),
+        role=UserRole.SUPER_ADMIN.value,
+        is_active=True,
+    )
+    db.add(user)
+    db.flush()
+    db.refresh(user)
+    _audit_user(db, author=None, action="create", user=user, before=None)
+    db.commit()
+
+
+def deactivate_super_admin(db: Session, *, phone_number: str) -> None:
+    """Désactive un super administrateur, sans effacer le compte ni son historique."""
+    # Verrou : deux désactivations simultanées ne doivent pas retirer les derniers comptes.
+    stmt = (
+        select(User)
+        .where(User.role == UserRole.SUPER_ADMIN.value, User.is_active.is_(True))
+        .order_by(User.id)
+        .with_for_update()
+    )
+    active = {user.phone_number: user for user in db.execute(stmt).scalars()}
+    user = active.get(phone_number)
+    if user is None:
+        raise ValueError("Aucun super administrateur actif n'utilise ce numéro.")
+    if len(active) == 1:
+        raise ValueError("C'est le dernier super administrateur actif : ajoutez-en un autre avant.")
+    before = _user_to_dict(user)
+    user.is_active = False
+    _audit_user(db, author=None, action="update", user=user, before=before)
+    db.commit()
+
+
+def reactivate_super_admin(db: Session, *, phone_number: str) -> None:
+    """Réactive un super administrateur désactivé, sans toucher à son mot de passe."""
+    stmt = select(User).where(
+        User.phone_number == phone_number,
+        User.role == UserRole.SUPER_ADMIN.value,
+        User.is_active.is_(False),
+    )
+    user = db.execute(stmt).scalar_one_or_none()
+    if user is None:
+        raise ValueError("Aucun super administrateur désactivé n'utilise ce numéro.")
+    before = _user_to_dict(user)
+    user.is_active = True
+    _audit_user(db, author=None, action="update", user=user, before=before)
+    db.commit()
 
 
 def list_audit_logs(

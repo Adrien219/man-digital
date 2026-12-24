@@ -5,9 +5,14 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.models.audit import AuditLog
 from app.models.member import Member
 from app.models.user import User, UserRole
-from app.services.auth import create_first_super_admin
+from app.services.auth import (
+    create_first_super_admin,
+    list_super_admin_phones,
+    reset_password,
+)
 
 
 @pytest.mark.parametrize("role", [r.value for r in UserRole])
@@ -62,4 +67,36 @@ def test_premier_super_admin_refuse_un_numero_deja_utilise(
     with pytest.raises(ValueError, match="déjà utilisé"):
         create_first_super_admin(
             db_session, phone_number=as_member_user.phone_number, password="secret123"
+        )
+
+
+def test_mot_de_passe_oublie_redefini_puis_connexion(
+    db_client: TestClient, db_session: Session
+) -> None:
+    phone = "+243811111124"
+    create_first_super_admin(db_session, phone_number=phone, password="ancien-secret")
+    assert list_super_admin_phones(db_session) == [phone]
+
+    reset_password(db_session, phone_number=phone, new_password="nouveau-secret")
+
+    def login(password: str) -> int:
+        payload = {"phone_number": phone, "password": password}
+        return db_client.post("/api/v1/auth/login", json=payload).status_code
+
+    assert login("ancien-secret") == 401
+    assert login("nouveau-secret") == 200
+    audit = db_session.execute(select(AuditLog)).scalar_one()
+    assert (audit.action, audit.user_id) == ("change_password", None)
+
+
+def test_mot_de_passe_oublie_refuse_un_compte_inconnu_ou_desactive(
+    db_session: Session, as_member_user: User
+) -> None:
+    with pytest.raises(ValueError, match="Aucun compte"):
+        reset_password(db_session, phone_number="+243899999999", new_password="secret123")
+    as_member_user.is_active = False
+    db_session.commit()
+    with pytest.raises(ValueError, match="désactivé"):
+        reset_password(
+            db_session, phone_number=as_member_user.phone_number, new_password="secret123"
         )
