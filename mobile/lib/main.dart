@@ -9,11 +9,17 @@ import 'package:man_digital/features/notifications/providers/notifications_provi
 import 'package:man_digital/features/notifications/widgets/notification_toast_host.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final ProviderContainer container = ProviderContainer();
   // Session serveur conservée : un rechargement de page ne déconnecte plus.
-  container.read(authProvider.notifier).restoreSession();
+  // On l'attend avant le premier écran, sinon le routeur juge les droits d'un
+  // visiteur et renvoie à l'accueil (actualisation, lien direct). Réseau lent :
+  // on n'attend pas plus de quelques secondes.
+  await container
+      .read(authProvider.notifier)
+      .restoreSession()
+      .timeout(const Duration(seconds: 6), onTimeout: () => false);
   runApp(
     UncontrolledProviderScope(
       container: container,
