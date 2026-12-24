@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import lru_cache
 from typing import Literal
 
@@ -27,6 +28,16 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = 30
     login_rate_limit_window_seconds: int = 60
     login_rate_limit_max_attempts: int = 5
+
+    # Comptabilité (valeurs par défaut en attendant la décision du conseil).
+    accounting_timezone: str = "Africa/Lubumbashi"
+    # Au-dessous de ce montant, le trésorier peut approuver seul une dépense.
+    # 0 = toute dépense passe par le pasteur.
+    expense_self_approval_max_usd: Decimal = Decimal("0")
+    expense_self_approval_max_cdf: Decimal = Decimal("0")
+    # Justificatifs (photos, PDF) : dossier du volume Docker et taille maximale.
+    upload_dir: str = "/data/uploads"
+    upload_max_bytes: int = 5 * 1024 * 1024
 
     @property
     def database_url(self) -> URL:

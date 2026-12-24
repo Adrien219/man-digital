@@ -68,3 +68,27 @@ bool canManageMembers(UserRole? role) =>
     role == UserRole.secretary;
 
 bool canManageUsersRoles(UserRole? role) => role == UserRole.superAdmin;
+
+// Comptabilité (mêmes règles que le serveur, routes /comptabilite).
+
+/// Caisses, rapports, clôtures : lecture pour le pasteur, sans écriture.
+bool canViewAccounting(UserRole? role) => canViewTreasury(role);
+
+/// Opérations, transferts, taux, clôture, relevés, paiement des dépenses.
+bool canWriteAccounting(UserRole? role) =>
+    role == UserRole.superAdmin || role == UserRole.treasurer;
+
+/// Comptage des offrandes d'un culte (premier ou second compteur).
+bool canCountOfferings(UserRole? role) =>
+    canViewTreasury(role) || role == UserRole.secretary;
+
+bool canRequestExpense(UserRole? role) =>
+    canCountOfferings(role) || role == UserRole.departmentLeader;
+
+/// Approbation au-delà du seuil du trésorier (seuil 0 par défaut).
+bool canApproveExpense(UserRole? role) =>
+    role == UserRole.superAdmin || role == UserRole.pastor;
+
+/// Accès à l'espace Comptabilité (au moins une de ses fonctions).
+bool canOpenAccounting(UserRole? role) =>
+    canViewAccounting(role) || canRequestExpense(role);

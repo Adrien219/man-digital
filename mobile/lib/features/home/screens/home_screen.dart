@@ -40,6 +40,13 @@ class HomeScreen extends ConsumerWidget {
           color: palette.success,
           onTap: () => context.push('/finance/treasury'),
         ),
+      if (canOpenAccounting(role))
+        ActionTile(
+          icon: Icons.calculate_outlined,
+          label: l10n.accTitle,
+          color: palette.success,
+          onTap: () => context.push('/comptabilite'),
+        ),
       if (canViewSupervision(role))
         ActionTile(
           icon: Icons.insights_outlined,

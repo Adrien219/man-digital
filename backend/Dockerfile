@@ -9,7 +9,8 @@ WORKDIR /srv
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-RUN useradd --system --create-home --uid 1000 appuser && chown appuser:appuser /srv
+RUN useradd --system --create-home --uid 1000 appuser && chown appuser:appuser /srv \
+    && mkdir -p /data/uploads && chown appuser:appuser /data/uploads
 COPY --chown=appuser:appuser app ./app
 COPY --chown=appuser:appuser tests ./tests
 COPY --chown=appuser:appuser ruff.toml ./ruff.toml

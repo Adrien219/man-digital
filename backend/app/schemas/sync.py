@@ -109,3 +109,7 @@ class TransactionPayload(_Payload):
     department_id: uuid.UUID | None = None
     project_label: str | None = Field(default=None, max_length=150)
     created_at: AwareDatetime
+    # Comptabilité : absents des anciennes versions du mobile.
+    cash_account_id: uuid.UUID | None = None
+    category_id: uuid.UUID | None = None
+    operation_date: date | None = None

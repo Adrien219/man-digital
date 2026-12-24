@@ -92,6 +92,11 @@ class _DonationsHistoryScreenState
       appBar: AppBar(
         title: Text(l10n.donationHistoryTitle),
         actions: <Widget>[
+          IconButton(
+            tooltip: l10n.accAttestationTitle,
+            icon: const Icon(Icons.workspace_premium_outlined),
+            onPressed: () => context.push('/comptabilite/attestation'),
+          ),
           const AmountsHiddenButton(),
           ReportMenu(report: () => _report(l10n, donations)),
         ],

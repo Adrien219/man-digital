@@ -11,12 +11,14 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any, ClassVar
 
+from fastapi import HTTPException
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import ColumnElement, false, func, select, true
 from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.orm import Session
 
+from app.models.accounting import ExpenseRequest, MobileMoneyStatement
 from app.models.audit import AuditLog
 from app.models.finance import (
     Donation,
@@ -38,12 +40,12 @@ from app.schemas.sync import (
     SyncOperation,
     TransactionPayload,
 )
+from app.services.accounting.common import get_account, get_category, is_period_closed, local_date
+from app.services.accounting.receipts import next_receipt_number
 from app.services.members import STAFF_ROLES
 
-
-def _receipt_number() -> str:
-    """Numéro de reçu : date du jour et suffixe aléatoire, unique par contrainte en base."""
-    return f"REC-{datetime.now(UTC):%Y%m%d}-{uuid.uuid4().hex[:8].upper()}"
+# Champs comptables : un mobile ancien ne les envoie pas, la valeur du serveur est gardée.
+ACCOUNTING_FIELDS = ("cash_account_id", "category_id", "operation_date")
 
 
 TREASURY_ROLES = {UserRole.SUPER_ADMIN.value, UserRole.PASTOR.value, UserRole.TREASURER.value}
@@ -79,7 +81,7 @@ class EntityHandler:
     ) -> None:
         """Contrôles métier avant création (`row` vide) ou mise à jour."""
 
-    def creation_defaults(self, user: User, data: dict[str, Any]) -> dict[str, Any]:
+    def creation_defaults(self, db: Session, user: User, data: dict[str, Any]) -> dict[str, Any]:
         return {}
 
     def update_values(self, user: User, row: Any, data: dict[str, Any]) -> dict[str, Any]:
@@ -87,6 +89,9 @@ class EntityHandler:
 
     def check_editable(self, row: Any) -> None:
         """Refuse la modification d'une fiche verrouillée."""
+
+    def check_deletable(self, db: Session, row: Any) -> None:
+        """Refuse la suppression d'une fiche verrouillée."""
 
     def audit_user_id(self, user: User, row: Any) -> uuid.UUID | None:
         return user.id
@@ -205,11 +210,14 @@ class DonationHandler(EntityHandler):
         if data["donor_id"] != user.member_id:
             raise RejectedError("Vous ne pouvez enregistrer un don qu'à votre nom.")
 
-    def creation_defaults(self, user: User, data: dict[str, Any]) -> dict[str, Any]:
+    def creation_defaults(self, db: Session, user: User, data: dict[str, Any]) -> dict[str, Any]:
         # Le webhook de paiement confirme les dons en ligne. Un don en espèces saisi
         # par la trésorerie est confirmé tout de suite, avec son numéro de reçu.
         if user.role in TREASURY_ROLES and data.get("payment_method") == PaymentMethod.ESPECES:
-            return {"status": DonationStatus.CONFIRME.value, "receipt_number": _receipt_number()}
+            return {
+                "status": DonationStatus.CONFIRME.value,
+                "receipt_number": next_receipt_number(db),
+            }
         return {"status": DonationStatus.INITIE.value}
 
     def update_values(self, user: User, row: Any, data: dict[str, Any]) -> dict[str, Any]:
@@ -240,6 +248,12 @@ class TransactionHandler(EntityHandler):
     def check(
         self, db: Session, user: User, row: Any | None, data: dict[str, Any], entity_id: uuid.UUID
     ) -> None:
+        if row is not None:
+            self._check_unlocked(db, row)
+        day = data["operation_date"] or local_date(data["created_at"])
+        if is_period_closed(db, day):
+            raise RejectedError(_CLOSED_MESSAGE)
+        self._check_accounting(db, data)
         donation_id = data["source_donation_id"]
         if donation_id is None:
             return
@@ -262,12 +276,64 @@ class TransactionHandler(EntityHandler):
         if already_linked:
             raise RejectedError("Ce don est déjà encaissé.")
 
-    def creation_defaults(self, user: User, data: dict[str, Any]) -> dict[str, Any]:
-        return {"recorded_by_user_id": user.id}
+    def creation_defaults(self, db: Session, user: User, data: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "recorded_by_user_id": user.id,
+            "operation_date": data["operation_date"] or local_date(data["created_at"]),
+        }
 
     def update_values(self, user: User, row: Any, data: dict[str, Any]) -> dict[str, Any]:
         # L'ancienne version reste dans le journal d'audit.
-        return _without_same_date(row, data)
+        values = _without_same_date(row, data)
+        return {
+            key: value
+            for key, value in values.items()
+            if not (key in ACCOUNTING_FIELDS and value is None)
+        }
+
+    def check_deletable(self, db: Session, row: Any) -> None:
+        self._check_unlocked(db, row)
+
+    @staticmethod
+    def _check_accounting(db: Session, data: dict[str, Any]) -> None:
+        try:
+            if data["category_id"] is not None:
+                category = get_category(db, data["category_id"], direction=data["direction"])
+                data["category"] = category.label
+            if data["cash_account_id"] is not None:
+                account = get_account(db, data["cash_account_id"])
+                if account.currency != data["currency"]:
+                    raise RejectedError(
+                        "La caisse choisie n'est pas dans la devise de l'opération."
+                    )
+        except HTTPException as exc:
+            raise RejectedError(str(exc.detail)) from exc
+
+    @staticmethod
+    def _check_unlocked(db: Session, row: Any) -> None:
+        """Un mois clôturé et les écritures produites par la comptabilité sont figés."""
+        if is_period_closed(db, row.operation_date):
+            raise RejectedError(_CLOSED_MESSAGE)
+        linked = (
+            row.transfer_group_id is not None
+            or row.count_sheet_id is not None
+            or row.reverses_transaction_id is not None
+            or db.execute(
+                select(ExpenseRequest.id).where(ExpenseRequest.transaction_id == row.id)
+            ).first()
+            or db.execute(
+                select(MobileMoneyStatement.id).where(
+                    MobileMoneyStatement.fees_transaction_id == row.id
+                )
+            ).first()
+        )
+        if linked:
+            raise RejectedError(
+                "Cette opération vient de la comptabilité : corrigez-la par une contre-écriture."
+            )
+
+
+_CLOSED_MESSAGE = "Ce mois est clôturé : corrigez par une contre-écriture dans un mois ouvert."
 
 
 HANDLERS: dict[EntityType, EntityHandler] = {
@@ -353,6 +419,7 @@ def _apply(
             return
         if _modified_by_someone_else(db, row=row, user=user, last_sync_at=last_sync_at):
             raise ConflictError
+        handler.check_deletable(db, row)
         before = _serialize(row)
         row.deleted_at = datetime.now(UTC)
         if isinstance(row, Group):
@@ -367,7 +434,7 @@ def _apply(
         if operation.operation != "create":
             raise RejectedError("Fiche introuvable sur le serveur.")
         handler.check(db, user, None, data, entity_id)
-        row = handler.model(id=entity_id, **data, **handler.creation_defaults(user, data))
+        row = handler.model(id=entity_id, **{**data, **handler.creation_defaults(db, user, data)})
         db.add(row)
         db.flush()
         db.refresh(row)
