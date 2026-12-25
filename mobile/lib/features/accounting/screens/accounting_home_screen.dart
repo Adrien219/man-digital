@@ -14,6 +14,7 @@ import 'package:man_digital/features/accounting/widgets/operation_sheets.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/core/widgets/refresh_action.dart';
 
 /// Espace Comptabilité : soldes des caisses et accès aux fonctions selon le rôle.
 class AccountingHomeScreen extends ConsumerWidget {
@@ -23,6 +24,7 @@ class AccountingHomeScreen extends ConsumerWidget {
     await ref.read(accountingRepositoryProvider).flushOutbox();
     refreshAccounting(ref);
     ref.invalidate(categoriesProvider);
+    await ref.read(cashAccountsProvider.future);
   }
 
   @override
@@ -62,6 +64,11 @@ class AccountingHomeScreen extends ConsumerWidget {
       ],
       if (canViewAccounting(role)) ...<Widget>[
         ActionTile(
+          icon: Icons.volunteer_activism_outlined,
+          label: l10n.accPendingTitle,
+          onTap: () => context.push('/comptabilite/dons-a-encaisser'),
+        ),
+        ActionTile(
           icon: Icons.receipt_long_outlined,
           label: l10n.accJournalTitle,
           onTap: () => context.push('/comptabilite/operations'),
@@ -97,13 +104,7 @@ class AccountingHomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.accTitle),
-        actions: <Widget>[
-          IconButton(
-            tooltip: l10n.actionRefresh,
-            icon: const Icon(Icons.refresh),
-            onPressed: () => _refresh(ref),
-          ),
-        ],
+        actions: <Widget>[RefreshAction(onRefresh: () => _refresh(ref))],
       ),
       body: RefreshIndicator(
         onRefresh: () => _refresh(ref),
@@ -112,6 +113,7 @@ class AccountingHomeScreen extends ConsumerWidget {
           children: <Widget>[
             const _OutboxCard(),
             if (canViewAccounting(role)) ...<Widget>[
+              const _PendingDonationsCard(),
               SectionTitle(l10n.accAccountsTitle),
               const _AccountsList(),
               const SizedBox(height: 16),
@@ -169,6 +171,26 @@ class _AccountsList extends ConsumerWidget {
             );
           },
         );
+  }
+}
+
+/// Rappel des dons confirmés qui attendent d'entrer dans une caisse.
+class _PendingDonationsCard extends ConsumerWidget {
+  const _PendingDonationsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final int count = ref.watch(pendingDonationsProvider).value?.length ?? 0;
+    if (count == 0) return const SizedBox.shrink();
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.volunteer_activism_outlined),
+        title: Text(l10n.accPendingBanner(count)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/comptabilite/dons-a-encaisser'),
+      ),
+    );
   }
 }
 

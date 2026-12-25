@@ -321,3 +321,30 @@ class StatementResponse(_Out):
     fees_transaction_id: uuid.UUID | None
     notes: str | None
     created_at: datetime
+
+
+# --- Dons à encaisser ----------------------------------------------------------------
+
+
+class PendingDonationResponse(_Out):
+    id: uuid.UUID
+    donor: str
+    type: str
+    amount: Amount
+    currency: str
+    payment_method: str | None
+    receipt_number: str | None
+    date: date
+    suggested_account_id: uuid.UUID | None
+    suggested_account_name: str | None
+
+
+class DonationCashing(_In):
+    # Sans caisse : celle du même moyen de paiement et de la même devise.
+    cash_account_id: uuid.UUID | None = None
+    operation_date: date | None = None
+
+
+class CashAllResponse(BaseModel):
+    cashed: int
+    skipped: int

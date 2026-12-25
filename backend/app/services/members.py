@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
@@ -148,9 +148,7 @@ def list_members(
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
     items = (
         db.execute(
-            stmt.order_by(Member.last_name, Member.first_name)
-            .offset((page - 1) * size)
-            .limit(size)
+            stmt.order_by(Member.last_name, Member.first_name).offset((page - 1) * size).limit(size)
         )
         .scalars()
         .all()
@@ -277,9 +275,7 @@ def list_families(db: Session, *, page: int, size: int, current_user: User) -> d
     stmt = select(Family).where(Family.deleted_at.is_(None))
     total = db.execute(select(func.count()).select_from(stmt.subquery())).scalar_one()
     items = (
-        db.execute(stmt.order_by(Family.name).offset((page - 1) * size).limit(size))
-        .scalars()
-        .all()
+        db.execute(stmt.order_by(Family.name).offset((page - 1) * size).limit(size)).scalars().all()
     )
     return {
         "items": [_family_to_dict(f) for f in items],

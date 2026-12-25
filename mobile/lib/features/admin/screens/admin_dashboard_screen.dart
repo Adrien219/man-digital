@@ -20,9 +20,12 @@ final adminLocalStatsProvider =
       ({int total, int baptises, int convertis, int visiteurs, int pendingSync})
     >((ref) async {
       ref.watch(databaseChangesProvider);
-      final List<MemberModel> members = await ref.watch(allMembersProvider.future);
+      final List<MemberModel> members = await ref.watch(
+        allMembersProvider.future,
+      );
       final int pending = await ref.watch(pendingSyncCountProvider.future);
-      int count(MemberStatus status) => members.where((MemberModel m) => m.status == status).length;
+      int count(MemberStatus status) =>
+          members.where((MemberModel m) => m.status == status).length;
       return (
         total: members.length,
         baptises: count(MemberStatus.membreBaptise),
@@ -76,7 +79,7 @@ class AdminDashboardScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
-          _HeaderCard(name: user.phoneNumber, role: roleLabel(l10n, user.role)),
+          _HeaderCard(name: user.label, role: roleLabel(l10n, user.role)),
           const SizedBox(height: 8),
           const SyncStatusCard(),
           if (!ref.watch(authProvider).isOnline) ...<Widget>[
@@ -134,7 +137,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                     icon: Icons.account_balance_wallet_outlined,
                     title: l10n.adminEntryFinanceTitle,
                     subtitle: l10n.adminEntryFinanceSubtitle,
-                    route: '/finance/treasury',
+                    route: '/comptabilite',
                   ),
                 _EntryTile(
                   icon: Icons.apartment_outlined,
@@ -168,7 +171,8 @@ class AdminDashboardScreen extends ConsumerWidget {
                     subtitle: l10n.adminEntryUsersSubtitle,
                     route: '/admin/users',
                   ),
-                if (canViewAuditLog(user.role) || canViewFinancialAuditOnly(user.role))
+                if (canViewAuditLog(user.role) ||
+                    canViewFinancialAuditOnly(user.role))
                   _EntryTile(
                     icon: Icons.history_outlined,
                     title: l10n.adminEntryLocalAuditTitle,
@@ -241,7 +245,10 @@ class _HeaderCard extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: AppColors.goldGradient,
             ),
-            child: const Icon(Icons.admin_panel_settings_outlined, color: AppColors.onGold),
+            child: const Icon(
+              Icons.admin_panel_settings_outlined,
+              color: AppColors.onGold,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -252,7 +259,9 @@ class _HeaderCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '$name · $role',
-                  style: textTheme.bodyMedium?.copyWith(color: AppColors.goldLight),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.goldLight,
+                  ),
                 ),
               ],
             ),
@@ -295,7 +304,9 @@ class _StatCard extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   value,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: color),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(color: color),
                 ),
                 const SizedBox(height: 4),
                 Text(label, style: Theme.of(context).textTheme.bodySmall),

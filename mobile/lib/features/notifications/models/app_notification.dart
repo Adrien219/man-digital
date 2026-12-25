@@ -3,7 +3,14 @@ enum AppNotificationKind {
   welcome('welcome'),
   offline('offline'),
   backOnline('back_online'),
-  rejected('rejected');
+  rejected('rejected'),
+  // Travail qui attend l'utilisateur, annoncé par le serveur (/notifications/a-faire).
+  expenseToApprove('depense_a_approuver'),
+  expenseToPay('depense_a_payer'),
+  countToRecheck('bordereau_a_recompter'),
+  expenseApproved('depense_approuvee'),
+  expenseRejected('depense_rejetee'),
+  expensePaid('depense_payee');
 
   const AppNotificationKind(this.value);
   final String value;
@@ -23,6 +30,8 @@ class AppNotification {
     required this.kind,
     required this.createdAt,
     this.argument,
+    this.amount,
+    this.route,
     this.read = false,
   });
 
@@ -32,6 +41,12 @@ class AppNotification {
 
   /// Valeur à insérer dans le texte (rôle, nombre de refus...).
   final String? argument;
+
+  /// Montant concerné, déjà accompagné de sa devise (ex. « 60.00 USD »).
+  final String? amount;
+
+  /// Écran à ouvrir quand on touche la notification.
+  final String? route;
   final bool read;
 
   AppNotification markRead() => AppNotification(
@@ -39,6 +54,8 @@ class AppNotification {
     kind: kind,
     createdAt: createdAt,
     argument: argument,
+    amount: amount,
+    route: route,
     read: true,
   );
 
@@ -47,6 +64,8 @@ class AppNotification {
     'kind': kind.value,
     'created_at': createdAt.toIso8601String(),
     'argument': argument,
+    'amount': amount,
+    'route': route,
     'read': read,
   };
 
@@ -62,6 +81,8 @@ class AppNotification {
       kind: kind,
       createdAt: createdAt,
       argument: json['argument'] as String?,
+      amount: json['amount'] as String?,
+      route: json['route'] as String?,
       read: json['read'] == true,
     );
   }

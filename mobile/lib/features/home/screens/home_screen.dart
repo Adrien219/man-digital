@@ -33,13 +33,6 @@ class HomeScreen extends ConsumerWidget {
           label: l10n.adminDashboardTitle,
           onTap: () => context.push('/admin'),
         ),
-      if (canViewTreasury(role))
-        ActionTile(
-          icon: Icons.account_balance_outlined,
-          label: l10n.homeFinanceTreasury,
-          color: palette.success,
-          onTap: () => context.push('/finance/treasury'),
-        ),
       if (canOpenAccounting(role))
         ActionTile(
           icon: Icons.calculate_outlined,
@@ -179,12 +172,9 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SyncStatusCard(),
-              const SizedBox(height: 26),
-              reveal(SectionTitle(l10n.homeHighlightsSection)),
-              reveal(HeroCarousel(slides: slides)),
+              // Action principale visible sans faire défiler l'écran.
               if (canCreateDonation(role)) ...<Widget>[
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
                 reveal(
                   GoldGradientButton(
                     label: l10n.homeFinanceDonate,
@@ -193,6 +183,11 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
               ],
+              // N'apparaît que s'il y a quelque chose à signaler.
+              const SyncStatusCard(onlyWhenNeeded: true),
+              const SizedBox(height: 26),
+              reveal(SectionTitle(l10n.homeHighlightsSection)),
+              reveal(HeroCarousel(slides: slides)),
               if (spaces.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 28),
                 reveal(SectionTitle(l10n.homeSpacesSection)),

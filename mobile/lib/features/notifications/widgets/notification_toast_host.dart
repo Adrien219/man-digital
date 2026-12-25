@@ -68,8 +68,9 @@ class _NotificationToastHostState extends ConsumerState<NotificationToastHost>
   }
 
   void _open() {
+    final String? route = _shown?.route;
     _close();
-    ref.read(appRouterProvider).push('/notifications');
+    ref.read(appRouterProvider).push(route ?? '/notifications');
   }
 
   @override

@@ -159,6 +159,15 @@ def test_creer_un_compte_lie_a_une_fiche_membre(
     assert r.status_code == 201
     assert r.json()["member_id"] == str(member.id)
 
+    # Le compte est présenté par le nom de sa fiche, pas seulement son numéro.
+    listed = {u["phone_number"]: u for u in db_client.get("/api/v1/admin/users").json()["items"]}
+    assert listed["+243820000077"]["display_name"] == "Nouveau Compte"
+    assert listed[admin.phone_number]["display_name"] is None
+    created = db_session.get(User, uuid.UUID(r.json()["id"]))
+    login(created)
+    assert db_client.get("/api/v1/admin/me").json()["display_name"] == "Nouveau Compte"
+    login(admin)
+
     # Une fiche membre ne peut porter qu'un seul compte.
     r = db_client.post("/api/v1/admin/users", json={**payload, "phone_number": "+243820000078"})
     assert r.status_code == 409

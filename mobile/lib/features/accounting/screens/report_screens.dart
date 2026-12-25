@@ -13,6 +13,55 @@ import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 
+/// En dessous de cette largeur (téléphone), un tableau devient une liste de fiches.
+const double _tableMinWidth = 600;
+
+/// Une fiche par ligne : la première colonne en titre, les autres en dessous.
+class _ReportCards extends StatelessWidget {
+  const _ReportCards({required this.section});
+
+  final ReportSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (final List<String> row in section.rows)
+          Card(
+            margin: const EdgeInsets.only(top: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(row.first, style: text.titleSmall),
+                  for (
+                    int i = 1;
+                    i < row.length && i < section.columns.length;
+                    i++
+                  )
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            section.columns[i],
+                            style: text.bodySmall,
+                          ),
+                        ),
+                        Text(row[i], style: text.bodyMedium),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Affiche un rapport (titres, champs, tableaux) tel qu'il sera exporté.
 class ReportView extends StatelessWidget {
   const ReportView({super.key, required this.report});
@@ -40,23 +89,30 @@ class ReportView extends StatelessWidget {
               ],
             ),
           if (section.columns.isNotEmpty)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                columnSpacing: 16,
-                columns: <DataColumn>[
-                  for (final String column in section.columns)
-                    DataColumn(label: Text(column)),
-                ],
-                rows: <DataRow>[
-                  for (final List<String> row in section.rows)
-                    DataRow(
-                      cells: <DataCell>[
-                        for (final String cell in row) DataCell(Text(cell)),
-                      ],
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) =>
+                  constraints.maxWidth < _tableMinWidth &&
+                      section.columns.length > 2
+                  ? _ReportCards(section: section)
+                  : SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: DataTable(
+                        columnSpacing: 16,
+                        columns: <DataColumn>[
+                          for (final String column in section.columns)
+                            DataColumn(label: Text(column)),
+                        ],
+                        rows: <DataRow>[
+                          for (final List<String> row in section.rows)
+                            DataRow(
+                              cells: <DataCell>[
+                                for (final String cell in row)
+                                  DataCell(Text(cell)),
+                              ],
+                            ),
+                        ],
+                      ),
                     ),
-                ],
-              ),
             ),
         ],
       ],

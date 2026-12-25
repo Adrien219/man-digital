@@ -27,8 +27,9 @@ class FamilyDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final AsyncValue<List<FamilyModel>> active = ref.watch(familiesProvider);
-    final AsyncValue<List<FamilyModel>> deleted =
-        ref.watch(deletedFamiliesProvider);
+    final AsyncValue<List<FamilyModel>> deleted = ref.watch(
+      deletedFamiliesProvider,
+    );
     final FamilyModel? family = <FamilyModel>[
       ...active.value ?? const <FamilyModel>[],
       ...deleted.value ?? const <FamilyModel>[],
@@ -44,16 +45,16 @@ class FamilyDetailScreen extends ConsumerWidget {
       );
     }
 
-    final bool canManage =
-        canManageMembers(ref.watch(authProvider).user?.role);
+    final bool canManage = canManageMembers(ref.watch(authProvider).user?.role);
     final bool editable = canManage && !family.isDeleted;
     final List<MemberModel> all =
         ref.watch(allMembersProvider).value ?? const <MemberModel>[];
     final List<MemberModel> members = all
         .where((MemberModel m) => m.familyId == familyId)
         .toList(growable: false);
-    final MemberModel? head =
-        all.where((MemberModel m) => m.id == family.headMemberId).firstOrNull;
+    final MemberModel? head = all
+        .where((MemberModel m) => m.id == family.headMemberId)
+        .firstOrNull;
     final MemberRepository repository = ref.read(memberRepositoryProvider);
     final FamiliesNotifier notifier = ref.read(familiesProvider.notifier);
 
@@ -81,43 +82,37 @@ class FamilyDetailScreen extends ConsumerWidget {
     }
 
     Report report() => Report(
-          title: l10n.familyReportTitle(family.name),
-          fileName: 'famille_${family.id.split('-').first}',
-          subtitle: family.isDeleted ? l10n.deletedNotice : null,
-          sections: <ReportSection>[
-            ReportSection(
-              fields: <(String, String)>[
-                (
-                  l10n.familyHeadLabel,
-                  head?.fullName ?? l10n.notProvided,
-                ),
-                (
-                  l10n.adminFamilyAddressLabel,
-                  family.address ?? l10n.notProvided,
-                ),
-              ],
-            ),
-            if (members.isNotEmpty)
-              ReportSection(
-                title: l10n.adminEntryMembersTitle,
-                columns: <String>[
-                  l10n.memberLastNameLabel,
-                  l10n.memberFirstNameLabel,
-                  l10n.memberStatusLabel,
-                  l10n.phoneLabel,
-                ],
-                rows: <List<String>>[
-                  for (final MemberModel member in members)
-                    <String>[
-                      member.lastName,
-                      member.firstName,
-                      memberStatusLabel(l10n, member.status),
-                      member.phoneNumber ?? '',
-                    ],
-                ],
-              ),
+      title: l10n.familyReportTitle(family.name),
+      fileName: 'famille_${family.id.split('-').first}',
+      subtitle: family.isDeleted ? l10n.deletedNotice : null,
+      sections: <ReportSection>[
+        ReportSection(
+          fields: <(String, String)>[
+            (l10n.familyHeadLabel, head?.fullName ?? l10n.notProvided),
+            (l10n.adminFamilyAddressLabel, family.address ?? l10n.notProvided),
           ],
-        );
+        ),
+        if (members.isNotEmpty)
+          ReportSection(
+            title: l10n.adminEntryMembersTitle,
+            columns: <String>[
+              l10n.memberLastNameLabel,
+              l10n.memberFirstNameLabel,
+              l10n.memberStatusLabel,
+              l10n.phoneLabel,
+            ],
+            rows: <List<String>>[
+              for (final MemberModel member in members)
+                <String>[
+                  member.lastName,
+                  member.firstName,
+                  memberStatusLabel(l10n, member.status),
+                  member.phoneNumber ?? '',
+                ],
+            ],
+          ),
+      ],
+    );
 
     return Scaffold(
       appBar: AppBar(

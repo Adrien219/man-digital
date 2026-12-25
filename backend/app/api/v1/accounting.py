@@ -18,12 +18,14 @@ from app.schemas.accounting import (
     CashAccountCreate,
     CashAccountResponse,
     CashAccountUpdate,
+    CashAllResponse,
     CategoryCreate,
     CategoryResponse,
     CategoryUpdate,
     CountSheetCreate,
     CountSheetPost,
     CountSheetResponse,
+    DonationCashing,
     ExchangeRateCreate,
     ExchangeRateResponse,
     ExpenseCreate,
@@ -33,6 +35,7 @@ from app.schemas.accounting import (
     OperationCreate,
     OperationResponse,
     PaginatedOperations,
+    PendingDonationResponse,
     PeriodClose,
     PeriodResponse,
     ReversalCreate,
@@ -46,6 +49,7 @@ from app.services.accounting import (
     attachments,
     closing,
     count_sheets,
+    donations,
     expenses,
     ledger,
     receipts,
@@ -156,6 +160,32 @@ def reverse_operation(
         reason=payload.reason,
         operation_date=payload.operation_date,
     )
+
+
+# --- Dons à encaisser ----------------------------------------------------------------
+
+
+@router.get("/dons-a-encaisser", response_model=list[PendingDonationResponse])
+def list_pending_donations(db: Session = Db, user: User = CurrentUser) -> Any:
+    return donations.list_pending(db, user=user)
+
+
+@router.post("/dons-a-encaisser/{donation_id}", response_model=OperationResponse, status_code=201)
+def cash_donation(
+    donation_id: uuid.UUID, payload: DonationCashing, db: Session = Db, user: User = CurrentUser
+) -> Any:
+    return donations.cash_donation(
+        db,
+        user=user,
+        donation_id=donation_id,
+        cash_account_id=payload.cash_account_id,
+        operation_date=payload.operation_date,
+    )
+
+
+@router.post("/dons-a-encaisser", response_model=CashAllResponse)
+def cash_all_donations(db: Session = Db, user: User = CurrentUser) -> Any:
+    return donations.cash_all_pending(db, user=user)
 
 
 @router.post("/transferts", response_model=TransferResponse, status_code=201)

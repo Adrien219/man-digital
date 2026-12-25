@@ -1,7 +1,10 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:man_digital/core/network/api_client.dart';
 import 'package:man_digital/core/sync/sync_controller.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
@@ -13,6 +16,48 @@ AuthState _signedIn(UserRole role) => AuthState(
   user: UserModel(id: 'u1', phoneNumber: '+243900000000', role: role),
   accessToken: 'jeton',
 );
+
+/// Serveur factice de `/notifications/a-faire` : renvoie la liste du moment.
+class _TodoServer implements HttpClientAdapter {
+  List<Map<String, dynamic>> items = <Map<String, dynamic>>[];
+  int calls = 0;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    calls++;
+    return ResponseBody.fromString(
+      jsonEncode(items),
+      200,
+      headers: <String, List<String>>{
+        'content-type': <String>['application/json'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _SignedInAuth extends AuthNotifier {
+  @override
+  AuthState build() => _signedIn(UserRole.pastor);
+}
+
+Map<String, dynamic> _todo(String key, String kind, String target) =>
+    <String, dynamic>{
+      'key': key,
+      'kind': kind,
+      'target': target,
+      'target_id': 'x',
+      'label': 'Câbles pour la sono',
+      'amount': '60.00',
+      'currency': 'USD',
+      'at': '2026-12-20T10:00:00Z',
+    };
 
 List<AppNotificationKind> _kinds(ProviderContainer c) =>
     c.read(notificationsProvider).map((AppNotification n) => n.kind).toList();
@@ -42,6 +87,65 @@ void main() {
       expect(container.read(unreadNotificationsProvider), 1);
     },
   );
+
+  test('la bienvenue ne revient pas à chaque connexion du même compte', () {
+    final AuthState signedIn = _signedIn(UserRole.treasurer);
+    notifier.onAuthChanged(const AuthState(), signedIn);
+    notifier.onAuthChanged(signedIn, const AuthState());
+    notifier.onAuthChanged(const AuthState(), signedIn);
+    expect(_kinds(container), <AppNotificationKind>[
+      AppNotificationKind.welcome,
+    ]);
+  });
+
+  test(
+    'le travail à faire est annoncé une fois par état, avec son écran',
+    () async {
+      final _TodoServer server = _TodoServer();
+      final ProviderContainer online = ProviderContainer(
+        overrides: [
+          authProvider.overrideWith(_SignedInAuth.new),
+          dioProvider.overrideWithValue(Dio()..httpClientAdapter = server),
+        ],
+      );
+      addTearDown(online.dispose);
+      final NotificationsNotifier n = online.read(
+        notificationsProvider.notifier,
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      server.items = <Map<String, dynamic>>[
+        _todo('depense:1:soumise', 'depense_a_approuver', 'depense'),
+        _todo('bordereau:2:en_attente', 'bordereau_a_recompter', 'bordereau'),
+      ];
+      await n.refreshTodo();
+      List<AppNotification> items = online.read(notificationsProvider);
+      expect(items.map((AppNotification i) => i.kind), <AppNotificationKind>[
+        AppNotificationKind.expenseToApprove,
+        AppNotificationKind.countToRecheck,
+      ]);
+      expect(items.first.route, '/comptabilite/depenses');
+      expect(items.first.amount, '60.00 USD');
+      expect(items.first.argument, 'Câbles pour la sono');
+
+      await n.refreshTodo();
+      expect(online.read(notificationsProvider), hasLength(2));
+
+      server.items = <Map<String, dynamic>>[
+        _todo('depense:1:payee', 'depense_payee', 'depense'),
+      ];
+      await n.refreshTodo();
+      items = online.read(notificationsProvider);
+      expect(items, hasLength(3));
+      expect(items.first.kind, AppNotificationKind.expensePaid);
+      expect(server.calls, 3);
+    },
+  );
+
+  test("sans session serveur, rien n'est demandé", () async {
+    await notifier.refreshTodo();
+    expect(container.read(notificationsProvider), isEmpty);
+  });
 
   test(
     '« hors connexion » une seule fois malgré les nouveaux essais, puis « rétablie »',

@@ -321,3 +321,45 @@ DateTime? _parseDay(String raw) {
 
 double? _parseNumber(String raw) =>
     double.tryParse(raw.replaceAll(' ', '').replaceAll(',', '.'));
+
+/// Don confirmé qui n'est encore dans aucune caisse.
+class PendingDonation {
+  const PendingDonation({
+    required this.id,
+    required this.donor,
+    required this.type,
+    required this.amount,
+    required this.currency,
+    required this.method,
+    required this.date,
+    this.accountId,
+    this.accountName,
+  });
+
+  factory PendingDonation.fromJson(Map<String, dynamic> json) =>
+      PendingDonation(
+        id: '${json['id']}',
+        donor: '${json['donor'] ?? ''}',
+        type: DonationType.fromCode(json['type'] as String?),
+        amount: parseMoney(json['amount']),
+        currency: CurrencyCode.fromCode(json['currency'] as String?),
+        method:
+            PaymentMethod.fromCode(json['payment_method'] as String?) ??
+            PaymentMethod.especes,
+        date: parseDate(json['date']) ?? DateTime.now(),
+        accountId: json['suggested_account_id'] as String?,
+        accountName: json['suggested_account_name'] as String?,
+      );
+
+  final String id;
+  final String donor;
+  final DonationType type;
+  final double amount;
+  final CurrencyCode currency;
+  final PaymentMethod method;
+  final DateTime date;
+
+  /// Caisse proposée (même moyen de paiement, même devise), `null` s'il n'y en a pas.
+  final String? accountId;
+  final String? accountName;
+}

@@ -8,6 +8,7 @@ import 'package:man_digital/core/widgets/access_denied_view.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 import 'package:man_digital/core/widgets/skeleton.dart';
+import 'package:man_digital/core/widgets/refresh_action.dart';
 
 /// Tables suivies par le journal serveur, dans l'ordre des filtres.
 const List<String> _auditTables = <String>[
@@ -96,23 +97,25 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
     });
     final String? table = _table;
     try {
-      final Response<Map<String, dynamic>> response =
-          await ref.read(authedApiProvider).send(
-                (Dio dio) => dio.get<Map<String, dynamic>>(
-                  '/admin/audit-logs',
-                  queryParameters: <String, dynamic>{
-                    'page': _page + 1,
-                    'size': _pageSize,
-                    'table_name': ?table,
-                  },
-                ),
-              );
+      final Response<Map<String, dynamic>> response = await ref
+          .read(authedApiProvider)
+          .send(
+            (Dio dio) => dio.get<Map<String, dynamic>>(
+              '/admin/audit-logs',
+              queryParameters: <String, dynamic>{
+                'page': _page + 1,
+                'size': _pageSize,
+                'table_name': ?table,
+              },
+            ),
+          );
       if (!mounted || table != _table) return;
       final Map<String, dynamic> data = response.data ?? <String, dynamic>{};
       setState(() {
         _items.addAll(
-          (data['items'] as List<dynamic>? ?? <dynamic>[])
-              .map((dynamic e) => Map<String, dynamic>.from(e as Map)),
+          (data['items'] as List<dynamic>? ?? <dynamic>[]).map(
+            (dynamic e) => Map<String, dynamic>.from(e as Map),
+          ),
         );
         _total = (data['total'] as num?)?.toInt() ?? _items.length;
         _page += 1;
@@ -146,13 +149,7 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.adminAuditTitle),
-        actions: <Widget>[
-          IconButton(
-            tooltip: l10n.actionRefresh,
-            onPressed: _loading ? null : _reload,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
+        actions: <Widget>[RefreshAction(onRefresh: _reload)],
       ),
       body: Column(
         children: <Widget>[
@@ -167,7 +164,9 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
                       label: Text(
-                        table == null ? l10n.adminAuditFilterAll : auditTableLabel(l10n, table),
+                        table == null
+                            ? l10n.adminAuditFilterAll
+                            : auditTableLabel(l10n, table),
                       ),
                       selected: _table == table,
                       onSelected: (_) => _selectTable(table),
@@ -183,18 +182,20 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
   }
 
   Widget _message(String text) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(text, textAlign: TextAlign.center),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Text(text, textAlign: TextAlign.center),
+    ),
+  );
 
   Widget _body(AppLocalizations l10n, AuthState auth) {
     if (!auth.isOnline) return _message(l10n.adminAuditOfflineEmpty);
     if (_items.isEmpty) {
       if (_loading) return const SkeletonList();
       if (_error != null) {
-        return _message(l10n.adminAuditUnavailable(serverMessage(_error!) ?? '$_error'));
+        return _message(
+          l10n.adminAuditUnavailable(serverMessage(_error!) ?? '$_error'),
+        );
       }
       return _message(l10n.adminAuditApiEmpty);
     }
@@ -229,7 +230,8 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
               ),
               subtitle: Text(
                 l10n.adminAuditBy(
-                  (entry['user_phone_number'] ?? l10n.adminAuditSystemAuthor).toString(),
+                  (entry['user_phone_number'] ?? l10n.adminAuditSystemAuthor)
+                      .toString(),
                   _when(entry),
                 ),
               ),
@@ -254,7 +256,11 @@ String _show(AppLocalizations l10n, Object? value) {
   return value.toString();
 }
 
-void _showDetail(BuildContext context, AppLocalizations l10n, Map<String, dynamic> entry) {
+void _showDetail(
+  BuildContext context,
+  AppLocalizations l10n,
+  Map<String, dynamic> entry,
+) {
   final Map<String, dynamic> before = Map<String, dynamic>.from(
     entry['before'] as Map? ?? <String, dynamic>{},
   );
@@ -262,17 +268,23 @@ void _showDetail(BuildContext context, AppLocalizations l10n, Map<String, dynami
     entry['after'] as Map? ?? <String, dynamic>{},
   );
   const Set<String> hidden = <String>{'id', 'created_at', 'updated_at'};
-  final List<String> fields = <String>{...before.keys, ...after.keys}
-      .where((String k) => !hidden.contains(k) && '${before[k]}' != '${after[k]}')
-      .toList()
-    ..sort();
+  final List<String> fields =
+      <String>{...before.keys, ...after.keys}
+          .where(
+            (String k) =>
+                !hidden.contains(k) && '${before[k]}' != '${after[k]}',
+          )
+          .toList()
+        ..sort();
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (BuildContext context) => SafeArea(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+        ),
         child: ListView(
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -285,12 +297,16 @@ void _showDetail(BuildContext context, AppLocalizations l10n, Map<String, dynami
             const SizedBox(height: 4),
             Text(
               l10n.adminAuditBy(
-                (entry['user_phone_number'] ?? l10n.adminAuditSystemAuthor).toString(),
+                (entry['user_phone_number'] ?? l10n.adminAuditSystemAuthor)
+                    .toString(),
                 _when(entry),
               ),
             ),
             const Divider(height: 24),
-            Text(l10n.adminAuditFieldsTitle, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              l10n.adminAuditFieldsTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             if (fields.isEmpty) Text(l10n.adminAuditNoDetail),
             for (final String field in fields)

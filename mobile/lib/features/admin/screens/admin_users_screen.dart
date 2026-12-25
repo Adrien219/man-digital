@@ -15,10 +15,15 @@ import 'package:man_digital/features/members/widgets/member_picker.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
 import 'package:man_digital/core/theme/app_colors.dart';
 import 'package:man_digital/core/widgets/skeleton.dart';
+import 'package:man_digital/core/widgets/refresh_action.dart';
 
 /// Comptes et rôles, lus et écrits sur le serveur (super administrateur).
-final adminUsersProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
-  final Response<Map<String, dynamic>> response = await ref.watch(authedApiProvider).send(
+final adminUsersProvider = FutureProvider<List<Map<String, dynamic>>>((
+  ref,
+) async {
+  final Response<Map<String, dynamic>> response = await ref
+      .watch(authedApiProvider)
+      .send(
         (Dio dio) => dio.get<Map<String, dynamic>>(
           '/admin/users',
           queryParameters: <String, int>{'page': 1, 'size': 100},
@@ -48,8 +53,9 @@ class AdminUsersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final UserModel? user = ref.watch(authProvider).user;
-    final AsyncValue<List<Map<String, dynamic>>> async =
-        ref.watch(adminUsersProvider);
+    final AsyncValue<List<Map<String, dynamic>>> async = ref.watch(
+      adminUsersProvider,
+    );
     if (user == null || !canViewDirectory(user.role)) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.adminUsersShortTitle)),
@@ -61,10 +67,8 @@ class AdminUsersScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.adminUsersTitle),
         actions: <Widget>[
-          IconButton(
-            tooltip: l10n.actionRefresh,
-            onPressed: () => ref.invalidate(adminUsersProvider),
-            icon: const Icon(Icons.refresh),
+          RefreshAction(
+            onRefresh: () async => ref.refresh(adminUsersProvider.future),
           ),
         ],
       ),
@@ -96,8 +100,9 @@ class AdminUsersScreen extends ConsumerWidget {
           itemBuilder: (BuildContext context, int index) {
             final Map<String, dynamic> account = items[index];
             final bool active = account['is_active'] == true;
-            final UserRole role =
-                UserRole.fromValue((account['role'] ?? '').toString());
+            final UserRole role = UserRole.fromValue(
+              (account['role'] ?? '').toString(),
+            );
             return Card(
               child: ListTile(
                 leading: Icon(
@@ -108,19 +113,27 @@ class AdminUsersScreen extends ConsumerWidget {
                       ? AppPalette.of(context).success
                       : Theme.of(context).colorScheme.outline,
                 ),
-                title: Text((account['phone_number'] ?? '').toString()),
+                // Nom de la fiche membre liée quand il existe, numéro sinon.
+                title: Text(
+                  (account['display_name'] ?? account['phone_number'] ?? '')
+                      .toString(),
+                ),
                 subtitle: Text(
-                  l10n.adminUserRoleStatus(
-                    roleLabel(l10n, role),
-                    active ? l10n.adminUserActive : l10n.adminUserInactive,
-                  ),
+                  <String>[
+                    if (account['display_name'] != null)
+                      (account['phone_number'] ?? '').toString(),
+                    l10n.adminUserRoleStatus(
+                      roleLabel(l10n, role),
+                      active ? l10n.adminUserActive : l10n.adminUserInactive,
+                    ),
+                  ].join('\n'),
                 ),
                 trailing: canManage ? const Icon(Icons.edit_outlined) : null,
                 onTap: canManage
                     ? () => showDialog<void>(
-                          context: context,
-                          builder: (_) => _UserDialog(account: account),
-                        )
+                        context: context,
+                        builder: (_) => _UserDialog(account: account),
+                      )
                     : null,
               ),
             );
@@ -241,7 +254,10 @@ class _UserDialogState extends ConsumerState<_UserDialog> {
         ref.watch(allMembersProvider).value ?? const <MemberModel>[];
     final String? memberName = _memberId == null
         ? null
-        : members.where((MemberModel m) => m.id == _memberId).firstOrNull?.fullName;
+        : members
+              .where((MemberModel m) => m.id == _memberId)
+              .firstOrNull
+              ?.fullName;
 
     return AlertDialog(
       title: Text(
@@ -266,9 +282,9 @@ class _UserDialogState extends ConsumerState<_UserDialog> {
                 ),
                 validator: (String? value) =>
                     normalizePhone(value ?? '') == _phone.text.trim() &&
-                            RegExp(r'^\+243[0-9]{9}$').hasMatch(value!.trim())
-                        ? null
-                        : l10n.authInvalidPhoneError,
+                        RegExp(r'^\+243[0-9]{9}$').hasMatch(value!.trim())
+                    ? null
+                    : l10n.authInvalidPhoneError,
               ),
               if (creating || _resetPassword) ...<Widget>[
                 const SizedBox(height: 12),
@@ -309,12 +325,12 @@ class _UserDialogState extends ConsumerState<_UserDialog> {
               ),
               const SizedBox(height: 12),
               InputDecorator(
-                decoration: InputDecoration(labelText: l10n.adminUserMemberLabel),
+                decoration: InputDecoration(
+                  labelText: l10n.adminUserMemberLabel,
+                ),
                 child: Row(
                   children: <Widget>[
-                    Expanded(
-                      child: Text(memberName ?? l10n.notProvided),
-                    ),
+                    Expanded(child: Text(memberName ?? l10n.notProvided)),
                     IconButton(
                       tooltip: l10n.memberPickTooltip,
                       icon: const Icon(Icons.person_search_outlined),
