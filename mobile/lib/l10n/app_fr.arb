@@ -2375,5 +2375,33 @@
   "accPanelAttestationHint": "Attestation annuelle d'un donateur",
   "@accPanelAttestationHint": {
     "description": "Panneau des réglages de la comptabilité."
+  },
+  "panelFiltersTitle": "Filtres et actions",
+  "@panelFiltersTitle": {
+    "description": "Panneau des réglages de la page (format bureau)."
+  },
+  "panelFilterBy": "Afficher seulement",
+  "@panelFilterBy": {
+    "description": "Panneau des réglages de la page (format bureau)."
+  },
+  "panelNewMemberHint": "Inscrire une nouvelle personne",
+  "@panelNewMemberHint": {
+    "description": "Panneau des réglages de la page (format bureau)."
+  },
+  "panelFamiliesHint": "Regrouper les membres par famille",
+  "@panelFamiliesHint": {
+    "description": "Panneau des réglages de la page (format bureau)."
+  },
+  "panelNewDepartmentHint": "Créer un département et choisir son responsable",
+  "@panelNewDepartmentHint": {
+    "description": "Panneau des réglages de la page (format bureau)."
+  },
+  "panelNewDonationHint": "Enregistrer un don",
+  "@panelNewDonationHint": {
+    "description": "Panneau des réglages de la page (format bureau)."
+  },
+  "panelAttestationHint": "Attestation annuelle d'un donateur",
+  "@panelAttestationHint": {
+    "description": "Panneau des réglages de la page (format bureau)."
   }
 }

@@ -3750,6 +3750,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Attestation annuelle d\'un donateur'**
   String get accPanelAttestationHint;
+
+  /// Panneau des réglages de la page (format bureau).
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtres et actions'**
+  String get panelFiltersTitle;
+
+  /// Panneau des réglages de la page (format bureau).
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher seulement'**
+  String get panelFilterBy;
+
+  /// Panneau des réglages de la page (format bureau).
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscrire une nouvelle personne'**
+  String get panelNewMemberHint;
+
+  /// Panneau des réglages de la page (format bureau).
+  ///
+  /// In fr, this message translates to:
+  /// **'Regrouper les membres par famille'**
+  String get panelFamiliesHint;
+
+  /// Panneau des réglages de la page (format bureau).
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un département et choisir son responsable'**
+  String get panelNewDepartmentHint;
+
+  /// Panneau des réglages de la page (format bureau).
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer un don'**
+  String get panelNewDonationHint;
+
+  /// Panneau des réglages de la page (format bureau).
+  ///
+  /// In fr, this message translates to:
+  /// **'Attestation annuelle d\'un donateur'**
+  String get panelAttestationHint;
 }
 
 class _AppLocalizationsDelegate

@@ -2112,4 +2112,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accPanelAttestationHint => 'Attestation annuelle d\'un donateur';
+
+  @override
+  String get panelFiltersTitle => 'Filtres et actions';
+
+  @override
+  String get panelFilterBy => 'Afficher seulement';
+
+  @override
+  String get panelNewMemberHint => 'Inscrire une nouvelle personne';
+
+  @override
+  String get panelFamiliesHint => 'Regrouper les membres par famille';
+
+  @override
+  String get panelNewDepartmentHint =>
+      'Créer un département et choisir son responsable';
+
+  @override
+  String get panelNewDonationHint => 'Enregistrer un don';
+
+  @override
+  String get panelAttestationHint => 'Attestation annuelle d\'un donateur';
 }
