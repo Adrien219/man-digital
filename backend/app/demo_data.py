@@ -44,6 +44,8 @@ FIRST_NAMES = [
 LAST_NAMES = [
     "Mulenga", "Ilunga", "Kasongo", "Mwamba", "Kalala", "Banza", "Tshibangu", "Kabeya",
     "Mukendi", "Kapend", "Ngoy", "Mutombo", "Kyungu", "Lumbala", "Mwepu", "Kalenga",
+    "Nkulu", "Kazadi", "Mbuyi", "Kabamba", "Kitenge", "Mwanza", "Kanyinda", "Lukusa",
+    "Mpanga", "Tshiamala", "Kayembe", "Musonda", "Numbi", "Kahilu",
 ]  # fmt: skip
 GROUPS = ["Chorale", "Département des jeunes", "Intercession", "Protocole", "École du dimanche"]
 STREETS = ["avenue Kasaï", "avenue Lomami", "avenue des Usines", "avenue Mama Yemo"]
@@ -66,7 +68,7 @@ def main() -> None:
     for f in range(30):
         last = LAST_NAMES[f % len(LAST_NAMES)]
         family = Family(
-            name=f"Famille {last} {f + 1}",
+            name=f"Famille {last}",
             address=f"{rng.randint(1, 300)} {rng.choice(STREETS)}, Lubumbashi",
         )
         db.add(family)
