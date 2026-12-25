@@ -7,6 +7,7 @@ import 'package:man_digital/core/utils/format.dart';
 import 'package:man_digital/core/widgets/feedback.dart';
 import 'package:man_digital/core/widgets/form_fields.dart';
 import 'package:man_digital/core/widgets/report_menu.dart';
+import 'package:man_digital/features/accounting/providers/accounting_providers.dart';
 import 'package:man_digital/features/auth/providers/auth_provider.dart';
 import 'package:man_digital/features/finance/models/donation_model.dart';
 import 'package:man_digital/features/finance/providers/finance_provider.dart';
@@ -21,6 +22,8 @@ String donorLabel(AppLocalizations l10n, WidgetRef ref, DonationModel donation) 
   }
   return donation.donorName ??
       ref.read(memberNameProvider(id!)) ??
+      // Trésorier : pas d'annuaire, mais la liste des donateurs de la compta.
+      ref.read(donorNamesProvider)[id] ??
       l10n.offlineLoginRoleMember;
 }
 

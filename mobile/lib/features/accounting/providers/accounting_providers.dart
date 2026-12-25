@@ -111,6 +111,23 @@ final annualStatementProvider =
           ),
     );
 
+/// Noms des donateurs de cette année et de la précédente, pour la trésorerie qui
+/// n'a pas accès à l'annuaire des membres. Vide tant que rien n'est chargé.
+final Provider<Map<String, String>> donorNamesProvider =
+    Provider<Map<String, String>>((Ref ref) {
+      if (!canViewAccounting(ref.watch(authProvider).user?.role)) {
+        return const <String, String>{};
+      }
+      final int year = DateTime.now().year;
+      return <String, String>{
+        for (final int y in <int>[year - 1, year])
+          for (final (String id, String name)
+              in ref.watch(donorsProvider(y)).value ??
+                  const <(String, String)>[])
+            id: name,
+      };
+    });
+
 /// Membres ayant donné dans l'année (id, nom) : choix de l'attestation par le personnel.
 final donorsProvider = FutureProvider.family<List<(String, String)>, int>((
   Ref ref,
