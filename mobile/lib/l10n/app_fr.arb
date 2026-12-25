@@ -2339,5 +2339,41 @@
   "accKindBank": "Banque",
   "@accKindBank": {
     "description": "Paramètres de la comptabilité."
+  },
+  "panelOpen": "Réglages de la page",
+  "@panelOpen": {
+    "description": "Format bureau : navigation et panneau de réglages."
+  },
+  "navExpand": "Déplier le menu",
+  "@navExpand": {
+    "description": "Format bureau : navigation et panneau de réglages."
+  },
+  "navCollapse": "Replier le menu",
+  "@navCollapse": {
+    "description": "Format bureau : navigation et panneau de réglages."
+  },
+  "accPanelTitle": "Réglages de la comptabilité",
+  "@accPanelTitle": {
+    "description": "Format bureau : navigation et panneau de réglages."
+  },
+  "accPanelSettingsHint": "Créer ou désactiver des caisses et des rubriques",
+  "@accPanelSettingsHint": {
+    "description": "Panneau des réglages de la comptabilité."
+  },
+  "accPanelRatesHint": "Taux du dollar en francs congolais",
+  "@accPanelRatesHint": {
+    "description": "Panneau des réglages de la comptabilité."
+  },
+  "accPanelClosingHint": "Figer un mois terminé",
+  "@accPanelClosingHint": {
+    "description": "Panneau des réglages de la comptabilité."
+  },
+  "accPanelStatementsHint": "Comparer avec les relevés Mobile Money",
+  "@accPanelStatementsHint": {
+    "description": "Panneau des réglages de la comptabilité."
+  },
+  "accPanelAttestationHint": "Attestation annuelle d'un donateur",
+  "@accPanelAttestationHint": {
+    "description": "Panneau des réglages de la comptabilité."
   }
 }

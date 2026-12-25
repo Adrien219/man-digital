@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:man_digital/core/access/access_control.dart';
 import 'package:man_digital/core/database/app_database.dart';
+import 'package:man_digital/core/layout/page_panel.dart';
 import 'package:man_digital/core/utils/format.dart';
 import 'package:man_digital/core/widgets/access_denied_view.dart';
 import 'package:man_digital/core/widgets/brand.dart';
@@ -61,11 +62,6 @@ class AccountingHomeScreen extends ConsumerWidget {
           label: l10n.accTransferTitle,
           onTap: () => showTransferSheet(context),
         ),
-        ActionTile(
-          icon: Icons.tune,
-          label: l10n.accSettingsTitle,
-          onTap: () => context.push('/comptabilite/parametres'),
-        ),
       ],
       if (canViewAccounting(role)) ...<Widget>[
         ActionTile(
@@ -83,24 +79,42 @@ class AccountingHomeScreen extends ConsumerWidget {
           label: l10n.accReportTitle,
           onTap: () => context.push('/comptabilite/rapport'),
         ),
-        ActionTile(
+      ],
+    ];
+
+    // Réglages de la page : à droite sur grand écran, bouton « Réglages »
+    // en haut sur téléphone.
+    final List<Widget> settings = <Widget>[
+      if (canWriteAccounting(role))
+        PanelAction(
+          icon: Icons.tune,
+          label: l10n.accSettingsTitle,
+          hint: l10n.accPanelSettingsHint,
+          onTap: () => context.push('/comptabilite/parametres'),
+        ),
+      if (canViewAccounting(role)) ...<Widget>[
+        PanelAction(
           icon: Icons.currency_exchange,
           label: l10n.accRatesTitle,
+          hint: l10n.accPanelRatesHint,
           onTap: () => context.push('/comptabilite/taux'),
         ),
-        ActionTile(
+        PanelAction(
           icon: Icons.lock_clock_outlined,
           label: l10n.accClosingTitle,
+          hint: l10n.accPanelClosingHint,
           onTap: () => context.push('/comptabilite/clotures'),
         ),
-        ActionTile(
+        PanelAction(
           icon: Icons.fact_check_outlined,
           label: l10n.accStatementsTitle,
+          hint: l10n.accPanelStatementsHint,
           onTap: () => context.push('/comptabilite/releves'),
         ),
-        ActionTile(
+        PanelAction(
           icon: Icons.workspace_premium_outlined,
           label: l10n.accAttestationTitle,
+          hint: l10n.accPanelAttestationHint,
           onTap: () => context.push('/comptabilite/attestation'),
         ),
       ],
@@ -109,31 +123,39 @@ class AccountingHomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.accTitle),
-        actions: <Widget>[RefreshAction(onRefresh: () => _refresh(ref))],
+        actions: <Widget>[
+          RefreshAction(onRefresh: () => _refresh(ref)),
+          if (settings.isNotEmpty)
+            PagePanelButton(title: l10n.accPanelTitle, panel: settings),
+        ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () => _refresh(ref),
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: <Widget>[
-            const _OutboxCard(),
-            if (canViewAccounting(role)) ...<Widget>[
-              const _PendingDonationsCard(),
-              SectionTitle(l10n.accAccountsTitle),
-              const _AccountsList(),
-              const SizedBox(height: 16),
+      body: PageWithPanel(
+        title: l10n.accPanelTitle,
+        panel: settings,
+        child: RefreshIndicator(
+          onRefresh: () => _refresh(ref),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: <Widget>[
+              const _OutboxCard(),
+              if (canViewAccounting(role)) ...<Widget>[
+                const _PendingDonationsCard(),
+                SectionTitle(l10n.accAccountsTitle),
+                const _AccountsList(),
+                const SizedBox(height: 16),
+              ],
+              // Même grille que les espaces de gestion de l'accueil.
+              GridView.extent(
+                maxCrossAxisExtent: 240,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.15,
+                children: actions,
+              ),
             ],
-            // Même grille que les espaces de gestion de l'accueil.
-            GridView.extent(
-              maxCrossAxisExtent: 240,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.15,
-              children: actions,
-            ),
-          ],
+          ),
         ),
       ),
     );

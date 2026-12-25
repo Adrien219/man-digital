@@ -3696,6 +3696,60 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Banque'**
   String get accKindBank;
+
+  /// Format bureau : navigation et panneau de réglages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages de la page'**
+  String get panelOpen;
+
+  /// Format bureau : navigation et panneau de réglages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplier le menu'**
+  String get navExpand;
+
+  /// Format bureau : navigation et panneau de réglages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Replier le menu'**
+  String get navCollapse;
+
+  /// Format bureau : navigation et panneau de réglages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réglages de la comptabilité'**
+  String get accPanelTitle;
+
+  /// Panneau des réglages de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer ou désactiver des caisses et des rubriques'**
+  String get accPanelSettingsHint;
+
+  /// Panneau des réglages de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux du dollar en francs congolais'**
+  String get accPanelRatesHint;
+
+  /// Panneau des réglages de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Figer un mois terminé'**
+  String get accPanelClosingHint;
+
+  /// Panneau des réglages de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comparer avec les relevés Mobile Money'**
+  String get accPanelStatementsHint;
+
+  /// Panneau des réglages de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Attestation annuelle d\'un donateur'**
+  String get accPanelAttestationHint;
 }
 
 class _AppLocalizationsDelegate

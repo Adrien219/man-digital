@@ -2084,4 +2084,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accKindBank => 'Banque';
+
+  @override
+  String get panelOpen => 'Réglages de la page';
+
+  @override
+  String get navExpand => 'Déplier le menu';
+
+  @override
+  String get navCollapse => 'Replier le menu';
+
+  @override
+  String get accPanelTitle => 'Réglages de la comptabilité';
+
+  @override
+  String get accPanelSettingsHint =>
+      'Créer ou désactiver des caisses et des rubriques';
+
+  @override
+  String get accPanelRatesHint => 'Taux du dollar en francs congolais';
+
+  @override
+  String get accPanelClosingHint => 'Figer un mois terminé';
+
+  @override
+  String get accPanelStatementsHint => 'Comparer avec les relevés Mobile Money';
+
+  @override
+  String get accPanelAttestationHint => 'Attestation annuelle d\'un donateur';
 }
