@@ -61,6 +61,11 @@ class AccountingHomeScreen extends ConsumerWidget {
           label: l10n.accTransferTitle,
           onTap: () => showTransferSheet(context),
         ),
+        ActionTile(
+          icon: Icons.tune,
+          label: l10n.accSettingsTitle,
+          onTap: () => context.push('/comptabilite/parametres'),
+        ),
       ],
       if (canViewAccounting(role)) ...<Widget>[
         ActionTile(

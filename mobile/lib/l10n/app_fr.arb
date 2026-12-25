@@ -2287,5 +2287,57 @@
   "refreshFailed": "Actualisation impossible : vérifiez la connexion.",
   "@refreshFailed": {
     "description": "Échec du bouton Actualiser."
+  },
+  "accSettingsTitle": "Paramètres de la comptabilité",
+  "@accSettingsTitle": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accSettingsHint": "Créez vos caisses et vos rubriques. Une caisse ou une rubrique désactivée n'est plus proposée dans les formulaires, mais son historique est conservé.",
+  "@accSettingsHint": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accSettingsSaved": "Paramètre enregistré.",
+  "@accSettingsSaved": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accSettingsNewAccount": "Nouvelle caisse",
+  "@accSettingsNewAccount": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accSettingsNewCategory": "Nouvelle rubrique",
+  "@accSettingsNewCategory": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accSettingsCategories": "Rubriques",
+  "@accSettingsCategories": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accSettingsIncome": "Recettes",
+  "@accSettingsIncome": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accSettingsExpense": "Dépenses",
+  "@accSettingsExpense": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accSettingsName": "Nom",
+  "@accSettingsName": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accSettingsKind": "Type de caisse",
+  "@accSettingsKind": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accSettingsOpening": "Solde de départ",
+  "@accSettingsOpening": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accKindCash": "Espèces",
+  "@accKindCash": {
+    "description": "Paramètres de la comptabilité."
+  },
+  "accKindBank": "Banque",
+  "@accKindBank": {
+    "description": "Paramètres de la comptabilité."
   }
 }

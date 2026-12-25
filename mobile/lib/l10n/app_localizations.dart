@@ -3618,6 +3618,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Actualisation impossible : vérifiez la connexion.'**
   String get refreshFailed;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres de la comptabilité'**
+  String get accSettingsTitle;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez vos caisses et vos rubriques. Une caisse ou une rubrique désactivée n\'est plus proposée dans les formulaires, mais son historique est conservé.'**
+  String get accSettingsHint;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètre enregistré.'**
+  String get accSettingsSaved;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle caisse'**
+  String get accSettingsNewAccount;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle rubrique'**
+  String get accSettingsNewCategory;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rubriques'**
+  String get accSettingsCategories;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recettes'**
+  String get accSettingsIncome;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses'**
+  String get accSettingsExpense;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get accSettingsName;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de caisse'**
+  String get accSettingsKind;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde de départ'**
+  String get accSettingsOpening;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces'**
+  String get accKindCash;
+
+  /// Paramètres de la comptabilité.
+  ///
+  /// In fr, this message translates to:
+  /// **'Banque'**
+  String get accKindBank;
 }
 
 class _AppLocalizationsDelegate

@@ -94,6 +94,17 @@ class AccountingRepository {
     return response.data ?? <String, dynamic>{};
   }
 
+  /// Modification qui exige le serveur (renommer, activer, désactiver).
+  Future<Map<String, dynamic>> patch(
+    String path,
+    Map<String, dynamic> body,
+  ) async {
+    final Response<Map<String, dynamic>> response = await api.send(
+      (Dio dio) => dio.patch<Map<String, dynamic>>('$base$path', data: body),
+    );
+    return response.data ?? <String, dynamic>{};
+  }
+
   /// Création rejouable : sans réseau, elle part dans la file locale.
   /// [body] doit porter un `id` généré sur l'appareil.
   Future<SubmitOutcome> submit(
