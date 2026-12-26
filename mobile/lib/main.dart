@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:man_digital/core/layout/desktop_frame.dart';
 import 'package:man_digital/core/router/app_router.dart';
 import 'package:man_digital/core/sync/sync_controller.dart';
 import 'package:man_digital/core/theme/app_theme.dart';
@@ -51,9 +50,7 @@ class ManDigitalApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (BuildContext context, Widget? child) => NotificationToastHost(
-        child: SplashGate(
-          child: DesktopFrame(child: child ?? const SizedBox.shrink()),
-        ),
+        child: SplashGate(child: child ?? const SizedBox.shrink()),
       ),
     );
   }

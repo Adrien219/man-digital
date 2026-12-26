@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:man_digital/core/layout/breakpoints.dart';
-import 'package:man_digital/core/layout/page_panel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:man_digital/core/access/access_control.dart';
@@ -37,9 +35,8 @@ class _DepartmentsListScreenState extends ConsumerState<DepartmentsListScreen> {
         body: const AccessDeniedView(),
       );
     }
-    final AsyncValue<List<DepartmentModel>> async = ref.watch(
-      _showArchived ? archivedDepartmentsProvider : departmentsProvider,
-    );
+    final AsyncValue<List<DepartmentModel>> async = ref
+        .watch(_showArchived ? archivedDepartmentsProvider : departmentsProvider);
     final String query = _query.trim().toLowerCase();
     final List<DepartmentModel> items = <DepartmentModel>[
       for (final DepartmentModel department
@@ -51,34 +48,15 @@ class _DepartmentsListScreenState extends ConsumerState<DepartmentsListScreen> {
         ref.watch(membershipsProvider).value ?? const <MembershipModel>[];
     int? memberCount(DepartmentModel department) => seesMembers
         ? memberships
-              .where(
-                (MembershipModel m) =>
-                    m.departmentId == department.id &&
-                    ref.watch(memberNameProvider(m.memberId)) != null,
-              )
-              .length
+            .where((MembershipModel m) =>
+                m.departmentId == department.id &&
+                ref.watch(memberNameProvider(m.memberId)) != null)
+            .length
         : null;
     String? leader(DepartmentModel department) =>
         seesMembers && department.leaderMemberId != null
-        ? ref.watch(memberNameProvider(department.leaderMemberId!))
-        : null;
-
-    final bool wide = isDesktop(context);
-    final Widget archiveToggle = SegmentedButton<bool>(
-      segments: <ButtonSegment<bool>>[
-        ButtonSegment<bool>(
-          value: false,
-          label: Text(l10n.departmentShowActive),
-        ),
-        ButtonSegment<bool>(
-          value: true,
-          label: Text(l10n.departmentShowArchived),
-        ),
-      ],
-      selected: <bool>{_showArchived},
-      onSelectionChanged: (Set<bool> value) =>
-          setState(() => _showArchived = value.first),
-    );
+            ? ref.watch(memberNameProvider(department.leaderMemberId!))
+            : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -116,65 +94,58 @@ class _DepartmentsListScreenState extends ConsumerState<DepartmentsListScreen> {
           ),
         ],
       ),
-      floatingActionButton: canManageDepartments(role) && !wide
+      floatingActionButton: canManageDepartments(role)
           ? FloatingActionButton.extended(
               onPressed: () => context.push('/departments/new'),
               icon: const Icon(Icons.add),
               label: Text(l10n.departmentCreateTitle),
             )
           : null,
-      body: PageWithPanel(
-        title: l10n.panelFiltersTitle,
-        panel: <Widget>[
-          Text(
-            l10n.panelFilterBy,
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          const SizedBox(height: 8),
-          archiveToggle,
-          const SizedBox(height: 24),
-          if (canManageDepartments(role))
-            PanelAction(
-              icon: Icons.add,
-              label: l10n.departmentCreateTitle,
-              hint: l10n.panelNewDepartmentHint,
-              onTap: () => context.push('/departments/new'),
-            ),
-        ],
-        child: RefreshIndicator(
-          onRefresh: () => ref.read(departmentsProvider.notifier).refresh(),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-            children: <Widget>[
-              if (!wide) ...<Widget>[archiveToggle, const SizedBox(height: 12)],
-              TextField(
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
-                  hintText: l10n.departmentSearchHint,
+      body: RefreshIndicator(
+        onRefresh: () => ref.read(departmentsProvider.notifier).refresh(),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          children: <Widget>[
+            SegmentedButton<bool>(
+              segments: <ButtonSegment<bool>>[
+                ButtonSegment<bool>(
+                  value: false,
+                  label: Text(l10n.departmentShowActive),
                 ),
-                onChanged: (String value) => setState(() => _query = value),
+                ButtonSegment<bool>(
+                  value: true,
+                  label: Text(l10n.departmentShowArchived),
+                ),
+              ],
+              selected: <bool>{_showArchived},
+              onSelectionChanged: (Set<bool> value) =>
+                  setState(() => _showArchived = value.first),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: l10n.departmentSearchHint,
               ),
-              const SizedBox(height: 12),
-              if (async.hasError)
-                Text(l10n.financeGenericError)
-              else if (items.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    l10n.departmentEmpty,
-                    textAlign: TextAlign.center,
-                  ),
-                )
-              else
-                for (final DepartmentModel department in items)
-                  DepartmentCard(
-                    department: department,
-                    leaderName: leader(department),
-                    memberCount: memberCount(department),
-                    onTap: () => context.push('/departments/${department.id}'),
-                  ),
-            ],
-          ),
+              onChanged: (String value) => setState(() => _query = value),
+            ),
+            const SizedBox(height: 12),
+            if (async.hasError)
+              Text(l10n.financeGenericError)
+            else if (items.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(l10n.departmentEmpty, textAlign: TextAlign.center),
+              )
+            else
+              for (final DepartmentModel department in items)
+                DepartmentCard(
+                  department: department,
+                  leaderName: leader(department),
+                  memberCount: memberCount(department),
+                  onTap: () => context.push('/departments/${department.id}'),
+                ),
+          ],
         ),
       ),
     );

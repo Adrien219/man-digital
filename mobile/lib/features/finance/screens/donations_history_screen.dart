@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:man_digital/core/layout/breakpoints.dart';
-import 'package:man_digital/core/layout/page_panel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:man_digital/core/access/access_control.dart';
@@ -74,9 +72,8 @@ class _DonationsHistoryScreenState
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final role = ref.watch(authProvider).user?.role;
-    final AsyncValue<List<DonationModel>> donationsAsync = ref.watch(
-      _showDeleted ? deletedDonationsProvider : donationsProvider,
-    );
+    final AsyncValue<List<DonationModel>> donationsAsync =
+        ref.watch(_showDeleted ? deletedDonationsProvider : donationsProvider);
     final bool hidden = ref.watch(amountsHiddenProvider);
     // Redessine la liste quand les noms des donateurs arrivent (trésorerie).
     ref.watch(donorNamesProvider);
@@ -94,44 +91,6 @@ class _DonationsHistoryScreenState
           donation,
     ];
 
-    final bool wide = isDesktop(context);
-    final Widget filters = Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      children: <Widget>[
-        for (final CurrencyCode currency in CurrencyCode.values)
-          FilterChip(
-            label: Text(currency.code),
-            selected: _currency == currency,
-            onSelected: (bool on) =>
-                setState(() => _currency = on ? currency : null),
-          ),
-        for (final DonationType type in DonationType.values)
-          FilterChip(
-            label: Text(donationTypeLabel(l10n, type)),
-            selected: _type == type,
-            onSelected: (bool on) => setState(() => _type = on ? type : null),
-          ),
-        for (final (DonationStatus status, String label)
-            in <(DonationStatus, String)>[
-              (DonationStatus.initie, l10n.donationStatusInitie),
-              (DonationStatus.confirme, l10n.donationStatusConfirme),
-            ])
-          FilterChip(
-            label: Text(label),
-            selected: _status == status,
-            onSelected: (bool on) =>
-                setState(() => _status = on ? status : null),
-          ),
-        if (canSoftDeleteDonation(role))
-          FilterChip(
-            label: Text(l10n.filterDeleted),
-            selected: _showDeleted,
-            onSelected: (bool on) => setState(() => _showDeleted = on),
-          ),
-      ],
-    );
-
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.donationHistoryTitle),
@@ -145,77 +104,88 @@ class _DonationsHistoryScreenState
           ReportMenu(report: () => _report(l10n, donations)),
         ],
       ),
-      floatingActionButton: canCreateDonation(role) && !wide
+      floatingActionButton: canCreateDonation(role)
           ? FloatingActionButton.extended(
               onPressed: () => context.push('/finance/donate'),
               icon: const Icon(Icons.add),
               label: Text(l10n.donationFormTitle),
             )
           : null,
-      body: PageWithPanel(
-        title: l10n.panelFiltersTitle,
-        panel: <Widget>[
-          Text(
-            l10n.panelFilterBy,
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          const SizedBox(height: 8),
-          filters,
-          const SizedBox(height: 24),
-          if (canCreateDonation(role))
-            PanelAction(
-              icon: Icons.add,
-              label: l10n.donationFormTitle,
-              hint: l10n.panelNewDonationHint,
-              onTap: () => context.push('/finance/donate'),
-            ),
-          PanelAction(
-            icon: Icons.workspace_premium_outlined,
-            label: l10n.accAttestationTitle,
-            hint: l10n.panelAttestationHint,
-            onTap: () => context.push('/comptabilite/attestation'),
-          ),
-        ],
-        child: RefreshIndicator(
-          onRefresh: () => ref.read(donationsProvider.notifier).refresh(),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-            children: <Widget>[
-              TextField(
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
-                  hintText: l10n.donationSearchHint,
-                ),
-                onChanged: (String value) => setState(() => _query = value),
+      body: RefreshIndicator(
+        onRefresh: () => ref.read(donationsProvider.notifier).refresh(),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+          children: <Widget>[
+            TextField(
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: l10n.donationSearchHint,
               ),
-              const SizedBox(height: 8),
-              if (!wide) filters,
-              const SizedBox(height: 12),
-              if (donationsAsync.hasError)
-                Text(l10n.financeGenericError)
-              else if (donations.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    l10n.donationEmptyList,
-                    textAlign: TextAlign.center,
+              onChanged: (String value) => setState(() => _query = value),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: <Widget>[
+                for (final CurrencyCode currency in CurrencyCode.values)
+                  FilterChip(
+                    label: Text(currency.code),
+                    selected: _currency == currency,
+                    onSelected: (bool on) =>
+                        setState(() => _currency = on ? currency : null),
                   ),
-                )
-              else ...<Widget>[
-                Text(
-                  l10n.donationListCount(donations.length),
-                  style: Theme.of(context).textTheme.labelMedium,
-                ),
-                const SizedBox(height: 8),
-                for (final DonationModel donation in donations)
-                  _DonationTile(
-                    donation: donation,
-                    donor: donorLabel(l10n, ref, donation),
-                    hidden: hidden,
+                for (final DonationType type in DonationType.values)
+                  FilterChip(
+                    label: Text(donationTypeLabel(l10n, type)),
+                    selected: _type == type,
+                    onSelected: (bool on) =>
+                        setState(() => _type = on ? type : null),
+                  ),
+                for (final (DonationStatus status, String label)
+                    in <(DonationStatus, String)>[
+                  (DonationStatus.initie, l10n.donationStatusInitie),
+                  (DonationStatus.confirme, l10n.donationStatusConfirme),
+                ])
+                  FilterChip(
+                    label: Text(label),
+                    selected: _status == status,
+                    onSelected: (bool on) =>
+                        setState(() => _status = on ? status : null),
+                  ),
+                if (canSoftDeleteDonation(role))
+                  FilterChip(
+                    label: Text(l10n.filterDeleted),
+                    selected: _showDeleted,
+                    onSelected: (bool on) => setState(() => _showDeleted = on),
                   ),
               ],
+            ),
+            const SizedBox(height: 12),
+            if (donationsAsync.hasError)
+              Text(l10n.financeGenericError)
+            else if (donations.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  l10n.donationEmptyList,
+                  textAlign: TextAlign.center,
+                ),
+              )
+            else ...<Widget>[
+              Text(
+                l10n.donationListCount(donations.length),
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
+              const SizedBox(height: 8),
+              for (final DonationModel donation in donations)
+                _DonationTile(
+                  donation: donation,
+                  donor: donorLabel(l10n, ref, donation),
+                  hidden: hidden,
+                ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -257,9 +227,8 @@ class _DonationTile extends StatelessWidget {
         ),
         trailing: Text(
           hidden ? hiddenAmount : donation.formattedAmount,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: theme.textTheme.bodyMedium
+              ?.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
     );

@@ -508,11 +508,7 @@ void main() {
         expect(find.text('Caisse espèces USD'), findsOneWidget);
         expect(find.text('150.00 USD'), findsOneWidget);
         expect(find.text('Bordereaux de comptage'), findsOneWidget);
-        // Sur téléphone, les réglages s'ouvrent par le bouton du haut.
-        await tester.tap(find.byTooltip('Réglages de la page'));
-        await tester.pump(const Duration(milliseconds: 500));
         expect(find.text('Clôtures mensuelles'), findsOneWidget);
-        expect(find.text('Paramètres de la comptabilité'), findsOneWidget);
       },
     );
 

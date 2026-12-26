@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:man_digital/core/layout/breakpoints.dart';
-import 'package:man_digital/core/layout/page_panel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:man_digital/core/access/access_control.dart';
@@ -91,110 +89,82 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
       );
     }
     final bool canManage = canManageMembers(role);
-    final AsyncValue<List<MemberModel>> async = ref.watch(
-      _showDeleted ? deletedMembersProvider : membersListProvider,
-    );
+    final AsyncValue<List<MemberModel>> async = ref
+        .watch(_showDeleted ? deletedMembersProvider : membersListProvider);
     final List<MemberModel> members = <MemberModel>[
       for (final MemberModel member in async.value ?? const <MemberModel>[])
         if (_status == null || member.status == _status) member,
     ];
-
-    final bool wide = isDesktop(context);
-    final Widget filters = Wrap(
-      spacing: 8,
-      runSpacing: 4,
-      children: <Widget>[
-        for (final MemberStatus status in MemberStatus.values)
-          FilterChip(
-            label: Text(memberStatusLabel(l10n, status)),
-            selected: _status == status,
-            onSelected: (bool on) =>
-                setState(() => _status = on ? status : null),
-          ),
-        if (canManage)
-          FilterChip(
-            label: Text(l10n.filterDeleted),
-            selected: _showDeleted,
-            onSelected: (bool on) => setState(() => _showDeleted = on),
-          ),
-      ],
-    );
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.directoryTitle),
         actions: <Widget>[ReportMenu(report: () => _report(l10n, members))],
       ),
-      floatingActionButton: canManage && !wide
+      floatingActionButton: canManage
           ? FloatingActionButton.extended(
               onPressed: () => context.push('/members/new'),
               icon: const Icon(Icons.person_add),
               label: Text(l10n.memberCreateTitle),
             )
           : null,
-      body: PageWithPanel(
-        title: l10n.panelFiltersTitle,
-        panel: <Widget>[
-          Text(
-            l10n.panelFilterBy,
-            style: Theme.of(context).textTheme.labelLarge,
+      body: Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: TextField(
+              controller: _search,
+              enabled: !_showDeleted,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: l10n.memberSearchHint,
+              ),
+              onChanged: (String value) =>
+                  ref.read(memberSearchQueryProvider.notifier).setQuery(value),
+            ),
           ),
-          const SizedBox(height: 8),
-          filters,
-          const SizedBox(height: 24),
-          if (canManage) ...<Widget>[
-            PanelAction(
-              icon: Icons.person_add,
-              label: l10n.memberCreateTitle,
-              hint: l10n.panelNewMemberHint,
-              onTap: () => context.push('/members/new'),
-            ),
-            PanelAction(
-              icon: Icons.family_restroom,
-              label: l10n.adminFamiliesTitle,
-              hint: l10n.panelFamiliesHint,
-              onTap: () => context.push('/admin/families'),
-            ),
-          ],
-        ],
-        child: Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: TextField(
-                controller: _search,
-                enabled: !_showDeleted,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
-                  hintText: l10n.memberSearchHint,
-                ),
-                onChanged: (String value) => ref
-                    .read(memberSearchQueryProvider.notifier)
-                    .setQuery(value),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: <Widget>[
+                  for (final MemberStatus status in MemberStatus.values)
+                    FilterChip(
+                      label: Text(memberStatusLabel(l10n, status)),
+                      selected: _status == status,
+                      onSelected: (bool on) =>
+                          setState(() => _status = on ? status : null),
+                    ),
+                  if (canManage)
+                    FilterChip(
+                      label: Text(l10n.filterDeleted),
+                      selected: _showDeleted,
+                      onSelected: (bool on) =>
+                          setState(() => _showDeleted = on),
+                    ),
+                ],
               ),
             ),
-            if (!wide)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Align(alignment: Alignment.centerLeft, child: filters),
-              ),
-            Expanded(
-              child: async.hasError
-                  ? Center(child: Text(l10n.financeGenericError))
-                  : members.isEmpty
-                  ? async.isLoading
+          ),
+          Expanded(
+            child: async.hasError
+                ? Center(child: Text(l10n.financeGenericError))
+                : members.isEmpty
+                    ? async.isLoading
                         ? const SkeletonList()
                         : Center(child: Text(l10n.memberEmptyList))
-                  : ListView.separated(
-                      padding: const EdgeInsets.only(top: 8, bottom: 96),
-                      itemCount: members.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
-                      itemBuilder: (BuildContext context, int index) =>
-                          _MemberTile(member: members[index]),
-                    ),
-            ),
-          ],
-        ),
+                    : ListView.separated(
+                        padding: const EdgeInsets.only(top: 8, bottom: 96),
+                        itemCount: members.length,
+                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        itemBuilder: (BuildContext context, int index) =>
+                            _MemberTile(member: members[index]),
+                      ),
+          ),
+        ],
       ),
     );
   }

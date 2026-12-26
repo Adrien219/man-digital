@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:man_digital/core/access/access_control.dart';
-import 'package:man_digital/core/layout/breakpoints.dart';
 import 'package:man_digital/core/theme/app_motion.dart';
 import 'package:man_digital/core/widgets/gold_nav_bar.dart';
 import 'package:man_digital/features/auth/models/user_model.dart';
@@ -84,23 +83,20 @@ class AppShell extends ConsumerWidget {
       },
       child: Scaffold(
         body: navigationShell,
-        // Sur grand écran, la navigation est à gauche (DesktopFrame).
-        bottomNavigationBar: isDesktop(context)
-            ? null
-            : GoldNavBar(
-                items: <GoldNavItem>[
-                  for (final ShellTab tab in tabs) _item(l10n, tab),
-                ],
-                selectedIndex: tabs.indexOf(current),
-                onSelected: (int index) {
-                  final ShellTab tab = tabs[index];
-                  // Toucher l'onglet actif remonte à sa racine.
-                  navigationShell.goBranch(
-                    tab.index,
-                    initialLocation: tab == current,
-                  );
-                },
-              ),
+        bottomNavigationBar: GoldNavBar(
+          items: <GoldNavItem>[
+            for (final ShellTab tab in tabs) _item(l10n, tab),
+          ],
+          selectedIndex: tabs.indexOf(current),
+          onSelected: (int index) {
+            final ShellTab tab = tabs[index];
+            // Toucher l'onglet actif remonte à sa racine.
+            navigationShell.goBranch(
+              tab.index,
+              initialLocation: tab == current,
+            );
+          },
+        ),
       ),
     );
   }
