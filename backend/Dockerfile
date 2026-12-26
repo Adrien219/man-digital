@@ -7,7 +7,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /srv
 
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+# Connexion lente ou instable : on réessaie au lieu d'échouer au premier délai dépassé.
+RUN pip install --retries 10 --timeout 120 -r requirements.txt
 
 RUN useradd --system --create-home --uid 1000 appuser && chown appuser:appuser /srv \
     && mkdir -p /data/uploads && chown appuser:appuser /data/uploads

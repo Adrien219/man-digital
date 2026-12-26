@@ -12,6 +12,7 @@ import 'package:man_digital/features/finance/widgets/amounts_hidden_button.dart'
 import 'package:man_digital/features/finance/widgets/donation_detail_sheet.dart';
 import 'package:man_digital/features/finance/widgets/finance_labels.dart';
 import 'package:man_digital/l10n/app_localizations.dart';
+import 'package:man_digital/features/accounting/providers/accounting_providers.dart';
 
 /// Historique des dons : recherche, filtres, reçu, export et corbeille.
 class DonationsHistoryScreen extends ConsumerStatefulWidget {
@@ -74,6 +75,8 @@ class _DonationsHistoryScreenState
     final AsyncValue<List<DonationModel>> donationsAsync =
         ref.watch(_showDeleted ? deletedDonationsProvider : donationsProvider);
     final bool hidden = ref.watch(amountsHiddenProvider);
+    // Redessine la liste quand les noms des donateurs arrivent (trésorerie).
+    ref.watch(donorNamesProvider);
     final String query = _query.trim().toLowerCase();
     final List<DonationModel> donations = <DonationModel>[
       for (final DonationModel donation

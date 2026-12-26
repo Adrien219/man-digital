@@ -2044,4 +2044,44 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get refreshFailed =>
       'Actualisation impossible : vérifiez la connexion.';
+
+  @override
+  String get accSettingsTitle => 'Paramètres de la comptabilité';
+
+  @override
+  String get accSettingsHint =>
+      'Créez vos caisses et vos rubriques. Une caisse ou une rubrique désactivée n\'est plus proposée dans les formulaires, mais son historique est conservé.';
+
+  @override
+  String get accSettingsSaved => 'Paramètre enregistré.';
+
+  @override
+  String get accSettingsNewAccount => 'Nouvelle caisse';
+
+  @override
+  String get accSettingsNewCategory => 'Nouvelle rubrique';
+
+  @override
+  String get accSettingsCategories => 'Rubriques';
+
+  @override
+  String get accSettingsIncome => 'Recettes';
+
+  @override
+  String get accSettingsExpense => 'Dépenses';
+
+  @override
+  String get accSettingsName => 'Nom';
+
+  @override
+  String get accSettingsKind => 'Type de caisse';
+
+  @override
+  String get accSettingsOpening => 'Solde de départ';
+
+  @override
+  String get accKindCash => 'Espèces';
+
+  @override
+  String get accKindBank => 'Banque';
 }
