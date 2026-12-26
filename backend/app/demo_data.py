@@ -15,7 +15,7 @@ import random
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
@@ -106,12 +106,17 @@ def main() -> None:
 
     leader = users["department_leader"]
     for index, name in enumerate(GROUPS):
-        group = Group(
-            name=name,
-            leader_member_id=leader.member_id if index == 0 else rng.choice(members).id,
-            leader_user_id=leader.id if index == 0 else None,
+        # Un département du même nom existe déjà (vraie base) : on le réutilise
+        # sans toucher à son responsable s'il en a un.
+        group = db.scalar(
+            select(Group).where(func.lower(Group.name) == name.lower(), Group.deleted_at.is_(None))
         )
-        db.add(group)
+        if group is None:
+            group = Group(name=name)
+            db.add(group)
+        if group.leader_member_id is None:
+            group.leader_member_id = leader.member_id if index == 0 else rng.choice(members).id
+            group.leader_user_id = leader.id if index == 0 else None
         db.flush()
         for member in rng.sample(members, 12):
             db.add(GroupMembership(group_id=group.id, member_id=member.id))
